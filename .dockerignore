@@ -1,0 +1,6 @@
+sim/target
+py/.venv
+secrets
+results
+.git
+**/__pycache__

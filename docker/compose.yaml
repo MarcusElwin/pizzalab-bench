@@ -1,0 +1,70 @@
+# Three planes: agent sandbox, simulator, grader.
+#   net-agent: internal (no egress). agent <-> sim:8080 only.
+#   net-grade: internal. sim:9091 <-> grader:9090. The agent is not attached.
+#   net-host:  lets the harness on the host reach the published, loopback-only ports.
+# The agent runs under gVisor (runsc). Set AGENT_RUNTIME=runc where gVisor is unavailable (CI).
+name: pizzalab
+
+services:
+  sim:
+    build: { context: .., dockerfile: docker/sim.Dockerfile }
+    image: pizzalab-sim:dev
+    command:
+      - serve
+      - --split
+      - dev=/data/dev/manifest.json
+      - --agent-addr
+      - 0.0.0.0:8080
+      # internal API only on the grade and host networks, never on net-agent
+      - --internal-addr
+      - 172.30.2.10:9091,172.30.3.10:9091
+      - --log-dir
+      - /var/log/pizzalab
+    networks:
+      net-agent: { aliases: [sim] }
+      net-grade: { aliases: [sim], ipv4_address: 172.30.2.10 }
+      net-host: { ipv4_address: 172.30.3.10, gw_priority: 100 }
+    ports:
+      - "127.0.0.1:8080:8080"   # agent API, for harness-side tools
+      - "127.0.0.1:9091:9091"   # internal episode API, harness only
+    volumes:
+      - access-logs:/var/log/pizzalab
+    read_only: true
+    cap_drop: [ALL]
+
+  grader:
+    build: { context: .., dockerfile: docker/grader.Dockerfile }
+    image: pizzalab-grader:dev
+    networks:
+      net-grade: { aliases: [grader], ipv4_address: 172.30.2.20 }
+      net-host: { ipv4_address: 172.30.3.20, gw_priority: 100 }
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - access-logs:/var/log/pizzalab:ro
+    read_only: true
+    cap_drop: [ALL]
+
+  agent:
+    build: { context: .., dockerfile: docker/agent.Dockerfile }
+    image: pizzalab-agent:dev
+    runtime: ${AGENT_RUNTIME:-runsc}
+    networks:
+      net-agent: {}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    pids_limit: 256
+
+networks:
+  net-agent:
+    internal: true
+    ipam: { config: [{ subnet: 172.30.1.0/24 }] }
+  net-grade:
+    internal: true
+    ipam: { config: [{ subnet: 172.30.2.0/24 }] }
+  net-host:
+    ipam: { config: [{ subnet: 172.30.3.0/24 }] }
+
+volumes:
+  access-logs: {}

@@ -1,0 +1,31 @@
+[package]
+name = "server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "pizzalab-sim"
+path = "src/main.rs"
+
+[dependencies]
+physics.workspace = true
+instance.workspace = true
+scoring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+hex.workspace = true
+sha2.workspace = true
+axum.workspace = true
+tokio.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+reqwest.workspace = true
+
+[dev-dependencies]
+tower.workspace = true

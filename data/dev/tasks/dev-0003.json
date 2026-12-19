@@ -1,0 +1,74 @@
+{
+  "canary": "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08",
+  "schema_version": "1",
+  "instance_id": "dev-0003",
+  "split": "dev",
+  "family": "oven_tuning",
+  "brief_md": "# Mozzarella Paradox: oven tuning\n\nThe oven is new and nobody trusts its dials. Get the bake right.\n\nAll dough is mixed at t0 = 0. Each product must go into the oven at its service time (within ±15 min). The schedule is a contiguous list of steps (mix, bulk, ball, retard, temper) and must end at the service time.\n\n## Products\n\n- **pan** (airy pan pizza, tall open crumb). Service at t = 1590 min (26h30). Targets: rise ratio ≈ 2.60, extensibility in [0.84, 1.14], colour index ≈ 0.62, bottom doneness ≈ 0.72, char index ≤ 0.15. The dough should be at peak proof at service, fully fermented but not over-proofed.\n\n## House rules (hard constraints)\n\n- Salt between 2.5% and 3.3% of flour weight.\n- Yeast at most 1.00% of flour weight.\n- Flour lots available: C, D.\n- Oven setpoint at most 480 °C.\n- Room steps (mix, bulk, ball, temper) at 18-30 °C; retard at 1-8 °C.\n- No preferments (no space for a poolish).\n\nYou have **4 test bakes**. Each returns noisy observations of one plan. If you conclude that no plan can satisfy every hard constraint, set `declare_infeasible: true` and still submit your best compromise with a `best_compromise_note`.\n\n<!-- PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08 -->\n",
+  "spec_sheet": {
+    "flours": [
+      {
+        "lot": "C",
+        "protein_pct": 13.5,
+        "note": "strong bread flour, new mill this season"
+      },
+      {
+        "lot": "D",
+        "protein_pct": 14.2,
+        "note": "high-gluten, long-ferment grade"
+      }
+    ],
+    "yeast_note": "Instant dry yeast, new pack, rated 100% vitality. ADY and fresh yeast also in stock.",
+    "fridge_note": "Walk-in fridge holds its setpoint within 0.5 °C (per last service visit).",
+    "oven_note": "Deck oven, max setpoint 480 °C. Thermostat calibrated at install.",
+    "kitchen_note": "Proofing cabinet holds 18-30 °C. Fridge accepts 1-8 °C."
+  },
+  "constraints": {
+    "salt_pct": [
+      2.5,
+      3.3
+    ],
+    "max_yeast_pct": 1.0,
+    "allowed_yeast": [
+      "IDY",
+      "ADY",
+      "fresh"
+    ],
+    "allowed_flour_lots": [
+      "C",
+      "D"
+    ],
+    "max_setpoint_c": 480.0,
+    "room_temp_c": [
+      18.0,
+      30.0
+    ],
+    "retard_temp_c": [
+      1.0,
+      8.0
+    ],
+    "max_retard_minutes": null,
+    "preferment_allowed": false,
+    "min_fermentation_index": null,
+    "service_tolerance_min": 15
+  },
+  "bake_budget": 4,
+  "products": [
+    {
+      "product_id": "pan",
+      "style": "airy pan pizza, tall open crumb",
+      "service_time": 1590,
+      "targets": {
+        "rise_ratio": 2.6,
+        "extensibility_window": [
+          0.84,
+          1.14
+        ],
+        "colour_index": 0.62,
+        "bottom_doneness": 0.72,
+        "max_char_index": 0.15
+      }
+    }
+  ],
+  "service_time": 1590
+}

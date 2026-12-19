@@ -1,0 +1,307 @@
+{
+  "canary": "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08",
+  "split": "dev",
+  "n": 50,
+  "instances": [
+    {
+      "instance_id": "dev-0000",
+      "index": 0,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0001",
+      "index": 1,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0002",
+      "index": 2,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0003",
+      "index": 3,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0004",
+      "index": 4,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0005",
+      "index": 5,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0006",
+      "index": 6,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0007",
+      "index": 7,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0008",
+      "index": 8,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0009",
+      "index": 9,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0010",
+      "index": 10,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0011",
+      "index": 11,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0012",
+      "index": 12,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0013",
+      "index": 13,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0014",
+      "index": 14,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0015",
+      "index": 15,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0016",
+      "index": 16,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0017",
+      "index": 17,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0018",
+      "index": 18,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0019",
+      "index": 19,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0020",
+      "index": 20,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0021",
+      "index": 21,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0022",
+      "index": 22,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0023",
+      "index": 23,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0024",
+      "index": 24,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0025",
+      "index": 25,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0026",
+      "index": 26,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0027",
+      "index": 27,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0028",
+      "index": 28,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0029",
+      "index": 29,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0030",
+      "index": 30,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0031",
+      "index": 31,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0032",
+      "index": 32,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0033",
+      "index": 33,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0034",
+      "index": 34,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0035",
+      "index": 35,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0036",
+      "index": 36,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0037",
+      "index": 37,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0038",
+      "index": 38,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0039",
+      "index": 39,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0040",
+      "index": 40,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0041",
+      "index": 41,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0042",
+      "index": 42,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0043",
+      "index": 43,
+      "revision": 0,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0044",
+      "index": 44,
+      "revision": 0,
+      "family": "full_service"
+    },
+    {
+      "instance_id": "dev-0045",
+      "index": 45,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0046",
+      "index": 46,
+      "revision": 1,
+      "family": "dough_design"
+    },
+    {
+      "instance_id": "dev-0047",
+      "index": 47,
+      "revision": 0,
+      "family": "oven_tuning"
+    },
+    {
+      "instance_id": "dev-0048",
+      "index": 48,
+      "revision": 0,
+      "family": "service_schedule"
+    },
+    {
+      "instance_id": "dev-0049",
+      "index": 49,
+      "revision": 0,
+      "family": "oven_tuning"
+    }
+  ]
+}
