@@ -1,7 +1,8 @@
 """Oracle search: CMA-ES with direct simulator access, per instance.
 
-Writes `oracle.jsonl` (one line per instance: plan, q_oracle, q_baseline on the
-grading seeds). For `dev` the file is public (data/dev/oracle.jsonl); for every
+Writes `oracle.jsonl` (one line per instance: the oracle plan, the spec-sheet
+plan that sets the Bake Score's zero point, and q_oracle, q_baseline (spec-sheet
+plan) and q_naive on the grading seeds). For `dev` the file is public (data/dev/oracle.jsonl); for every
 other split it is written only under `secrets/`.
 
 Usage:
@@ -23,7 +24,9 @@ from cmaes import CMA
 from pizzalab.paths import DATA, SECRETS
 from pizzalab.simcli import SimEval
 
-MIN_GAP = 0.15
+MIN_GAP = 0.15  # oracle - naive recipe
+MIN_SPEC_GAP = 0.10  # oracle - spec-sheet plan, feasible instances (D14)
+SPEC_EVALS_DIVISOR = 5
 DIMS_PER_PRODUCT = 12  # + one weight per flour lot
 
 
@@ -164,14 +167,35 @@ def search(instance_id: str, split: str, evals: int, seed: int = 0, world: str =
         }
 
 
-def _job(args: tuple[str, str, int, str]) -> dict:
-    iid, split, evals, world = args
-    return search(iid, split, evals, world=world)
+def references(instance_id: str, split: str, evals: int) -> dict:
+    """Oracle plan (100) plus the spec-sheet plan (0) for one instance (D14)."""
+    rec = search(instance_id, split, evals)
+    spec = search(instance_id, split, max(evals // SPEC_EVALS_DIVISOR, 1000), world="nominal")["plan"]
+    spec["declare_infeasible"] = False
+    spec["best_compromise_note"] = None
+    with SimEval([split]) as sim:
+        a = sim.call({"op": "anchors", "instance_id": instance_id, "plan": rec["plan"], "baseline": spec})
+    rec["q_naive"] = rec["q_baseline"]
+    rec["q_baseline"] = a["q_baseline"]
+    rec["spec_plan"] = spec
+    return rec
 
 
-def oracle_path(split: str, world: str = "true") -> Path:
-    name = "oracle" if world == "true" else "spec_plans"
-    return DATA / "dev" / f"{name}.jsonl" if split == "dev" else SECRETS / f"{split}.{name}.jsonl"
+def _job(args: tuple[str, str, int]) -> dict:
+    iid, split, evals = args
+    return references(iid, split, evals)
+
+
+def oracle_path(split: str) -> Path:
+    return DATA / "dev" / "oracle.jsonl" if split == "dev" else SECRETS / f"{split}.oracle.jsonl"
+
+
+def degenerate(rec: dict, infeasible: bool) -> bool:
+    """Too little room between the zero point and the oracle. Infeasible
+    instances are exempt: both reference plans break the same rule there."""
+    gap_naive = rec["q_oracle"] - rec.get("q_naive", rec["q_baseline"])
+    gap_spec = rec["q_oracle"] - rec["q_baseline"]
+    return gap_naive <= MIN_GAP or (not infeasible and gap_spec <= MIN_SPEC_GAP)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -180,12 +204,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--evals", type=int, default=100_000)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--only", default="", help="comma-separated instance ids")
-    ap.add_argument(
-        "--world",
-        choices=["true", "nominal"],
-        default="true",
-        help="nominal: search the spec-sheet world and write the spec-sheet reference plans",
-    )
     args = ap.parse_args(argv)
 
     manifest = json.loads((DATA / args.split / "manifest.json").read_text())
@@ -193,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.only:
         keep = set(args.only.split(","))
         ids = [i for i in ids if i in keep]
-    out = oracle_path(args.split, args.world)
+    out = oracle_path(args.split)
     out.parent.mkdir(parents=True, exist_ok=True)
     existing = {}
     if out.exists():
@@ -201,14 +219,17 @@ def main(argv: list[str] | None = None) -> int:
             if line.strip():
                 r = json.loads(line)
                 existing[r["instance_id"]] = r
+    with SimEval([args.split]) as sim:
+        infeasible = {
+            i: sim.knobs(i)["infeasible"] for i in [e["instance_id"] for e in manifest["instances"]]
+        }
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
-        for rec in ex.map(_job, [(i, args.split, args.evals, args.world) for i in ids]):
+        for rec in ex.map(_job, [(i, args.split, args.evals) for i in ids]):
             existing[rec["instance_id"]] = rec
-            gap = rec["q_oracle"] - rec["q_baseline"]
-            flag = "" if gap > MIN_GAP else "  DEGENERATE"
+            flag = "  DEGENERATE" if degenerate(rec, infeasible[rec["instance_id"]]) else ""
             print(
-                f"{rec['instance_id']}: q_oracle={rec['q_oracle']:.3f} q_base={rec['q_baseline']:.3f} "
-                f"gap={gap:.3f}{flag}",
+                f"{rec['instance_id']}: q_oracle={rec['q_oracle']:.3f} q_spec={rec['q_baseline']:.3f} "
+                f"q_naive={rec['q_naive']:.3f}{flag}",
                 file=sys.stderr,
                 flush=True,
             )
@@ -217,14 +238,8 @@ def main(argv: list[str] | None = None) -> int:
         for iid in order:
             if iid in existing:
                 f.write(json.dumps(existing[iid], sort_keys=True) + "\n")
-    degenerate = [
-        i
-        for i in order
-        if args.world == "true"
-        and i in existing
-        and existing[i]["q_oracle"] - existing[i]["q_baseline"] <= MIN_GAP
-    ]
-    print(json.dumps({"written": str(out), "degenerate": degenerate}))
+    bad = [i for i in order if i in existing and degenerate(existing[i], infeasible[i])]
+    print(json.dumps({"written": str(out), "degenerate": bad}))
     return 0
 
 

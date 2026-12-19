@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use instance::{ManifestEntry, SplitSecret, CANARY};
 use server::agent::{agent_router, internal_router, SimState};
-use server::grader::{grade_router, load_oracles, GraderState};
+use server::grader::{grade_router, load_oracles, GraderState, References};
 use server::registry::{Manifest, Registry};
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
@@ -95,7 +95,7 @@ fn registry(specs: &[String]) -> Result<Registry> {
     Ok(Registry::new(splits))
 }
 
-fn oracles(paths: &[PathBuf]) -> Result<HashMap<String, scoring::plan::Plan>> {
+fn oracles(paths: &[PathBuf]) -> Result<HashMap<String, References>> {
     let mut all = HashMap::new();
     for p in paths {
         all.extend(load_oracles(p)?);
@@ -206,7 +206,13 @@ fn handle_eval(reg: &Registry, line: &str) -> Result<serde_json::Value> {
         "anchors" => {
             let plan = scoring::plan::parse(&req["plan"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
             let seeds = instance::grading_seeds(secret, id);
-            let a = scoring::anchors(&inst, &plan, &seeds);
+            let a = if req["baseline"].is_object() {
+                let b =
+                    scoring::plan::parse(&req["baseline"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+                scoring::anchors_with(&inst, &b, &plan, &seeds)
+            } else {
+                scoring::anchors(&inst, &plan, &seeds)
+            };
             let (_, _, fi) = scoring::evaluate(&plan, &inst, &seeds);
             let v = scoring::constraint_violations(&plan, &inst.public, &fi);
             let mean = |x: &[f64; 5]| x.iter().sum::<f64>() / 5.0;

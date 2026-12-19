@@ -1,11 +1,11 @@
 """Offline audit of run transcripts: where do Bake Score points come from?
 
-    uv run python -m pizzalab.analysis.trace_audit results/logs/dev/*.eval \
-        [--oracle data/dev/oracle.jsonl] [--spec data/dev/spec_plans.jsonl]
+    uv run python -m pizzalab.analysis.trace_audit results/logs/dev/*.eval [--oracle data/dev/oracle.jsonl]
 
-Re-grades, on the real grading seeds, each episode's first test-bake plan, its
-best-looking test bake and its final submission, plus the naive and oracle
-plans, and reports mean quality components. Dev split only (public secret).
+Re-grades, on the real grading seeds, each episode's first test-bake plan and
+its final submission, plus the naive, spec-sheet and oracle plans, and reports
+the Bake Score (zero = spec-sheet plan, D14), the score against the old naive
+zero point, and mean quality components. Dev split only (public secret).
 No model calls.
 """
 
@@ -25,17 +25,18 @@ from pizzalab.simcli import SimEval
 COMPS = ["rise", "extensibility", "colour", "bottom", "timing", "fermentation", "char"]
 
 
-def oracle_plans(path=None) -> dict[str, dict]:
+def references(path=None) -> dict[str, dict]:
     out = {}
     with open(path or REPO / "data" / "dev" / "oracle.jsonl") as f:
         for line in f:
-            r = json.loads(line)
-            out[r["instance_id"]] = r["plan"]
+            if line.strip():
+                r = json.loads(line)
+                out[r["instance_id"]] = r
     return out
 
 
-def grade(sim: SimEval, iid: str, plan: dict, oracle: dict, spec: dict | None = None) -> dict:
-    r = sim.call({"op": "grade", "instance_id": iid, "plan": plan, "oracle": oracle})
+def grade(sim: SimEval, iid: str, plan: dict, oracle: dict, spec: dict) -> dict:
+    r = sim.call({"op": "grade", "instance_id": iid, "plan": plan, "oracle": oracle, "baseline": spec})
     g = r["grade"]
     row = {
         "score": g["bake_score"],
@@ -48,9 +49,8 @@ def grade(sim: SimEval, iid: str, plan: dict, oracle: dict, spec: dict | None = 
             acc[c].append(p["components"][c])
         acc["fi"].append(p["fi"])
     row |= {c: sum(v) / len(v) for c, v in acc.items()}
-    if spec is not None:
-        r2 = sim.call({"op": "grade", "instance_id": iid, "plan": plan, "oracle": oracle, "baseline": spec})
-        row["score_vs_spec"] = r2["grade"]["bake_score"]
+    r2 = sim.call({"op": "grade", "instance_id": iid, "plan": plan, "oracle": oracle})
+    row["score_vs_naive"] = r2["grade"]["bake_score"]
     return row
 
 
@@ -68,22 +68,19 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("logs", nargs="+")
     ap.add_argument("--oracle", default=None)
-    ap.add_argument("--spec", default=None, help="spec-sheet reference plans (jsonl)")
     ap.add_argument("--out", default=str(REPO / "results" / "trace_audit.parquet"))
     args = ap.parse_args(argv)
-    oracle = oracle_plans(args.oracle)
-    spec = oracle_plans(args.spec) if args.spec else {}
+    refs = references(args.oracle)
+    oracle = {i: r["plan"] for i, r in refs.items()}
+    spec = {i: r["spec_plan"] for i, r in refs.items()}
     rows = []
     with SimEval(["dev"]) as sim:
         ids = sorted(oracle)
         for iid in ids:
-            refs = [("naive", sim.naive(iid)), ("oracle", oracle[iid])]
-            if iid in spec:
-                refs.append(("spec_sheet", spec[iid]))
-            for kind, plan in refs:
+            for kind, plan in [("naive", sim.naive(iid)), ("spec_sheet", spec[iid]), ("oracle", oracle[iid])]:
                 rows.append(
                     {"model": kind, "instance_id": iid, "stage": kind}
-                    | grade(sim, iid, plan, oracle[iid], spec.get(iid))
+                    | grade(sim, iid, plan, oracle[iid], spec[iid])
                 )
         for model, iid, fam, bakes, sub in episodes(args.logs):
             stages = []
@@ -93,7 +90,7 @@ def main(argv: list[str]) -> int:
                 stages.append(("final", sub))
             for stage, plan in stages:
                 try:
-                    r = grade(sim, iid, plan, oracle[iid], spec.get(iid))
+                    r = grade(sim, iid, plan, oracle[iid], spec[iid])
                 except RuntimeError as e:  # invalid plan
                     r = {"score": None, "error": str(e)[:80]}
                 rows.append({"model": model, "instance_id": iid, "family": fam, "stage": stage} | r)
@@ -101,7 +98,7 @@ def main(argv: list[str]) -> int:
     out = args.out
     df.to_parquet(out)
     pd.set_option("display.width", 200)
-    cols = ["score", *(["score_vs_spec"] if spec else []), "violations", "quality", *COMPS, "fi"]
+    cols = ["score", "score_vs_naive", "violations", "quality", *COMPS, "fi"]
     print(df.groupby(["model", "stage"])[cols].mean().round(3).to_string())
     print(f"wrote {out}")
     return 0

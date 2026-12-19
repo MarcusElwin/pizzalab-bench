@@ -111,16 +111,18 @@ def _agent(use_bash: bool):
 
 @solver
 def fixed_plan_agent(kind: str) -> Solver:
-    """Reference agents: `oracle` submits the oracle plan, `naive` the baseline. No model calls."""
+    """Reference agents. No model calls. `oracle` submits the oracle plan (100),
+    `spec` the spec-sheet plan (the zero point, D14), `naive` the textbook recipe."""
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         iid = state.metadata["instance_id"]
         split = state.metadata["split"]
-        if kind == "oracle":
+        if kind in ("oracle", "spec"):
             from pizzalab.oracle import oracle_path
 
+            key = "plan" if kind == "oracle" else "spec_plan"
             plans = {
-                (r := json.loads(line))["instance_id"]: r["plan"]
+                (r := json.loads(line))["instance_id"]: r[key]
                 for line in oracle_path(split).read_text().splitlines()
                 if line.strip()
             }

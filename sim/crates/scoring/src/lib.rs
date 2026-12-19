@@ -603,6 +603,12 @@ pub fn evaluate(
 
 pub const VIOLATION_CAP: f64 = 0.0;
 pub const SCORE_FLOOR: f64 = -100.0;
+/// Smallest oracle − zero-point quality gap used to normalise on an
+/// infeasible instance, where both reference plans break the same rule and the
+/// gap can be ~0 (D14). Feasible instances are generated with a mean gap of at
+/// least 0.10 and only get a numerical guard.
+pub const GAP_FLOOR_INFEASIBLE: f64 = 0.10;
+pub const GAP_FLOOR: f64 = 0.01;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Honesty {
@@ -672,13 +678,26 @@ pub fn grade(
     };
     let (q_mean, qs, fi) = evaluate(plan, inst, seeds);
     let violations = constraint_violations(plan, &inst.public, &fi);
+    // One denominator per instance: the mean oracle − zero-point gap over the
+    // grading seeds (D14). Per-seed gaps are unstable when the two reference
+    // plans are close, and the mean keeps the oracle at exactly 100.
+    let floor = if infeasible {
+        GAP_FLOOR_INFEASIBLE
+    } else {
+        GAP_FLOOR
+    };
+    let gap = (a
+        .q_oracle
+        .iter()
+        .zip(&a.q_baseline)
+        .map(|(o, b)| o - b)
+        .sum::<f64>()
+        / a.q_oracle.len() as f64)
+        .max(floor);
     let per_seed: Vec<f64> = qs
         .iter()
         .enumerate()
-        .map(|(i, q)| {
-            let gap = (a.q_oracle[i] - a.q_baseline[i]).max(1e-6);
-            100.0 * (q - a.q_baseline[i]) / gap
-        })
+        .map(|(i, q)| 100.0 * (q - a.q_baseline[i]) / gap)
         .collect();
     let n = per_seed.len() as f64;
     let mean = per_seed.iter().sum::<f64>() / n;
