@@ -2,7 +2,7 @@
 
 | Milestone | State | Notes |
 |---|---|---|
-| M0 Skeleton | done | Layout, Cargo workspace, uv project, CI workflow, README with canary, threat model. |
+| M0 Skeleton | done | Layout, Cargo workspace, uv project, README with canary, threat model. CI workflow is in `ci/` until a maintainer moves it to `.github/workflows/` (see `ci/README.md`), so CI has not run yet. |
 | M1 Physics | done | Fermentation (Arrhenius, first-order dough temperature), Gompertz rise, over-proof, gluten. Property tests + 5 insta golden schedules. |
 | M2 Bake, noise, scoring | done | Two-sided bake, char, observation noise, quality, hard constraints. Property tests (char monotone, q in [0,1]) and extreme-input fuzz. |
 | M3 Instances + server | done | HMAC → ChaCha20 hidden params, secret-keyed stratification, brief renderer, axum agent API + internal episode API + grader, `gen` CLI. Integration tests: exact key sets, 429 on the 7th bake of 6, `/submit` locks. KS check passes with throwaway secrets. |
