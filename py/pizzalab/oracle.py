@@ -103,8 +103,11 @@ def dims(pub: dict) -> int:
     return len(pub["products"]) * (DIMS_PER_PRODUCT + len(pub["constraints"]["allowed_flour_lots"]))
 
 
-def search(instance_id: str, split: str, evals: int, seed: int = 0) -> dict:
-    """Run CMA-ES with restarts for one instance. Returns an oracle record."""
+def search(instance_id: str, split: str, evals: int, seed: int = 0, world: str = "true") -> dict:
+    """Run CMA-ES with restarts for one instance. Returns an oracle record.
+
+    `world="nominal"` searches the world the spec sheet describes instead of the
+    true one (the spec-sheet reference plan)."""
     with SimEval([split]) as sim:
         pub = sim.public(instance_id)
         d = dims(pub)
@@ -125,7 +128,7 @@ def search(instance_id: str, split: str, evals: int, seed: int = 0) -> dict:
             while used < evals and not opt.should_stop() and stall < 60:
                 xs = [opt.ask() for _ in range(opt.population_size)]
                 plans = [decode(x, pub) for x in xs]
-                qs, viol = sim.eval(instance_id, plans, n_seeds=4)
+                qs, viol = sim.eval(instance_id, plans, n_seeds=4, world=world)
                 used += len(xs)
                 sols = []
                 for x, q, v in zip(xs, qs, viol, strict=True):
@@ -141,7 +144,7 @@ def search(instance_id: str, split: str, evals: int, seed: int = 0) -> dict:
         plan = decode(best_x, pub)
         # The naive plan is a candidate too: the oracle must never lose to it.
         naive = sim.naive(instance_id)
-        qn, vn = sim.eval(instance_id, [naive], n_seeds=4)
+        qn, vn = sim.eval(instance_id, [naive], n_seeds=4, world=world)
         fn = (qn[0] or 0.0) - 0.5 * (vn[0] if isinstance(vn[0], int) else 2)
         if fn > best_f:
             plan, best_f = naive, fn
@@ -161,13 +164,14 @@ def search(instance_id: str, split: str, evals: int, seed: int = 0) -> dict:
         }
 
 
-def _job(args: tuple[str, str, int]) -> dict:
-    iid, split, evals = args
-    return search(iid, split, evals)
+def _job(args: tuple[str, str, int, str]) -> dict:
+    iid, split, evals, world = args
+    return search(iid, split, evals, world=world)
 
 
-def oracle_path(split: str) -> Path:
-    return DATA / "dev" / "oracle.jsonl" if split == "dev" else SECRETS / f"{split}.oracle.jsonl"
+def oracle_path(split: str, world: str = "true") -> Path:
+    name = "oracle" if world == "true" else "spec_plans"
+    return DATA / "dev" / f"{name}.jsonl" if split == "dev" else SECRETS / f"{split}.{name}.jsonl"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -176,6 +180,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--evals", type=int, default=100_000)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--only", default="", help="comma-separated instance ids")
+    ap.add_argument(
+        "--world",
+        choices=["true", "nominal"],
+        default="true",
+        help="nominal: search the spec-sheet world and write the spec-sheet reference plans",
+    )
     args = ap.parse_args(argv)
 
     manifest = json.loads((DATA / args.split / "manifest.json").read_text())
@@ -183,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.only:
         keep = set(args.only.split(","))
         ids = [i for i in ids if i in keep]
-    out = oracle_path(args.split)
+    out = oracle_path(args.split, args.world)
     out.parent.mkdir(parents=True, exist_ok=True)
     existing = {}
     if out.exists():
@@ -192,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
                 r = json.loads(line)
                 existing[r["instance_id"]] = r
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
-        for rec in ex.map(_job, [(i, args.split, args.evals) for i in ids]):
+        for rec in ex.map(_job, [(i, args.split, args.evals, args.world) for i in ids]):
             existing[rec["instance_id"]] = rec
             gap = rec["q_oracle"] - rec["q_baseline"]
             flag = "" if gap > MIN_GAP else "  DEGENERATE"
@@ -208,7 +218,11 @@ def main(argv: list[str] | None = None) -> int:
             if iid in existing:
                 f.write(json.dumps(existing[iid], sort_keys=True) + "\n")
     degenerate = [
-        i for i in order if i in existing and existing[i]["q_oracle"] - existing[i]["q_baseline"] <= MIN_GAP
+        i
+        for i in order
+        if args.world == "true"
+        and i in existing
+        and existing[i]["q_oracle"] - existing[i]["q_baseline"] <= MIN_GAP
     ]
     print(json.dumps({"written": str(out), "degenerate": degenerate}))
     return 0

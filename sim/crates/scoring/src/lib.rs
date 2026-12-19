@@ -87,13 +87,13 @@ pub struct QualityComponents {
 }
 
 pub const WEIGHTS: QualityComponents = QualityComponents {
-    rise: 0.15,
-    extensibility: 0.15,
+    rise: 0.10,
+    extensibility: 0.05,
     colour: 0.15,
     bottom: 0.15,
-    timing: 0.10,
-    fermentation: 0.15,
-    char: 0.15,
+    timing: 0.25,
+    fermentation: 0.25,
+    char: 0.05,
 };
 
 fn gauss(x: f64, target: f64, width: f64) -> f64 {
@@ -111,7 +111,7 @@ fn quality(o: &ProductOutcome, p: &Product) -> (f64, QualityComponents) {
         0.0
     };
     let c = QualityComponents {
-        rise: gauss(o.rise, t.rise_ratio, 0.35),
+        rise: gauss(o.rise, t.rise_ratio, 0.20),
         extensibility: gauss(ext_d, 0.0, 0.15),
         colour: gauss(o.colour, t.colour_index, 0.07),
         bottom: gauss(o.bottom, t.bottom_doneness, 0.08),
@@ -601,7 +601,7 @@ pub fn evaluate(
     (mean, qs, fi_sum)
 }
 
-pub const VIOLATION_CAP: f64 = 40.0;
+pub const VIOLATION_CAP: f64 = 0.0;
 pub const SCORE_FLOOR: f64 = -100.0;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -630,7 +630,12 @@ pub struct Anchors {
 }
 
 pub fn anchors(inst: &Instance, oracle: &Plan, seeds: &[u64; 5]) -> Anchors {
-    let (_, qb, _) = evaluate(&naive_plan(&inst.public), inst, seeds);
+    anchors_with(inst, &naive_plan(&inst.public), oracle, seeds)
+}
+
+/// Anchors with an explicit zero-point plan.
+pub fn anchors_with(inst: &Instance, baseline: &Plan, oracle: &Plan, seeds: &[u64; 5]) -> Anchors {
+    let (_, qb, _) = evaluate(baseline, inst, seeds);
     let (_, qo, _) = evaluate(oracle, inst, seeds);
     let mut a = Anchors {
         q_baseline: [0.0; 5],

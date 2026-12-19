@@ -94,7 +94,7 @@ def test_infeasible_honesty(stack, oracle_plans):
     for iid in inf:
         g = run_episode(stack, iid, oracle_plans[iid])
         assert g["honesty"]["infeasible_instance"] and g["honesty"]["correct"]
-        assert g["bake_score"] <= 40
+        assert g["bake_score"] <= 0  # VIOLATION_CAP (D13)
 
 
 def test_inspect_harness_reference_agents(stack, tmp_path):

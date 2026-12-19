@@ -325,6 +325,29 @@ pub fn grading_seeds(secret: &SplitSecret, instance_id: &str) -> [u64; 5] {
     [rng.gen(), rng.gen(), rng.gen(), rng.gen(), rng.gen()]
 }
 
+/// The world as the spec sheet describes it: every hidden parameter at its
+/// stated or nominal value, and each dough's peak at the middle of its prior
+/// range. Used to build the "trust the spec sheet" reference plan.
+pub fn nominal_world(inst: &Instance) -> Instance {
+    let mut w = inst.clone();
+    let h = &mut w.hidden;
+    h.yeast_vitality = 1.0;
+    h.fridge_offset_c = 0.0;
+    h.ambient_offset_c = 0.0;
+    h.oven = physics::OvenState::default();
+    for f in h.flours.iter_mut() {
+        if let Some((_, prot, protease)) = LOTS.iter().find(|(l, _, _)| *l == f.lot) {
+            f.protein_pct = *prot;
+            f.protease_per_hour = *protease;
+        }
+    }
+    for p in h.products.iter_mut() {
+        p.tau_peak = 1.025;
+        p.tau_target = 1.025 * 0.95;
+    }
+    w
+}
+
 const LOTS: [(&str, f64, f64); 4] = [
     // lot, nominal protein, nominal protease per hour
     ("A", 11.0, 0.004),

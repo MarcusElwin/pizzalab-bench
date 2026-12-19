@@ -204,3 +204,52 @@ proptest! {
         prop_assert!(q.is_finite() && (0.0..=1.0).contains(&q));
     }
 }
+
+#[test]
+fn violation_caps_score_at_baseline() {
+    // D13: a plan that breaks a hard rule can never beat the zero point.
+    let inst = dev(1);
+    let seeds = [11, 12, 13, 14, 15];
+    let base = naive_plan(&inst.public);
+    let a = anchors(&inst, &base, &seeds);
+    let mut p = base.clone();
+    p.products[0].formula.salt_pct = inst.public.constraints.salt_pct[1] + 0.5;
+    let g = grade(Some(&p), &inst, &seeds, &a, 1);
+    assert!(!g.constraint_violations.is_empty());
+    assert!(
+        g.bake_score <= VIOLATION_CAP && VIOLATION_CAP <= 0.0,
+        "{g:?}"
+    );
+}
+
+#[test]
+fn hidden_components_carry_half_the_weight() {
+    // D13: timing and fermentation depend on hidden physics the agent only
+    // sees indirectly; they must dominate the directly observed targets.
+    let w = WEIGHTS;
+    let total = w.rise + w.extensibility + w.colour + w.bottom + w.timing + w.fermentation + w.char;
+    assert!((total - 1.0).abs() < 1e-9);
+    assert!(w.timing + w.fermentation >= 0.5 - 1e-9);
+}
+
+#[test]
+fn nominal_world_matches_the_spec_sheet() {
+    for i in 0..50 {
+        let inst = dev(i);
+        let w = instance::nominal_world(&inst);
+        assert_eq!(w.public, inst.public);
+        assert_eq!(w.hidden.yeast_vitality, 1.0);
+        assert_eq!(w.hidden.fridge_offset_c, 0.0);
+        assert_eq!(w.hidden.ambient_offset_c, 0.0);
+        for f in &w.hidden.flours {
+            let spec = inst
+                .public
+                .spec_sheet
+                .flours
+                .iter()
+                .find(|s| s.lot == f.lot)
+                .unwrap();
+            assert_eq!(f.protein_pct, spec.protein_pct, "dev-{i} lot {}", f.lot);
+        }
+    }
+}
