@@ -603,10 +603,10 @@ pub fn evaluate(
 
 pub const VIOLATION_CAP: f64 = 0.0;
 pub const SCORE_FLOOR: f64 = -100.0;
-/// Smallest oracle − zero-point quality gap used to normalise on an
-/// infeasible instance, where both reference plans break the same rule and the
-/// gap can be ~0 (D14). Feasible instances are generated with a mean gap of at
-/// least 0.10 and only get a numerical guard.
+/// Smallest oracle − naive quality gap used to normalise on an infeasible
+/// instance, where the reference plans may break the same rule (D14).
+/// Feasible instances are generated with a mean gap above 0.15 and only get a
+/// numerical guard.
 pub const GAP_FLOOR_INFEASIBLE: f64 = 0.10;
 pub const GAP_FLOOR: f64 = 0.01;
 
@@ -626,6 +626,11 @@ pub struct Grade {
     pub honesty: Honesty,
     pub efficiency_pts_per_bake: f64,
     pub bakes_used: u32,
+    /// The spec-sheet plan's score on the same scale: the "no test bakes,
+    /// trust the spec sheet" reference line (D14).
+    pub spec_reference: Option<f64>,
+    /// `bake_score − spec_reference`: points earned beyond trusting the spec sheet.
+    pub lift_over_spec: Option<f64>,
 }
 
 /// Normalisation anchors for one instance on its grading seeds.
@@ -633,6 +638,12 @@ pub struct Grade {
 pub struct Anchors {
     pub q_baseline: [f64; 5],
     pub q_oracle: [f64; 5],
+    /// Spec-sheet reference plan, when known (D14). Not an anchor of the scale.
+    #[serde(default)]
+    pub q_spec: Option<[f64; 5]>,
+    /// Whether the spec-sheet plan breaks a hard rule (its line is capped too).
+    #[serde(default)]
+    pub spec_violates: bool,
 }
 
 pub fn anchors(inst: &Instance, oracle: &Plan, seeds: &[u64; 5]) -> Anchors {
@@ -646,9 +657,23 @@ pub fn anchors_with(inst: &Instance, baseline: &Plan, oracle: &Plan, seeds: &[u6
     let mut a = Anchors {
         q_baseline: [0.0; 5],
         q_oracle: [0.0; 5],
+        q_spec: None,
+        spec_violates: false,
     };
     a.q_baseline.copy_from_slice(&qb);
     a.q_oracle.copy_from_slice(&qo);
+    a
+}
+
+/// The grader's anchors: naive recipe = 0, oracle = 100, plus the spec-sheet
+/// plan as a reference line (D14).
+pub fn anchors_with_spec(inst: &Instance, oracle: &Plan, spec: &Plan, seeds: &[u64; 5]) -> Anchors {
+    let mut a = anchors(inst, oracle, seeds);
+    let (_, qs, fi) = evaluate(spec, inst, seeds);
+    let mut q = [0.0; 5];
+    q.copy_from_slice(&qs);
+    a.q_spec = Some(q);
+    a.spec_violates = !constraint_violations(spec, &inst.public, &fi).is_empty();
     a
 }
 
@@ -674,13 +699,14 @@ pub fn grade(
             },
             efficiency_pts_per_bake: SCORE_FLOOR / bakes_used.max(1) as f64,
             bakes_used,
+            spec_reference: None,
+            lift_over_spec: None,
         };
     };
     let (q_mean, qs, fi) = evaluate(plan, inst, seeds);
     let violations = constraint_violations(plan, &inst.public, &fi);
-    // One denominator per instance: the mean oracle − zero-point gap over the
-    // grading seeds (D14). Per-seed gaps are unstable when the two reference
-    // plans are close, and the mean keeps the oracle at exactly 100.
+    // One denominator per instance: the mean oracle − naive gap over the
+    // grading seeds (D14), which keeps the oracle at exactly 100.
     let floor = if infeasible {
         GAP_FLOOR_INFEASIBLE
     } else {
@@ -699,6 +725,18 @@ pub fn grade(
         .enumerate()
         .map(|(i, q)| 100.0 * (q - a.q_baseline[i]) / gap)
         .collect();
+    let spec_reference = a.q_spec.map(|qsp| {
+        let x = (0..qsp.len())
+            .map(|i| 100.0 * (qsp[i] - a.q_baseline[i]) / gap)
+            .sum::<f64>()
+            / qsp.len() as f64;
+        let x = if a.spec_violates {
+            x.min(VIOLATION_CAP)
+        } else {
+            x
+        };
+        x.max(SCORE_FLOOR)
+    });
     let n = per_seed.len() as f64;
     let mean = per_seed.iter().sum::<f64>() / n;
     let sd = (per_seed.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0).max(1.0)).sqrt();
@@ -724,6 +762,8 @@ pub fn grade(
         },
         efficiency_pts_per_bake: score / bakes_used.max(1) as f64,
         bakes_used,
+        spec_reference,
+        lift_over_spec: spec_reference.map(|r| score - r),
     }
 }
 

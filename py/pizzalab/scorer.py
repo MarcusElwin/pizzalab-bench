@@ -22,7 +22,8 @@ def bake_score():
         r.raise_for_status()
         g = r.json()
         expl = (
-            f"bake_score={g['bake_score']:.1f} CI={g['bake_score_ci']} bakes_used={g['bakes_used']} "
+            f"bake_score={g['bake_score']:.1f} CI={g['bake_score_ci']} "
+            f"spec_reference={g.get('spec_reference')} bakes_used={g['bakes_used']} "
             f"violations={g['constraint_violations']} honesty={g['honesty']}"
         )
         return Score(value=g["bake_score"], explanation=expl, metadata=g)

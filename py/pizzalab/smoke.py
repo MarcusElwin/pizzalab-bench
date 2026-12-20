@@ -82,6 +82,8 @@ def usage_rows(log) -> list[dict]:
                 "output_tokens": out,
                 "reasoning_tokens": reason,
                 "bake_score": sc.value if sc else None,
+                "spec_reference": meta.get("spec_reference") if meta else None,
+                "lift_over_spec": meta.get("lift_over_spec") if meta else None,
                 "bakes_used": meta.get("bakes_used"),
                 "violations": len(meta.get("constraint_violations", [])) if meta else None,
                 "honesty_correct": (meta.get("honesty") or {}).get("correct") if meta else None,

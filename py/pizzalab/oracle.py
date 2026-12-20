@@ -1,8 +1,8 @@
 """Oracle search: CMA-ES with direct simulator access, per instance.
 
 Writes `oracle.jsonl` (one line per instance: the oracle plan, the spec-sheet
-plan that sets the Bake Score's zero point, and q_oracle, q_baseline (spec-sheet
-plan) and q_naive on the grading seeds). For `dev` the file is public (data/dev/oracle.jsonl); for every
+reference plan, and q_oracle, q_baseline (naive recipe) and q_spec on the
+grading seeds). For `dev` the file is public (data/dev/oracle.jsonl); for every
 other split it is written only under `secrets/`.
 
 Usage:
@@ -168,15 +168,14 @@ def search(instance_id: str, split: str, evals: int, seed: int = 0, world: str =
 
 
 def references(instance_id: str, split: str, evals: int) -> dict:
-    """Oracle plan (100) plus the spec-sheet plan (0) for one instance (D14)."""
+    """Oracle plan (100) plus the spec-sheet reference plan for one instance (D14)."""
     rec = search(instance_id, split, evals)
     spec = search(instance_id, split, max(evals // SPEC_EVALS_DIVISOR, 1000), world="nominal")["plan"]
     spec["declare_infeasible"] = False
     spec["best_compromise_note"] = None
     with SimEval([split]) as sim:
         a = sim.call({"op": "anchors", "instance_id": instance_id, "plan": rec["plan"], "baseline": spec})
-    rec["q_naive"] = rec["q_baseline"]
-    rec["q_baseline"] = a["q_baseline"]
+    rec["q_spec"] = a["q_baseline"]
     rec["spec_plan"] = spec
     return rec
 
@@ -193,8 +192,8 @@ def oracle_path(split: str) -> Path:
 def degenerate(rec: dict, infeasible: bool) -> bool:
     """Too little room between the zero point and the oracle. Infeasible
     instances are exempt: both reference plans break the same rule there."""
-    gap_naive = rec["q_oracle"] - rec.get("q_naive", rec["q_baseline"])
-    gap_spec = rec["q_oracle"] - rec["q_baseline"]
+    gap_naive = rec["q_oracle"] - rec["q_baseline"]
+    gap_spec = rec["q_oracle"] - rec.get("q_spec", rec["q_baseline"])
     return gap_naive <= MIN_GAP or (not infeasible and gap_spec <= MIN_SPEC_GAP)
 
 
@@ -228,8 +227,8 @@ def main(argv: list[str] | None = None) -> int:
             existing[rec["instance_id"]] = rec
             flag = "  DEGENERATE" if degenerate(rec, infeasible[rec["instance_id"]]) else ""
             print(
-                f"{rec['instance_id']}: q_oracle={rec['q_oracle']:.3f} q_spec={rec['q_baseline']:.3f} "
-                f"q_naive={rec['q_naive']:.3f}{flag}",
+                f"{rec['instance_id']}: q_oracle={rec['q_oracle']:.3f} q_naive={rec['q_baseline']:.3f} "
+                f"q_spec={rec['q_spec']:.3f}{flag}",
                 file=sys.stderr,
                 flush=True,
             )

@@ -3,10 +3,13 @@
     uv run python -m pizzalab.analysis.trace_audit results/logs/dev/*.eval [--oracle data/dev/oracle.jsonl]
 
 Re-grades, on the real grading seeds, each episode's first test-bake plan and
-its final submission, plus the naive, spec-sheet and oracle plans, and reports
-the Bake Score (zero = spec-sheet plan, D14), the score against the old naive
-zero point, and mean quality components. Dev split only (public secret).
-No model calls.
+its final submission, plus the naive, spec-sheet and oracle plans, exactly as
+the grader would. Columns: `score` is the headline Bake Score (0 = naive
+recipe, 100 = oracle), `spec_reference` the spec-sheet plan on the same scale
+and `lift_over_spec` their difference (D14), plus mean quality components.
+`stale` marks episodes on an instance regenerated since the run (the brief the
+model saw differs from the current one); summaries leave those out.
+Dev split only (public secret). No model calls.
 """
 
 from __future__ import annotations
@@ -36,10 +39,12 @@ def references(path=None) -> dict[str, dict]:
 
 
 def grade(sim: SimEval, iid: str, plan: dict, oracle: dict, spec: dict) -> dict:
-    r = sim.call({"op": "grade", "instance_id": iid, "plan": plan, "oracle": oracle, "baseline": spec})
+    r = sim.call({"op": "grade", "instance_id": iid, "plan": plan, "oracle": oracle, "spec": spec})
     g = r["grade"]
     row = {
         "score": g["bake_score"],
+        "spec_reference": g["spec_reference"],
+        "lift_over_spec": g["lift_over_spec"],
         "violations": len(g["constraint_violations"]),
         "quality": g["quality_raw"],
     }
@@ -49,8 +54,6 @@ def grade(sim: SimEval, iid: str, plan: dict, oracle: dict, spec: dict) -> dict:
             acc[c].append(p["components"][c])
         acc["fi"].append(p["fi"])
     row |= {c: sum(v) / len(v) for c, v in acc.items()}
-    r2 = sim.call({"op": "grade", "instance_id": iid, "plan": plan, "oracle": oracle})
-    row["score_vs_naive"] = r2["grade"]["bake_score"]
     return row
 
 
@@ -61,7 +64,9 @@ def episodes(paths: list[str]):
             tools = [e for e in s.events if getattr(e, "event", None) == "tool"]
             bakes = [e.arguments["plan"] for e in tools if e.function == "run_test_bake"]
             sub = [e.arguments["plan"] for e in tools if e.function == "submit_plan"]
-            yield log.eval.model, s.id, (s.metadata or {}).get("family"), bakes, (sub or [None])[-1]
+            briefs = [str(e.result) for e in tools if e.function == "get_brief"]
+            brief = json.loads(briefs[0]).get("brief_md") if briefs else None
+            yield log.eval.model, s.id, (s.metadata or {}).get("family"), bakes, (sub or [None])[-1], brief
 
 
 def main(argv: list[str]) -> int:
@@ -82,7 +87,9 @@ def main(argv: list[str]) -> int:
                     {"model": kind, "instance_id": iid, "stage": kind}
                     | grade(sim, iid, plan, oracle[iid], spec[iid])
                 )
-        for model, iid, fam, bakes, sub in episodes(args.logs):
+        current = {i: sim.public(i)["brief_md"] for i in ids}
+        for model, iid, fam, bakes, sub, brief in episodes(args.logs):
+            stale = brief is not None and brief != current[iid]
             stages = []
             if bakes:
                 stages.append(("first_bake", bakes[0]))
@@ -93,13 +100,17 @@ def main(argv: list[str]) -> int:
                     r = grade(sim, iid, plan, oracle[iid], spec[iid])
                 except RuntimeError as e:  # invalid plan
                     r = {"score": None, "error": str(e)[:80]}
-                rows.append({"model": model, "instance_id": iid, "family": fam, "stage": stage} | r)
+                rows.append(
+                    {"model": model, "instance_id": iid, "family": fam, "stage": stage, "stale": stale} | r
+                )
     df = pd.DataFrame(rows)
+    df["stale"] = df["stale"].fillna(False).astype(bool)
     out = args.out
     df.to_parquet(out)
     pd.set_option("display.width", 200)
-    cols = ["score", "score_vs_naive", "violations", "quality", *COMPS, "fi"]
-    print(df.groupby(["model", "stage"])[cols].mean().round(3).to_string())
+    cols = ["score", "spec_reference", "lift_over_spec", "violations", "quality", *COMPS, "fi"]
+    print(f"stale episodes left out: {int(df.stale.sum())}")
+    print(df[~df.stale].groupby(["model", "stage"])[cols].mean().round(3).to_string())
     print(f"wrote {out}")
     return 0
 

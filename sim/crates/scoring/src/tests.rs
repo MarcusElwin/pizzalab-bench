@@ -256,20 +256,25 @@ fn nominal_world_matches_the_spec_sheet() {
 
 #[test]
 fn reference_plans_score_exactly_0_and_100() {
-    // D14: one denominator per instance (mean gap over the grading seeds).
+    // D14: one denominator per instance (mean gap over the grading seeds), so the
+    // naive recipe scores exactly 0 and the oracle exactly 100. The spec-sheet
+    // plan is a reference line on that scale with zero lift over itself.
     let seeds = [21, 22, 23, 24, 25];
     for i in 0..10 {
         let inst = dev(i);
-        let zero = naive_plan(&inst.public);
-        let mut top = zero.clone();
+        let naive = naive_plan(&inst.public);
+        let mut top = naive.clone();
         top.products[0].bake.seconds += 7.0;
-        let a = anchors_with(&inst, &zero, &top, &seeds);
-        let gz = grade(Some(&zero), &inst, &seeds, &a, 0);
-        let gt = grade(Some(&top), &inst, &seeds, &a, 0);
-        if gz.constraint_violations.is_empty() {
-            assert!(gz.bake_score.abs() < 1e-9, "dev-{i}: {}", gz.bake_score);
-        }
+        let mut spec = naive.clone();
+        spec.products[0].formula.hydration_pct += 3.0;
+        let a = anchors_with_spec(&inst, &top, &spec, &seeds);
         let gap: f64 = (0..5).map(|k| a.q_oracle[k] - a.q_baseline[k]).sum::<f64>() / 5.0;
+        let gn = grade(Some(&naive), &inst, &seeds, &a, 0);
+        let gt = grade(Some(&top), &inst, &seeds, &a, 0);
+        let gs = grade(Some(&spec), &inst, &seeds, &a, 0);
+        if gn.constraint_violations.is_empty() && gap > GAP_FLOOR_INFEASIBLE {
+            assert!(gn.bake_score.abs() < 1e-9, "dev-{i}: {}", gn.bake_score);
+        }
         if gt.constraint_violations.is_empty() && gap > GAP_FLOOR_INFEASIBLE {
             assert!(
                 (gt.bake_score - 100.0).abs() < 1e-9,
@@ -277,5 +282,7 @@ fn reference_plans_score_exactly_0_and_100() {
                 gt.bake_score
             );
         }
+        assert!(gs.lift_over_spec.unwrap().abs() < 1e-9, "dev-{i}: {gs:?}");
+        assert_eq!(gs.spec_reference, gn.spec_reference);
     }
 }

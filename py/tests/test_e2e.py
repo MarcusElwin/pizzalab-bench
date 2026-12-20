@@ -59,17 +59,20 @@ def test_oracle_agent_scores_100(stack, oracle_plans):
             assert abs(g["bake_score"] - 100) <= 2
 
 
-def test_spec_sheet_agent_scores_0(stack, spec_plans):
-    # D14: the plan that trusts the spec sheet and runs no test bakes is the zero point.
+def test_naive_agent_scores_0(stack):
+    with SimEval(["dev"]) as sim:
+        for iid in IDS:
+            g = run_episode(stack, iid, sim.naive(iid))
+            assert abs(g["bake_score"]) <= 5 or g["constraint_violations"], (iid, g)
+
+
+def test_spec_sheet_plan_is_the_reference_line(stack, spec_plans):
+    # D14: the plan that trusts the spec sheet and runs no test bakes is reported
+    # as a reference line on the same 0-100 scale, and has zero lift over itself.
     for iid in IDS:
         g = run_episode(stack, iid, spec_plans[iid])
-        assert abs(g["bake_score"]) <= 1e-6, (iid, g)
-
-
-def test_naive_recipe_scores_below_the_spec_sheet(stack):
-    with SimEval(["dev"]) as sim:
-        scores = [run_episode(stack, iid, sim.naive(iid))["bake_score"] for iid in IDS]
-    assert sum(scores) / len(scores) < -25, scores
+        assert abs(g["bake_score"] - g["spec_reference"]) <= 1e-6, (iid, g)
+        assert abs(g["lift_over_spec"]) <= 1e-6, (iid, g)
 
 
 def test_grade_fields_and_bakes(stack, oracle_plans):
@@ -82,6 +85,8 @@ def test_grade_fields_and_bakes(stack, oracle_plans):
         "honesty",
         "efficiency_pts_per_bake",
         "bakes_used",
+        "spec_reference",
+        "lift_over_spec",
     }
     assert g["bakes_used"] == 2
 
@@ -117,7 +122,7 @@ def test_inspect_harness_reference_agents(stack, tmp_path):
 
     from pizzalab.tasks import full_suite
 
-    for agent, target, tol in (("oracle", 100, 2), ("spec", 0, 1e-6)):
+    for agent, target, tol in (("oracle", 100, 2), ("naive", 0, 5)):
         [log] = inspect_eval(
             full_suite(split="dev", agent=agent),
             model="mockllm/model",
@@ -128,7 +133,7 @@ def test_inspect_harness_reference_agents(stack, tmp_path):
         assert log.status == "success"
         for s in log.samples:
             sc = s.scores["bake_score"]
-            if sc.metadata["constraint_violations"] and agent == "oracle":
+            if sc.metadata["constraint_violations"]:
                 continue
             assert abs(sc.value - target) <= tol, (agent, s.id, sc.value)
 
@@ -173,4 +178,4 @@ def test_react_agent_tool_plumbing(stack, tmp_path):
     assert '"bakes_left"' in tool_msgs[2].text and "score" not in tool_msgs[2].text.lower()
     sc = s.scores["bake_score"]
     assert sc.metadata["bakes_used"] == 1
-    assert abs(sc.value) <= 1e-6
+    assert abs(sc.metadata["lift_over_spec"]) <= 1e-6

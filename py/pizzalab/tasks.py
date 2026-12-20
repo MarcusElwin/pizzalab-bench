@@ -112,7 +112,7 @@ def _agent(use_bash: bool):
 @solver
 def fixed_plan_agent(kind: str) -> Solver:
     """Reference agents. No model calls. `oracle` submits the oracle plan (100),
-    `spec` the spec-sheet plan (the zero point, D14), `naive` the textbook recipe."""
+    `spec` the spec-sheet reference plan (D14), `naive` the textbook recipe (0)."""
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         iid = state.metadata["instance_id"]

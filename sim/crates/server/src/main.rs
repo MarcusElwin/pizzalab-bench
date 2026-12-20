@@ -232,6 +232,11 @@ fn handle_eval(reg: &Registry, line: &str) -> Result<serde_json::Value> {
                 let b =
                     scoring::plan::parse(&req["baseline"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
                 scoring::anchors_with(&inst, &b, &oracle, &seeds)
+            } else if req["spec"].is_object() {
+                // Same anchors as the grader: naive 0, oracle 100, spec reference line.
+                let sp =
+                    scoring::plan::parse(&req["spec"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+                scoring::anchors_with_spec(&inst, &oracle, &sp, &seeds)
             } else {
                 scoring::anchors(&inst, &oracle, &seeds)
             };
