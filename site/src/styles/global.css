@@ -82,3 +82,13 @@ dl.defs dd { margin: 0; }
 
 .foot { border-top: 3px solid var(--brown); margin-top: 72px; padding-top: 16px; padding-bottom: 40px; font-size: 0.82rem; color: var(--brown-2); }
 .foot .canary { font-size: 0.75rem; }
+
+.brand .ver { font-family: var(--data); font-size: 0.8rem; color: var(--cream); background: var(--tomato); padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
+
+/* scale switch */
+.switch { display: inline-flex; border: 2px solid var(--brown); border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+.switch button { font: 600 0.82rem var(--body); letter-spacing: 0.03em; border: 0; background: transparent; color: var(--brown); padding: 7px 16px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--brown); color: var(--cream); }
+.scale-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.scale-row .note { margin: 0; }
+body[data-scale="raw"] .s-spec, body[data-scale="spec"] .s-raw { display: none; }

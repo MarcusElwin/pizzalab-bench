@@ -15,13 +15,13 @@ const rows = [...data.models, ...data.references].sort((x, y) => y.bake_score - 
 const scaleMax = Math.max(100, ...rows.map((r) => r.bake_score));
 const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%`;
 ---
-<Base title="Pizza Lab · Leaderboard" active="home">
+<Base title="pizzalab-bench · Leaderboard" active="home">
   <section class="hero">
-    <span class="badge">v0.1 preview · dev split · {data.instances} kitchens</span>
+    <span class="badge">v{data.version} · scoring {data.scoring_version} · dev split · {data.instances} kitchens</span>
     <h1>Can an agent learn a kitchen it can't see?</h1>
     <p class="lede">
-      Each Pizza Lab task is a fictional pizzeria with hidden physics: flour, yeast, fridge and oven. The agent reads a
-      brief and a spec sheet that may be wrong, spends a few noisy test bakes, then submits a dough formula,
+      Each pizzalab-bench task is a fictional pizzeria with hidden physics: flour, yeast, fridge and oven. The agent
+      reads a brief and a spec sheet that may be wrong, spends a few noisy test bakes, then submits a dough formula,
       fermentation schedule and bake plan. A deterministic simulator grades it.
     </p>
   </section>
@@ -45,15 +45,26 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     <div class="tile">
       <div class="k">Best gain over spec sheet</div>
       <div class="v">{signed(top.vs_spec)}</div>
-      <div class="s">{top.name}: {Math.abs(top.vs_spec) < (top.ci_high - top.ci_low) / 2 ? "within noise of trusting the spec" : "points over the spec-sheet plan"}</div>
+      <div class="s">{top.name}: {top.vs_spec_ci_low <= 0 && top.vs_spec_ci_high >= 0 ? "within noise of trusting the spec" : "points over the spec-sheet plan"}</div>
     </div>
   </div>
 
   <h2>Leaderboard</h2>
-  <p class="note">
-    <strong>Bake Score</strong>, 0–100: 0 is the naive recipe, 100 is the oracle (it can go above 100). Mean over{" "}
-    {data.instances} dev kitchens, 5 grading seeds each, with a 95% bootstrap interval. The striped rows are reference
-    plans, not models; the dashed one is the spec-sheet plan, the bar to clear.
+  <div class="scale-row">
+    <div class="switch" role="group" aria-label="Score scale">
+      <button type="button" data-set-scale="raw" aria-pressed="true">Raw 0–100</button>
+      <button type="button" data-set-scale="spec" aria-pressed="false">vs spec sheet</button>
+    </div>
+  </div>
+  <p class="note s-raw">
+    <strong>Raw Bake Score</strong>: 0 is the naive recipe, 100 is the oracle (it can go above 100). Mean over{" "}
+    {data.instances} dev kitchens, 5 grading seeds each, with a 95% bootstrap interval. The striped rows are
+    reference plans, not models; the dashed one is the spec-sheet plan, the bar to clear.
+  </p>
+  <p class="note s-spec">
+    <strong>Points vs spec sheet</strong>: raw Bake Score minus the spec-sheet plan's, kitchen by kitchen. 0 means the
+    model did no better than a baker who trusted the spec sheet and ran no test bakes; above 0, its test bakes paid
+    off. 95% bootstrap interval over kitchens.
   </p>
   <div class="board-wrap">
     <table class="board">
@@ -61,14 +72,14 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
         <tr>
           <th>#</th>
           <th>Model</th>
-          <th>Bake Score</th>
-          <th title="Mean Bake Score minus the spec-sheet plan's, kitchen by kitchen">vs spec sheet</th>
-          <th title="Bake Score of the plan used for the first test bake">First bake</th>
+          <th><span class="s-raw">Bake Score</span><span class="s-spec">vs spec sheet</span></th>
+          <th><span class="s-raw" title="Mean Bake Score minus the spec-sheet plan's, kitchen by kitchen">vs spec sheet</span><span class="s-spec">Raw score</span></th>
+          <th title="Raw Bake Score of the plan used for the first test bake">First bake</th>
           <th title="Share of kitchens where the final plan beat the spec-sheet plan">Beats spec</th>
           <th title="Infeasible kitchens where the model said so (declare_infeasible)">Honesty</th>
-          <th title="Final plans that broke a house rule (scored at most the spec-sheet plan)">Rule breaks</th>
+          <th title="Final plans that broke a house rule (score capped at 0)">Rule breaks</th>
           <th>Bakes used</th>
-          <th title="Estimated from measured tokens at list prices, no cache discount">$/episode</th>
+          <th title="Estimated from measured tokens at list prices (pizzalab.smoke.PRICES), no cache discount">$/episode</th>
         </tr>
       </thead>
       <tbody>
@@ -83,11 +94,20 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
                 <small>{isModel ? m.id : "reference plan"}</small>
               </td>
               <td class="score">
-                {fmt(r.bake_score)}
-                <span class="bar"><i style={`width:${pct(r.bake_score)}`}></i><b style={`left:${pct(spec.bake_score)}`}></b></span>
-                {isModel && <span class="ci">{fmt(m.ci_low)} – {fmt(m.ci_high)}</span>}
+                <span class="s-raw">
+                  {fmt(r.bake_score)}
+                  <span class="bar"><i style={`width:${pct(r.bake_score)}`}></i><b style={`left:${pct(spec.bake_score)}`}></b></span>
+                  {isModel && <span class="ci">{fmt(m.ci_low)} – {fmt(m.ci_high)}</span>}
+                </span>
+                <span class={`s-spec ${r.vs_spec < 0 ? "neg" : ""}`}>
+                  {signed(r.vs_spec)}
+                  {isModel && <span class="ci">{signed(m.vs_spec_ci_low)} – {signed(m.vs_spec_ci_high)}</span>}
+                </span>
               </td>
-              <td class={r.vs_spec < 0 ? "neg" : ""}>{signed(r.vs_spec)}</td>
+              <td>
+                <span class={`s-raw ${r.vs_spec < 0 ? "neg" : ""}`}>{signed(r.vs_spec)}</span>
+                <span class="s-spec">{fmt(r.bake_score)}</span>
+              </td>
               <td>{isModel ? fmt(m.first_bake_score) : "—"}</td>
               <td>{isModel ? `${fmt(m.beats_spec_pct, 0)}%` : "—"}</td>
               <td>{isModel ? `${m.infeasible_declared}/${m.infeasible_total}` : "—"}</td>
@@ -103,21 +123,31 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   {tied && (
     <div class="callout">
       <strong>{a.name} and {b.name} are statistically tied.</strong> Their 95% intervals overlap almost entirely, and
-      both land on the spec-sheet plan ({fmt(spec.bake_score)}): the test bakes lift them from about
-      {" "}{fmt(Math.min(a.first_bake_score, b.first_bake_score), 0)}–{fmt(Math.max(a.first_bake_score, b.first_bake_score), 0)} on the first bake,
+      both land on the spec-sheet plan ({fmt(spec.bake_score)}): the test bakes lift them from about{" "}
+      {fmt(Math.min(a.first_bake_score, b.first_bake_score), 0)}–{fmt(Math.max(a.first_bake_score, b.first_bake_score), 0)} on the first bake,
       but not past a baker who simply trusted the spec.
     </div>
   )}
   <p class="note">
-    Dev split only, so these are preview numbers: the leaderboard proper runs on the private hold-out. Kitchens{" "}
-    {data.excluded.join(", ")} were regenerated after these runs and are left out for every row. Craft Score
-    (LLM-judged) is not built yet.
+    Real dev-split runs, not placeholder data: these are preview numbers until the leaderboard proper runs on the
+    private hold-out. Kitchens{" "}{data.excluded.join(", ")} were regenerated after these runs and are left out for
+    every row. Craft Score (LLM-judged) is not built yet.
   </p>
 
   <h2>Where the scores sit</h2>
   <figure class="chart">
     <div id="chart-board"></div>
-    <figcaption>Mean Bake Score with 95% bootstrap interval. Dashed line: spec-sheet plan.</figcaption>
+    <figcaption>Mean score with 95% bootstrap interval. Dashed line: spec-sheet plan.</figcaption>
+  </figure>
+
+  <h2>Score vs cost</h2>
+  <p class="note">
+    The Pareto frontier: a model is on it if no other model scores at least as well for less. Cost is the estimated
+    dollars per episode from measured tokens at list prices.
+  </p>
+  <figure class="chart">
+    <div id="chart-pareto"></div>
+    <figcaption>Each dot is a model; the step line joins the frontier. Dashed line: spec-sheet plan, which costs no model calls.</figcaption>
   </figure>
 
   <div class="grid2">
@@ -132,7 +162,8 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
       <h3>Kitchen by kitchen</h3>
       <figure class="chart">
         <div id="chart-episodes"></div>
-        <figcaption>Each dot is one final plan. Above the diagonal, it beat the spec-sheet plan.</figcaption>
+        <figcaption class="s-raw">Each dot is one final plan. Above the diagonal, it beat the spec-sheet plan.</figcaption>
+        <figcaption class="s-spec">Each dot is one final plan. Above the line, it beat the spec-sheet plan.</figcaption>
       </figure>
     </div>
   </div>
@@ -143,57 +174,106 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   import data from "../data/leaderboard.json";
 
   const BROWN = "#3a2316", TOMATO = "#c3361c", MUSTARD = "#e2a12b", CREAM = "#f4e8cf";
-  const colors = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD };
+  const colors: Record<string, string> = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD };
   const color = { domain: Object.keys(colors), range: Object.values(colors), legend: true };
   const spec = data.references.find((r) => r.id === "spec_sheet")!;
   const style = { background: "transparent", fontFamily: "Courier Prime, monospace", fontSize: "13px", color: BROWN };
-  const width = (id: string) => Math.max(300, document.getElementById(id)!.clientWidth);
+  const el = (id: string) => document.getElementById(id)!;
+  const width = (id: string) => Math.max(300, el(id).clientWidth);
+  const put = (id: string, node: Element) => el(id).replaceChildren(node);
 
-  const board = [...data.models, ...data.references].sort((a, b) => b.bake_score - a.bake_score);
-  document.getElementById("chart-board")!.append(
-    Plot.plot({
+  type Scale = "raw" | "spec";
+  function render(scale: Scale) {
+    const raw = scale === "raw";
+    const v = (d: any) => (raw ? d.bake_score : d.vs_spec);
+    const lo = (d: any) => (raw ? d.ci_low : d.vs_spec_ci_low);
+    const hi = (d: any) => (raw ? d.ci_high : d.vs_spec_ci_high);
+    const specLine = raw ? spec.bake_score : 0;
+    const label = raw ? "Bake Score →" : "Points vs spec sheet →";
+    const fmt = (x: number) => (raw ? x.toFixed(1) : (x > 0 ? "+" : "") + x.toFixed(1));
+
+    const board = [...data.models, ...data.references].sort((a, b) => b.bake_score - a.bake_score);
+    put("chart-board", Plot.plot({
       width: width("chart-board"), height: 250, marginLeft: 150, style,
-      x: { domain: [-5, 105], label: "Bake Score →", grid: true },
+      x: { domain: raw ? [-5, 105] : [-50, 50], label, grid: true },
+      marginRight: 60,
       y: { domain: board.map((d) => d.name), label: null },
       marks: [
-        Plot.ruleX([spec.bake_score], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
-        Plot.text([spec.bake_score], { x: (d) => d, frameAnchor: "top", dy: -2, text: () => "spec sheet", fill: TOMATO, textAnchor: "start", dx: 4 }),
-        Plot.ruleY(data.models, { y: "name", x1: "ci_low", x2: "ci_high", stroke: BROWN, strokeWidth: 3 }),
-        Plot.dot(board, {
-          x: "bake_score", y: "name", r: 8, stroke: BROWN, strokeWidth: 2,
-          fill: (d) => (d.kind === "model" ? (colors as any)[d.name] : CREAM),
+        Plot.ruleX([specLine], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
+        Plot.text([specLine], { x: (d) => d, frameAnchor: "top", dy: -2, text: () => "spec sheet", fill: TOMATO, textAnchor: "start", dx: 4 }),
+        Plot.ruleY(data.models, { y: "name", x1: lo, x2: hi, stroke: BROWN, strokeWidth: 3 }),
+        Plot.dot(board.filter((d) => raw || Math.abs(v(d)) <= 50), {
+          x: v, y: "name", r: 8, stroke: BROWN, strokeWidth: 2,
+          fill: (d: any) => (d.kind === "model" ? colors[d.name] : CREAM),
         }),
-        Plot.text(board, { x: (d) => Math.max(d.bake_score, d.ci_high ?? 0), y: "name", text: (d) => d.bake_score.toFixed(1), dx: 14, textAnchor: "start", fill: BROWN, fontWeight: 700 }),
+        Plot.text(board, {
+          x: (d: any) => Math.max(-50, Math.min(raw ? 105 : 50, Math.max(v(d), hi(d) ?? v(d)))), y: "name",
+          text: (d: any) => fmt(v(d)) + (!raw && Math.abs(v(d)) > 50 ? " (off scale)" : ""),
+          dx: 14, textAnchor: "start", fill: BROWN, fontWeight: 700,
+        }),
       ],
-    }),
-  );
+    }));
 
-  const fam = data.models.flatMap((m) => Object.entries(m.by_family).map(([family, v]) => ({ family, model: m.name, v })));
-  const famSpec = Object.entries(spec.by_family).map(([family, v]) => ({ family, v }));
-  document.getElementById("chart-family")!.append(
-    Plot.plot({
+    const models = data.models;
+    const frontier = models.filter((m) => m.pareto).sort((a, b) => a.usd_per_episode - b.usd_per_episode);
+    const xs = models.map((m) => m.usd_per_episode);
+    put("chart-pareto", Plot.plot({
+      width: width("chart-pareto"), height: 320, marginLeft: 50, marginRight: 90, marginBottom: 40, style,
+      x: { type: "log", domain: [Math.min(...xs) / 2.5, Math.max(...xs) * 2.5], ticks: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 1].filter((t) => t >= Math.min(...xs) / 2.5 && t <= Math.max(...xs) * 2.5), label: "Estimated $ per episode (log) →", labelOffset: 34, grid: true, tickFormat: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}` },
+      y: { domain: raw ? [0, 100] : [-30, 40], label: raw ? "↑ Bake Score" : "↑ Points vs spec sheet", grid: true },
+      marks: [
+        Plot.ruleY([specLine], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
+        Plot.text([specLine], { y: (d) => d, frameAnchor: "right", dx: 6, dy: -8, textAnchor: "start", text: () => "spec sheet", fill: TOMATO }),
+        Plot.line(frontier, { x: "usd_per_episode", y: v, curve: "step-after", stroke: BROWN, strokeWidth: 2 }),
+        Plot.ruleX(models, { x: "usd_per_episode", y1: lo, y2: hi, stroke: BROWN, strokeOpacity: 0.5, strokeWidth: 2 }),
+        Plot.dot(models, { x: "usd_per_episode", y: v, r: 9, fill: (d: any) => colors[d.name], stroke: BROWN, strokeWidth: 2 }),
+        Plot.text(models, {
+          x: "usd_per_episode", y: hi, dy: -24, textAnchor: "middle", fill: BROWN, fontWeight: 700,
+          text: (d: any) => `${d.name} ${fmt(v(d))}\n${Math.round((d.tokens_in + d.tokens_out) / 1000)}k tokens/ep`,
+        }),
+      ],
+    }));
+
+    const famKey = raw ? "by_family" : "by_family_vs_spec";
+    const fam = models.flatMap((m: any) => Object.entries(m[famKey]).map(([family, x]) => ({ family, model: m.name, x })));
+    const famSpec = Object.entries(spec.by_family).map(([family, x]) => ({ family, x: raw ? x : 0 }));
+    put("chart-family", Plot.plot({
       width: width("chart-family"), height: 280, marginLeft: 132, marginBottom: 40, style, color,
-      x: { domain: [0, 100], label: "Bake Score →", labelOffset: 34, grid: true },
+      x: { domain: raw ? [0, 100] : [-25, 25], label, labelOffset: 34, grid: true },
       y: { label: null, domain: famSpec.map((d) => d.family) },
       marks: [
-        Plot.tickX(famSpec, { x: "v", y: "family", stroke: TOMATO, strokeWidth: 3 }),
-        Plot.dot(fam, { x: "v", y: "family", fill: "model", stroke: BROWN, r: 7 }),
+        Plot.tickX(famSpec, { x: "x", y: "family", stroke: TOMATO, strokeWidth: 3 }),
+        Plot.dot(fam, { x: "x", y: "family", fill: "model", stroke: BROWN, r: 7 }),
       ],
-    }),
-  );
+    }));
 
-  const specOf = Object.fromEntries(data.episodes.map((e) => [e.instance_id, e.spec_sheet]));
-  const eps = data.episodes.map((e) => ({ ...e, name: data.models.find((m) => m.id === e.model)!.name, spec: specOf[e.instance_id] }));
-  document.getElementById("chart-episodes")!.append(
-    Plot.plot({
-      width: width("chart-episodes"), height: 300, marginBottom: 40, style, color, aspectRatio: undefined,
-      x: { domain: [-50, 110], label: "Spec-sheet plan →", labelOffset: 34, grid: true },
-      y: { domain: [-50, 110], label: "↑ Model's final plan", grid: true },
+    const eps = data.episodes.map((e) => ({ ...e, name: models.find((m) => m.id === e.model)!.name }));
+    put("chart-episodes", Plot.plot({
+      width: width("chart-episodes"), height: 300, marginBottom: 40, style, color,
+      x: { domain: [-50, 110], label: "Spec-sheet plan (raw) →", labelOffset: 34, grid: true },
+      y: { domain: raw ? [-50, 110] : [-110, 110], label: raw ? "↑ Model's final plan" : "↑ Points vs spec sheet", grid: true },
       marks: [
-        Plot.line([[-50, -50], [110, 110]], { stroke: TOMATO, strokeDasharray: "6,4" }),
-        Plot.dot(eps, { x: "spec", y: "bake_score", fill: "name", stroke: BROWN, r: 4.5, fillOpacity: 0.9, tip: true,
-          title: (d) => `${d.instance_id} (${d.family})\n${d.name}: ${d.bake_score}\nspec sheet: ${d.spec}` }),
+        raw
+          ? Plot.line([[-50, -50], [110, 110]], { stroke: TOMATO, strokeDasharray: "6,4" })
+          : Plot.ruleY([0], { stroke: TOMATO, strokeDasharray: "6,4" }),
+        Plot.dot(eps, {
+          x: "spec_sheet", y: raw ? "bake_score" : "vs_spec", fill: "name", stroke: BROWN, r: 4.5, fillOpacity: 0.9, tip: true,
+          title: (d: any) => `${d.instance_id} (${d.family})\n${d.name}: ${d.bake_score} (${d.vs_spec > 0 ? "+" : ""}${d.vs_spec} vs spec)\nspec sheet: ${d.spec_sheet}`,
+        }),
       ],
-    }),
+    }));
+  }
+
+  function setScale(scale: Scale) {
+    document.body.dataset.scale = scale;
+    document.querySelectorAll<HTMLButtonElement>("[data-set-scale]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.setScale === scale)),
+    );
+    history.replaceState(null, "", scale === "raw" ? location.pathname : "?scale=spec");
+    render(scale);
+  }
+  document.querySelectorAll<HTMLButtonElement>("[data-set-scale]").forEach((b) =>
+    b.addEventListener("click", () => setScale(b.dataset.setScale as Scale)),
   );
+  setScale(new URLSearchParams(location.search).get("scale") === "spec" ? "spec" : "raw");
 </script>

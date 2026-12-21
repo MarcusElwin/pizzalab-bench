@@ -1,6 +1,9 @@
 {
  "canary": "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08",
- "generated": "2026-12-20",
+ "bench": "pizzalab-bench",
+ "version": "0.1.0-dev",
+ "scoring_version": "v2",
+ "generated": "2026-12-21",
  "split": "dev",
  "scoring": "v2 (D13), raw scale: 0 = naive recipe, 100 = CMA-ES oracle",
  "instances": 45,
@@ -34,6 +37,8 @@
    "ci_high": 54.6,
    "spec_reference": 44.3,
    "vs_spec": 0.1,
+   "vs_spec_ci_low": -11.9,
+   "vs_spec_ci_high": 12.2,
    "first_bake_score": 22.0,
    "beats_spec_pct": 48.9,
    "episodes": 45,
@@ -51,6 +56,13 @@
     "oven_tuning": 37.7,
     "service_schedule": 41.8
    },
+   "by_family_vs_spec": {
+    "dough_design": -10.1,
+    "full_service": 10.9,
+    "oven_tuning": -7.2,
+    "service_schedule": 11.0
+   },
+   "pareto": true,
    "rank": 1
   },
   {
@@ -63,6 +75,8 @@
    "ci_high": 53.2,
    "spec_reference": 44.3,
    "vs_spec": -1.2,
+   "vs_spec_ci_low": -13.2,
+   "vs_spec_ci_high": 10.6,
    "first_bake_score": 12.8,
    "beats_spec_pct": 44.4,
    "episodes": 45,
@@ -80,6 +94,13 @@
     "oven_tuning": 44.4,
     "service_schedule": 33.0
    },
+   "by_family_vs_spec": {
+    "dough_design": -3.8,
+    "full_service": -3.5,
+    "oven_tuning": -0.5,
+    "service_schedule": 2.1
+   },
+   "pareto": true,
    "rank": 2
   }
  ],
@@ -96,6 +117,12 @@
     "full_service": 87.5,
     "oven_tuning": 92.3,
     "service_schedule": 91.7
+   },
+   "by_family_vs_spec": {
+    "dough_design": 33.6,
+    "full_service": 44.8,
+    "oven_tuning": 47.4,
+    "service_schedule": 60.9
    }
   },
   {
@@ -110,6 +137,12 @@
     "full_service": 42.7,
     "oven_tuning": 44.9,
     "service_schedule": 30.8
+   },
+   "by_family_vs_spec": {
+    "dough_design": 0.0,
+    "full_service": 0.0,
+    "oven_tuning": 0.0,
+    "service_schedule": 0.0
    }
   },
   {
@@ -124,6 +157,12 @@
     "full_service": 0.0,
     "oven_tuning": 0.0,
     "service_schedule": 0.0
+   },
+   "by_family_vs_spec": {
+    "dough_design": -58.1,
+    "full_service": -42.7,
+    "oven_tuning": -44.9,
+    "service_schedule": -30.8
    }
   }
  ],
@@ -134,6 +173,7 @@
    "family": "oven_tuning",
    "bake_score": 60.6,
    "spec_sheet": 66.1,
+   "vs_spec": -5.5,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -143,6 +183,7 @@
    "family": "oven_tuning",
    "bake_score": 85.5,
    "spec_sheet": 43.7,
+   "vs_spec": 41.9,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -152,6 +193,7 @@
    "family": "oven_tuning",
    "bake_score": 44.7,
    "spec_sheet": 33.5,
+   "vs_spec": 11.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -161,6 +203,7 @@
    "family": "oven_tuning",
    "bake_score": 0.0,
    "spec_sheet": 0.0,
+   "vs_spec": 0.0,
    "oracle": 0.0,
    "infeasible": true
   },
@@ -170,6 +213,7 @@
    "family": "full_service",
    "bake_score": 79.1,
    "spec_sheet": 28.2,
+   "vs_spec": 50.9,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -179,6 +223,7 @@
    "family": "service_schedule",
    "bake_score": 0.0,
    "spec_sheet": 0.0,
+   "vs_spec": 0.0,
    "oracle": 0.0,
    "infeasible": true
   },
@@ -188,6 +233,7 @@
    "family": "dough_design",
    "bake_score": 64.6,
    "spec_sheet": 59.9,
+   "vs_spec": 4.6,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -197,6 +243,7 @@
    "family": "oven_tuning",
    "bake_score": 45.6,
    "spec_sheet": 87.1,
+   "vs_spec": -41.5,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -206,6 +253,7 @@
    "family": "service_schedule",
    "bake_score": 0.0,
    "spec_sheet": 65.4,
+   "vs_spec": -65.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -215,6 +263,7 @@
    "family": "service_schedule",
    "bake_score": 82.1,
    "spec_sheet": 76.6,
+   "vs_spec": 5.5,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -224,6 +273,7 @@
    "family": "service_schedule",
    "bake_score": 65.4,
    "spec_sheet": 79.8,
+   "vs_spec": -14.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -233,6 +283,7 @@
    "family": "full_service",
    "bake_score": 0.0,
    "spec_sheet": 82.7,
+   "vs_spec": -82.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -242,6 +293,7 @@
    "family": "oven_tuning",
    "bake_score": 45.1,
    "spec_sheet": 23.7,
+   "vs_spec": 21.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -251,6 +303,7 @@
    "family": "service_schedule",
    "bake_score": 44.0,
    "spec_sheet": 42.3,
+   "vs_spec": 1.8,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -260,6 +313,7 @@
    "family": "oven_tuning",
    "bake_score": 37.0,
    "spec_sheet": 26.9,
+   "vs_spec": 10.1,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -269,6 +323,7 @@
    "family": "oven_tuning",
    "bake_score": 0.0,
    "spec_sheet": 73.6,
+   "vs_spec": -73.6,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -278,6 +333,7 @@
    "family": "dough_design",
    "bake_score": 0.0,
    "spec_sheet": 84.2,
+   "vs_spec": -84.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -287,6 +343,7 @@
    "family": "dough_design",
    "bake_score": 39.8,
    "spec_sheet": 28.1,
+   "vs_spec": 11.8,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -296,6 +353,7 @@
    "family": "service_schedule",
    "bake_score": 46.9,
    "spec_sheet": 1.7,
+   "vs_spec": 45.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -305,6 +363,7 @@
    "family": "service_schedule",
    "bake_score": 73.0,
    "spec_sheet": -6.0,
+   "vs_spec": 79.0,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -314,6 +373,7 @@
    "family": "service_schedule",
    "bake_score": 11.0,
    "spec_sheet": -7.2,
+   "vs_spec": 18.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -323,6 +383,7 @@
    "family": "full_service",
    "bake_score": 61.5,
    "spec_sheet": 33.0,
+   "vs_spec": 28.5,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -332,6 +393,7 @@
    "family": "dough_design",
    "bake_score": 103.0,
    "spec_sheet": 70.9,
+   "vs_spec": 32.1,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -341,6 +403,7 @@
    "family": "full_service",
    "bake_score": 0.0,
    "spec_sheet": 0.0,
+   "vs_spec": 0.0,
    "oracle": 0.0,
    "infeasible": true
   },
@@ -350,6 +413,7 @@
    "family": "full_service",
    "bake_score": 98.6,
    "spec_sheet": 36.9,
+   "vs_spec": 61.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -359,6 +423,7 @@
    "family": "dough_design",
    "bake_score": 0.0,
    "spec_sheet": 84.8,
+   "vs_spec": -84.8,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -368,6 +433,7 @@
    "family": "oven_tuning",
    "bake_score": 0.0,
    "spec_sheet": 79.2,
+   "vs_spec": -79.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -377,6 +443,7 @@
    "family": "oven_tuning",
    "bake_score": 61.5,
    "spec_sheet": 5.7,
+   "vs_spec": 55.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -386,6 +453,7 @@
    "family": "dough_design",
    "bake_score": 0.0,
    "spec_sheet": 0.0,
+   "vs_spec": 0.0,
    "oracle": 0.0,
    "infeasible": true
   },
@@ -395,6 +463,7 @@
    "family": "full_service",
    "bake_score": 70.9,
    "spec_sheet": 28.7,
+   "vs_spec": 42.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -404,6 +473,7 @@
    "family": "dough_design",
    "bake_score": 37.6,
    "spec_sheet": 74.9,
+   "vs_spec": -37.3,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -413,6 +483,7 @@
    "family": "dough_design",
    "bake_score": 105.1,
    "spec_sheet": 79.1,
+   "vs_spec": 26.0,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -422,6 +493,7 @@
    "family": "full_service",
    "bake_score": 41.1,
    "spec_sheet": 69.4,
+   "vs_spec": -28.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -431,6 +503,7 @@
    "family": "dough_design",
    "bake_score": 94.3,
    "spec_sheet": 29.9,
+   "vs_spec": 64.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -440,6 +513,7 @@
    "family": "full_service",
    "bake_score": 77.1,
    "spec_sheet": 62.4,
+   "vs_spec": 14.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -449,6 +523,7 @@
    "family": "service_schedule",
    "bake_score": 74.1,
    "spec_sheet": 82.1,
+   "vs_spec": -8.0,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -458,6 +533,7 @@
    "family": "service_schedule",
    "bake_score": 94.1,
    "spec_sheet": 14.6,
+   "vs_spec": 79.5,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -467,6 +543,7 @@
    "family": "dough_design",
    "bake_score": 51.6,
    "spec_sheet": 80.2,
+   "vs_spec": -28.6,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -476,6 +553,7 @@
    "family": "oven_tuning",
    "bake_score": 50.1,
    "spec_sheet": 72.1,
+   "vs_spec": -22.0,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -485,6 +563,7 @@
    "family": "dough_design",
    "bake_score": 79.7,
    "spec_sheet": 83.9,
+   "vs_spec": -4.3,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -494,6 +573,7 @@
    "family": "service_schedule",
    "bake_score": -18.2,
    "spec_sheet": -11.0,
+   "vs_spec": -7.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -503,6 +583,7 @@
    "family": "dough_design",
    "bake_score": 0.0,
    "spec_sheet": 21.1,
+   "vs_spec": -21.1,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -512,6 +593,7 @@
    "family": "oven_tuning",
    "bake_score": -0.3,
    "spec_sheet": -5.1,
+   "vs_spec": 4.8,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -521,6 +603,7 @@
    "family": "service_schedule",
    "bake_score": 29.0,
    "spec_sheet": 31.4,
+   "vs_spec": -2.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -530,6 +613,7 @@
    "family": "oven_tuning",
    "bake_score": 60.8,
    "spec_sheet": 77.6,
+   "vs_spec": -16.8,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -539,6 +623,7 @@
    "family": "oven_tuning",
    "bake_score": 47.2,
    "spec_sheet": 66.1,
+   "vs_spec": -18.9,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -548,6 +633,7 @@
    "family": "oven_tuning",
    "bake_score": 71.4,
    "spec_sheet": 43.7,
+   "vs_spec": 27.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -557,6 +643,7 @@
    "family": "oven_tuning",
    "bake_score": 72.3,
    "spec_sheet": 33.5,
+   "vs_spec": 38.8,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -566,6 +653,7 @@
    "family": "oven_tuning",
    "bake_score": 0.0,
    "spec_sheet": 0.0,
+   "vs_spec": 0.0,
    "oracle": 0.0,
    "infeasible": true
   },
@@ -575,6 +663,7 @@
    "family": "full_service",
    "bake_score": 96.4,
    "spec_sheet": 28.2,
+   "vs_spec": 68.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -584,6 +673,7 @@
    "family": "service_schedule",
    "bake_score": 0.0,
    "spec_sheet": 0.0,
+   "vs_spec": 0.0,
    "oracle": 0.0,
    "infeasible": true
   },
@@ -593,6 +683,7 @@
    "family": "dough_design",
    "bake_score": 44.9,
    "spec_sheet": 59.9,
+   "vs_spec": -15.0,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -602,6 +693,7 @@
    "family": "oven_tuning",
    "bake_score": 77.9,
    "spec_sheet": 87.1,
+   "vs_spec": -9.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -611,6 +703,7 @@
    "family": "service_schedule",
    "bake_score": 0.0,
    "spec_sheet": 65.4,
+   "vs_spec": -65.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -620,6 +713,7 @@
    "family": "service_schedule",
    "bake_score": 0.0,
    "spec_sheet": 76.6,
+   "vs_spec": -76.6,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -629,6 +723,7 @@
    "family": "service_schedule",
    "bake_score": 50.5,
    "spec_sheet": 79.8,
+   "vs_spec": -29.3,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -638,6 +733,7 @@
    "family": "full_service",
    "bake_score": 0.0,
    "spec_sheet": 82.7,
+   "vs_spec": -82.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -647,6 +743,7 @@
    "family": "oven_tuning",
    "bake_score": 44.9,
    "spec_sheet": 23.7,
+   "vs_spec": 21.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -656,6 +753,7 @@
    "family": "service_schedule",
    "bake_score": 76.9,
    "spec_sheet": 42.3,
+   "vs_spec": 34.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -665,6 +763,7 @@
    "family": "oven_tuning",
    "bake_score": 38.2,
    "spec_sheet": 26.9,
+   "vs_spec": 11.3,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -674,6 +773,7 @@
    "family": "oven_tuning",
    "bake_score": 69.6,
    "spec_sheet": 73.6,
+   "vs_spec": -3.9,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -683,6 +783,7 @@
    "family": "dough_design",
    "bake_score": 0.0,
    "spec_sheet": 84.2,
+   "vs_spec": -84.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -692,6 +793,7 @@
    "family": "dough_design",
    "bake_score": 29.4,
    "spec_sheet": 28.1,
+   "vs_spec": 1.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -701,6 +803,7 @@
    "family": "service_schedule",
    "bake_score": 61.1,
    "spec_sheet": 1.7,
+   "vs_spec": 59.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -710,6 +813,7 @@
    "family": "service_schedule",
    "bake_score": 76.7,
    "spec_sheet": -6.0,
+   "vs_spec": 82.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -719,6 +823,7 @@
    "family": "service_schedule",
    "bake_score": 12.9,
    "spec_sheet": -7.2,
+   "vs_spec": 20.0,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -728,6 +833,7 @@
    "family": "full_service",
    "bake_score": 61.8,
    "spec_sheet": 33.0,
+   "vs_spec": 28.9,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -737,6 +843,7 @@
    "family": "dough_design",
    "bake_score": 96.2,
    "spec_sheet": 70.9,
+   "vs_spec": 25.3,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -746,6 +853,7 @@
    "family": "full_service",
    "bake_score": 0.0,
    "spec_sheet": 0.0,
+   "vs_spec": 0.0,
    "oracle": 0.0,
    "infeasible": true
   },
@@ -755,6 +863,7 @@
    "family": "full_service",
    "bake_score": 32.3,
    "spec_sheet": 36.9,
+   "vs_spec": -4.6,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -764,6 +873,7 @@
    "family": "dough_design",
    "bake_score": 74.9,
    "spec_sheet": 84.8,
+   "vs_spec": -9.9,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -773,6 +883,7 @@
    "family": "oven_tuning",
    "bake_score": 0.0,
    "spec_sheet": 79.2,
+   "vs_spec": -79.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -782,6 +893,7 @@
    "family": "oven_tuning",
    "bake_score": 21.8,
    "spec_sheet": 5.7,
+   "vs_spec": 16.0,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -791,6 +903,7 @@
    "family": "dough_design",
    "bake_score": 0.0,
    "spec_sheet": 0.0,
+   "vs_spec": 0.0,
    "oracle": 0.0,
    "infeasible": true
   },
@@ -800,6 +913,7 @@
    "family": "full_service",
    "bake_score": 87.5,
    "spec_sheet": 28.7,
+   "vs_spec": 58.7,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -809,6 +923,7 @@
    "family": "dough_design",
    "bake_score": 39.3,
    "spec_sheet": 74.9,
+   "vs_spec": -35.6,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -818,6 +933,7 @@
    "family": "dough_design",
    "bake_score": 90.2,
    "spec_sheet": 79.1,
+   "vs_spec": 11.1,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -827,6 +943,7 @@
    "family": "full_service",
    "bake_score": 35.0,
    "spec_sheet": 69.4,
+   "vs_spec": -34.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -836,6 +953,7 @@
    "family": "dough_design",
    "bake_score": 67.5,
    "spec_sheet": 29.9,
+   "vs_spec": 37.6,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -845,6 +963,7 @@
    "family": "full_service",
    "bake_score": 0.0,
    "spec_sheet": 62.4,
+   "vs_spec": -62.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -854,6 +973,7 @@
    "family": "service_schedule",
    "bake_score": 68.1,
    "spec_sheet": 82.1,
+   "vs_spec": -14.0,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -863,6 +983,7 @@
    "family": "service_schedule",
    "bake_score": 68.7,
    "spec_sheet": 14.6,
+   "vs_spec": 54.1,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -872,6 +993,7 @@
    "family": "dough_design",
    "bake_score": 57.9,
    "spec_sheet": 80.2,
+   "vs_spec": -22.3,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -881,6 +1003,7 @@
    "family": "oven_tuning",
    "bake_score": 41.5,
    "spec_sheet": 72.1,
+   "vs_spec": -30.5,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -890,6 +1013,7 @@
    "family": "dough_design",
    "bake_score": 59.3,
    "spec_sheet": 83.9,
+   "vs_spec": -24.6,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -899,6 +1023,7 @@
    "family": "service_schedule",
    "bake_score": -33.3,
    "spec_sheet": -11.0,
+   "vs_spec": -22.4,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -908,6 +1033,7 @@
    "family": "dough_design",
    "bake_score": 91.3,
    "spec_sheet": 21.1,
+   "vs_spec": 70.2,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -917,6 +1043,7 @@
    "family": "oven_tuning",
    "bake_score": 0.0,
    "spec_sheet": -5.1,
+   "vs_spec": 5.1,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -926,6 +1053,7 @@
    "family": "service_schedule",
    "bake_score": 13.9,
    "spec_sheet": 31.4,
+   "vs_spec": -17.5,
    "oracle": 100.0,
    "infeasible": false
   },
@@ -935,6 +1063,7 @@
    "family": "oven_tuning",
    "bake_score": 92.1,
    "spec_sheet": 77.6,
+   "vs_spec": 14.6,
    "oracle": 100.0,
    "infeasible": false
   }

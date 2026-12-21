@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from datetime import date
 
 import numpy as np
@@ -50,6 +51,13 @@ def boot_ci(x: np.ndarray, seed: int = 0) -> tuple[float, float]:
     return float(lo), float(hi)
 
 
+def bench_version() -> str:
+    """Package version from py/pyproject.toml; `-dev` until the v0.1 tag (PLAN.md M10)."""
+    text = (REPO / "py" / "pyproject.toml").read_text()
+    v = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M).group(1)
+    return f"{v}-dev"
+
+
 def r1(v) -> float | None:
     return None if v is None or pd.isna(v) else round(float(v), 1)
 
@@ -77,6 +85,7 @@ def build() -> dict:
         graded = fin.dropna(subset=["score"])
         x = graded.score.to_numpy()
         lo, hi = boot_ci(x)
+        llo, lhi = boot_ci(graded.lift_over_spec.to_numpy())
         inf = run[run.instance_id.isin(infeasible)]
         pin, pout = PRICES[model]
         usd = ((run.input_tokens * pin + run.output_tokens * pout) / 1e6).mean()
@@ -91,6 +100,8 @@ def build() -> dict:
                 "ci_high": r1(hi),
                 "spec_reference": r1(graded.spec_reference.mean()),
                 "vs_spec": r1(graded.lift_over_spec.mean()),
+                "vs_spec_ci_low": r1(llo),
+                "vs_spec_ci_high": r1(lhi),
                 "first_bake_score": r1(first.score.mean()),
                 "beats_spec_pct": r1(100 * (graded.lift_over_spec > 0).mean()),
                 "episodes": int(len(graded)),
@@ -103,7 +114,18 @@ def build() -> dict:
                 "tokens_in": int(run.input_tokens.mean()),
                 "tokens_out": int(run.output_tokens.mean()),
                 "by_family": {f: r1(g.score.mean()) for f, g in graded.groupby("family")},
+                "by_family_vs_spec": {f: r1(g.lift_over_spec.mean()) for f, g in graded.groupby("family")},
             }
+        )
+    # Pareto frontier on (cost per episode, Bake Score): no other model is both
+    # cheaper (or equal) and better (or equal), with one strict.
+    for r in rows:
+        r["pareto"] = not any(
+            o is not r
+            and o["usd_per_episode"] <= r["usd_per_episode"]
+            and o["bake_score"] >= r["bake_score"]
+            and (o["usd_per_episode"] < r["usd_per_episode"] or o["bake_score"] > r["bake_score"])
+            for o in rows
         )
     rows.sort(key=lambda r: -r["bake_score"])
     for i, r in enumerate(rows, 1):
@@ -121,6 +143,9 @@ def build() -> dict:
                 "vs_spec": r1((g.score - g.spec_reference).mean()),
                 "episodes": int(len(g)),
                 "by_family": {f: r1(gg.score.mean()) for f, gg in g.groupby("family")},
+                "by_family_vs_spec": {
+                    f: r1((gg.score - gg.spec_reference).mean()) for f, gg in g.groupby("family")
+                },
             }
         )
 
@@ -134,6 +159,7 @@ def build() -> dict:
                 "family": fam.get(iid),
                 "bake_score": r1(g.score.iloc[0]),
                 "spec_sheet": r1(g.spec_reference.iloc[0]),
+                "vs_spec": r1(g.lift_over_spec.iloc[0]),
                 "oracle": r1(orc.iloc[0]) if len(orc) else None,
                 "infeasible": iid in infeasible,
             }
@@ -141,6 +167,9 @@ def build() -> dict:
 
     return {
         "canary": CANARY,
+        "bench": "pizzalab-bench",
+        "version": bench_version(),
+        "scoring_version": "v2",
         "generated": date.today().isoformat(),
         "split": "dev",
         "scoring": "v2 (D13), raw scale: 0 = naive recipe, 100 = CMA-ES oracle",

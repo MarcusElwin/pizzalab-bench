@@ -20,3 +20,9 @@ def test_site_numbers_trace_to_parquet():
     assert spec["bake_score"] == data["models"][0]["spec_reference"]
     assert not set(data["excluded"]) & {e["instance_id"] for e in data["episodes"]}
     assert data["canary"].startswith("PIZZALAB-CANARY-")
+    assert data["bench"] == "pizzalab-bench" and data["version"]
+    assert any(m["pareto"] for m in data["models"])
+    for m in data["models"]:
+        rows = fin[fin.model == m["id"]].dropna(subset=["score"])
+        assert m["vs_spec"] == round(rows.lift_over_spec.mean(), 1)
+        assert m["vs_spec_ci_low"] <= m["vs_spec"] <= m["vs_spec_ci_high"]
