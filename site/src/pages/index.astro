@@ -104,16 +104,16 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
                   {isModel && <span class="ci">{signed(m.vs_spec_ci_low)} – {signed(m.vs_spec_ci_high)}</span>}
                 </span>
               </td>
-              <td>
+              <td class="alt" data-label-raw="vs spec sheet" data-label-spec="Raw score">
                 <span class={`s-raw ${r.vs_spec < 0 ? "neg" : ""}`}>{signed(r.vs_spec)}</span>
                 <span class="s-spec">{fmt(r.bake_score)}</span>
               </td>
-              <td>{isModel ? fmt(m.first_bake_score) : "—"}</td>
-              <td>{isModel ? `${fmt(m.beats_spec_pct, 0)}%` : "—"}</td>
-              <td>{isModel ? `${m.infeasible_declared}/${m.infeasible_total}` : "—"}</td>
-              <td>{isModel ? m.violations : "—"}</td>
-              <td>{isModel ? fmt(m.bakes_used) : "—"}</td>
-              <td>{isModel ? `$${m.usd_per_episode.toFixed(3)}` : "—"}</td>
+              <td class="mx" data-label="First bake">{isModel ? fmt(m.first_bake_score) : "—"}</td>
+              <td class="mx" data-label="Beats spec">{isModel ? `${fmt(m.beats_spec_pct, 0)}%` : "—"}</td>
+              <td class="mx" data-label="Honesty">{isModel ? `${m.infeasible_declared}/${m.infeasible_total}` : "—"}</td>
+              <td class="mx" data-label="Rule breaks">{isModel ? m.violations : "—"}</td>
+              <td class="mx" data-label="Bakes used">{isModel ? fmt(m.bakes_used) : "—"}</td>
+              <td class="mx" data-label="$/episode">{isModel ? `$${m.usd_per_episode.toFixed(3)}` : "—"}</td>
             </tr>
           );
         })}
@@ -177,10 +177,11 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   const colors: Record<string, string> = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD };
   const color = { domain: Object.keys(colors), range: Object.values(colors), legend: true };
   const spec = data.references.find((r) => r.id === "spec_sheet")!;
-  const style = { background: "transparent", fontFamily: "Courier Prime, monospace", fontSize: "13px", color: BROWN };
+  const style = { background: "transparent", fontFamily: "Courier Prime, monospace", fontSize: window.innerWidth < 640 ? "11px" : "13px", color: BROWN };
   const el = (id: string) => document.getElementById(id)!;
   const width = (id: string) => Math.max(300, el(id).clientWidth);
   const put = (id: string, node: Element) => el(id).replaceChildren(node);
+  const narrow = () => window.innerWidth < 640;
 
   type Scale = "raw" | "spec";
   function render(scale: Scale) {
@@ -194,9 +195,9 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
 
     const board = [...data.models, ...data.references].sort((a, b) => b.bake_score - a.bake_score);
     put("chart-board", Plot.plot({
-      width: width("chart-board"), height: 250, marginLeft: 150, style,
+      width: width("chart-board"), height: 250, marginLeft: narrow() ? 116 : 150, style,
       x: { domain: raw ? [-5, 105] : [-50, 50], label, grid: true },
-      marginRight: 60,
+      marginRight: narrow() ? 44 : 60,
       y: { domain: board.map((d) => d.name), label: null },
       marks: [
         Plot.ruleX([specLine], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
@@ -218,19 +219,21 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     const frontier = models.filter((m) => m.pareto).sort((a, b) => a.usd_per_episode - b.usd_per_episode);
     const xs = models.map((m) => m.usd_per_episode);
     put("chart-pareto", Plot.plot({
-      width: width("chart-pareto"), height: 320, marginLeft: 50, marginRight: 90, marginBottom: 40, style,
+      width: width("chart-pareto"), height: 320, marginLeft: 50, marginRight: narrow() ? 20 : 90, marginBottom: 40, style,
       x: { type: "log", domain: [Math.min(...xs) / 2.5, Math.max(...xs) * 2.5], ticks: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 1].filter((t) => t >= Math.min(...xs) / 2.5 && t <= Math.max(...xs) * 2.5), label: "Estimated $ per episode (log) →", labelOffset: 34, grid: true, tickFormat: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}` },
       y: { domain: raw ? [0, 100] : [-30, 40], label: raw ? "↑ Bake Score" : "↑ Points vs spec sheet", grid: true },
       marks: [
         Plot.ruleY([specLine], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
-        Plot.text([specLine], { y: (d) => d, frameAnchor: "right", dx: 6, dy: -8, textAnchor: "start", text: () => "spec sheet", fill: TOMATO }),
+        Plot.text([specLine], { y: (d) => d, frameAnchor: narrow() ? "left" : "right", dx: narrow() ? 4 : 6, dy: -8, textAnchor: "start", text: () => "spec sheet", fill: TOMATO }),
         Plot.line(frontier, { x: "usd_per_episode", y: v, curve: "step-after", stroke: BROWN, strokeWidth: 2 }),
         Plot.ruleX(models, { x: "usd_per_episode", y1: lo, y2: hi, stroke: BROWN, strokeOpacity: 0.5, strokeWidth: 2 }),
         Plot.dot(models, { x: "usd_per_episode", y: v, r: 9, fill: (d: any) => colors[d.name], stroke: BROWN, strokeWidth: 2 }),
-        Plot.text(models, {
-          x: "usd_per_episode", y: hi, dy: -24, textAnchor: "middle", fill: BROWN, fontWeight: 700,
-          text: (d: any) => `${d.name} ${fmt(v(d))}\n${Math.round((d.tokens_in + d.tokens_out) / 1000)}k tokens/ep`,
-        }),
+        ...[0, 1].map((odd) =>
+          Plot.text(models.filter((_, i) => i % 2 === odd), {
+            x: "usd_per_episode", y: odd ? lo : hi, dy: odd ? 24 : -24, textAnchor: "middle", fill: BROWN, fontWeight: 700,
+            text: (d: any) => `${d.name} ${fmt(v(d))}\n${Math.round((d.tokens_in + d.tokens_out) / 1000)}k tokens/ep`,
+          }),
+        ),
       ],
     }));
 
@@ -238,7 +241,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     const fam = models.flatMap((m: any) => Object.entries(m[famKey]).map(([family, x]) => ({ family, model: m.name, x })));
     const famSpec = Object.entries(spec.by_family).map(([family, x]) => ({ family, x: raw ? x : 0 }));
     put("chart-family", Plot.plot({
-      width: width("chart-family"), height: 280, marginLeft: 132, marginBottom: 40, style, color,
+      width: width("chart-family"), height: 280, marginLeft: narrow() ? 124 : 132, marginBottom: 40, style, color,
       x: { domain: raw ? [0, 100] : [-25, 25], label, labelOffset: 34, grid: true },
       y: { label: null, domain: famSpec.map((d) => d.family) },
       marks: [
@@ -275,5 +278,9 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   document.querySelectorAll<HTMLButtonElement>("[data-set-scale]").forEach((b) =>
     b.addEventListener("click", () => setScale(b.dataset.setScale as Scale)),
   );
+  let last = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (Math.abs(window.innerWidth - last) > 40) { last = window.innerWidth; render(document.body.dataset.scale as Scale); }
+  });
   setScale(new URLSearchParams(location.search).get("scale") === "spec" ? "spec" : "raw");
 </script>
