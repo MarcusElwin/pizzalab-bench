@@ -1,6 +1,7 @@
 """Offline audit of run transcripts: where do Bake Score points come from?
 
     uv run python -m pizzalab.analysis.trace_audit results/logs/dev/*.eval [--oracle data/dev/oracle.jsonl]
+    uv run python -m pizzalab.analysis.trace_audit ../harbor/jobs/<job>    # Harbor job directories work too
 
 Re-grades, on the real grading seeds, each episode's first test-bake plan and
 its final submission, plus the naive, spec-sheet and oracle plans, exactly as
@@ -18,6 +19,7 @@ import argparse
 import json
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 import pandas as pd
 from inspect_ai.log import read_eval_log
@@ -57,8 +59,28 @@ def grade(sim: SimEval, iid: str, plan: dict, oracle: dict, spec: dict) -> dict:
     return row
 
 
+def harbor_episodes(job: Path):
+    """Episodes of a Harbor job, from what the kitchen recorded."""
+    from pizzalab.harbor_run import collect, trial_dirs
+
+    rows = collect([job]).set_index("log")
+    for trial in trial_dirs(job):
+        state = trial / "artifacts" / "state"
+        if not (state / "episode.json").exists():
+            continue
+        r = rows.loc[trial.name]
+        ep = json.loads((state / "episode.json").read_text())
+        bakes_file = state / "bakes.jsonl"
+        lines = bakes_file.read_text().splitlines() if bakes_file.exists() else []
+        bakes = [json.loads(line)["plan"] for line in lines]
+        yield r.model, r.instance_id, r.family, bakes, ep["plan"], (state / "brief.md").read_text()
+
+
 def episodes(paths: list[str]):
     for path in paths:
+        if Path(path).is_dir():
+            yield from harbor_episodes(Path(path))
+            continue
         log = read_eval_log(path)
         for s in log.samples or []:
             tools = [e for e in s.events if getattr(e, "event", None) == "tool"]

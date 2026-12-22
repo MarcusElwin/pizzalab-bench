@@ -40,6 +40,10 @@ pub struct References {
 pub fn load_oracles(path: &Path) -> Result<HashMap<String, References>> {
     let txt = std::fs::read_to_string(path)
         .with_context(|| format!("reading oracle file {}", path.display()))?;
+    parse_oracles(&txt)
+}
+
+pub fn parse_oracles(txt: &str) -> Result<HashMap<String, References>> {
     let mut out = HashMap::new();
     for (i, line) in txt.lines().enumerate() {
         if line.trim().is_empty() {
@@ -80,6 +84,15 @@ impl GraderState {
             client: reqwest::Client::new(),
             anchors: Default::default(),
         }
+    }
+
+    /// Re-parse a plan against the strict schema: the grader trusts nothing it
+    /// is handed. An invalid plan counts as no submission.
+    pub fn recheck(&self, instance_id: &str, plan: Option<Value>) -> Option<Plan> {
+        let plan = scoring::plan::parse(&plan?).ok()?;
+        let inst = self.registry.instance(instance_id)?;
+        scoring::plan::validate(&plan, &inst.public).ok()?;
+        Some(plan)
     }
 
     /// Grade a submission for an instance.
@@ -184,12 +197,7 @@ async fn grade(State(st): State<GraderState>, Json(req): Json<GradeReq>) -> Resp
                 .into_response()
         }
     };
-    // Re-parse against the strict schema: the grader trusts nothing it is handed.
-    let plan: Option<Plan> = ep.plan.and_then(|v| scoring::plan::parse(&v).ok());
-    let plan = match (&plan, st.registry.instance(&ep.instance_id)) {
-        (Some(p), Some(inst)) if scoring::plan::validate(p, &inst.public).is_ok() => plan,
-        _ => None,
-    };
+    let plan = st.recheck(&ep.instance_id, ep.plan);
     let inst_id = ep.instance_id.clone();
     let bakes = ep.bakes_used;
     let res = tokio::task::spawn_blocking(move || st.grade(&inst_id, plan.as_ref(), bakes)).await;

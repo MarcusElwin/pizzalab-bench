@@ -31,11 +31,30 @@ pub struct Episode {
     pub locked: bool,
 }
 
+/// What the grader reads back from `episode.json`. The plan stays raw JSON
+/// here and is re-validated against the strict schema before grading.
+#[derive(Debug, Deserialize)]
+pub struct EpisodeRecord {
+    pub instance_id: String,
+    pub bakes_used: u32,
+    pub plan: Option<Value>,
+}
+
 #[derive(Clone)]
 pub struct SimState {
     pub registry: Registry,
     pub episodes: Arc<Mutex<HashMap<String, Episode>>>,
     pub log_dir: Option<PathBuf>,
+    /// Set in single-episode mode (`pizzalab-sim kitchen`).
+    pub single: Option<Arc<SingleEpisode>>,
+}
+
+/// One pre-opened episode per process, for harnesses that give every trial its
+/// own kitchen container (Harbor). Requests need no token, the internal API is
+/// never served, and the episode is written to `state_dir` for the grader.
+pub struct SingleEpisode {
+    pub token: String,
+    pub state_dir: PathBuf,
 }
 
 impl SimState {
@@ -44,7 +63,84 @@ impl SimState {
             registry,
             episodes: Default::default(),
             log_dir,
+            single: None,
         }
+    }
+
+    /// Open the only episode of this process and write its initial state.
+    pub fn single_episode(
+        registry: Registry,
+        instance_id: &str,
+        bake_budget: Option<u32>,
+        state_dir: PathBuf,
+    ) -> anyhow::Result<Self> {
+        let mut st = Self::new(registry, Some(state_dir.clone()));
+        let (token, _) = st
+            .open_episode(instance_id, bake_budget)
+            .ok_or_else(|| anyhow::anyhow!("unknown instance {instance_id}"))?;
+        // Kept with the episode so an audit can tell which revision was served.
+        if let Some(inst) = st.registry.instance(instance_id) {
+            std::fs::write(state_dir.join("brief.md"), &inst.public.brief_md)?;
+        }
+        st.single = Some(Arc::new(SingleEpisode { token, state_dir }));
+        st.persist()?;
+        Ok(st)
+    }
+
+    /// Create an episode with a fresh random token. `None` if the instance is unknown.
+    fn open_episode(&self, instance_id: &str, bake_budget: Option<u32>) -> Option<(String, u32)> {
+        let inst = self.registry.instance(instance_id)?;
+        let mut bytes = [0u8; 24];
+        rand::rngs::OsRng.fill_bytes(&mut bytes);
+        let tok = hex::encode(bytes);
+        let budget = bake_budget.unwrap_or(inst.public.bake_budget).min(64);
+        self.episodes.lock().unwrap().insert(
+            tok.clone(),
+            Episode {
+                instance_id: instance_id.to_string(),
+                bakes_left: budget,
+                bakes_used: 0,
+                plan: None,
+                notes_md: None,
+                locked: false,
+            },
+        );
+        Some((tok, budget))
+    }
+
+    /// The caller's episode token: the header, or the only episode in single mode.
+    fn token(&self, headers: &HeaderMap) -> Option<String> {
+        match &self.single {
+            Some(s) => Some(s.token.clone()),
+            None => token(headers),
+        }
+    }
+
+    /// Single mode only: replace `episode.json` with the current state, atomically.
+    fn persist(&self) -> std::io::Result<()> {
+        let Some(s) = &self.single else { return Ok(()) };
+        // Hold the lock while writing so concurrent requests cannot reorder states.
+        let eps = self.episodes.lock().unwrap();
+        let Some(ep) = eps.get(&s.token) else {
+            return Ok(());
+        };
+        let tmp = s.state_dir.join("episode.json.tmp");
+        std::fs::write(&tmp, serde_json::to_vec_pretty(ep)?)?;
+        std::fs::rename(&tmp, s.state_dir.join("episode.json"))
+    }
+
+    /// Single mode only: append a full test bake (plan and observations) for analysis.
+    fn record_bake(&self, plan: &Value, observations: &Value) -> std::io::Result<()> {
+        let Some(s) = &self.single else { return Ok(()) };
+        let mut f = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(s.state_dir.join("bakes.jsonl"))?;
+        writeln!(
+            f,
+            "{}",
+            json!({"ts": now_secs(), "plan": plan, "observations": observations})
+        )
     }
 
     fn log(
@@ -112,7 +208,7 @@ pub fn agent_router(state: SimState) -> Router {
 }
 
 async fn brief(State(st): State<SimState>, headers: HeaderMap) -> Response {
-    let Some(tok) = token(&headers) else {
+    let Some(tok) = st.token(&headers) else {
         return err(StatusCode::UNAUTHORIZED, "missing X-Episode-Token");
     };
     let id = match st.episodes.lock().unwrap().get(&tok) {
@@ -147,7 +243,7 @@ async fn test_bake(
     headers: HeaderMap,
     body: axum::body::Bytes,
 ) -> Response {
-    let Some(tok) = token(&headers) else {
+    let Some(tok) = st.token(&headers) else {
         return err(StatusCode::UNAUTHORIZED, "missing X-Episode-Token");
     };
     let val: Value = match serde_json::from_slice(&body) {
@@ -202,6 +298,10 @@ async fn test_bake(
     let draw = scoring::ProcessDraw::from_seed(rng.next_u64());
     let outs = scoring::simulate(&plan, &inst, &draw);
     let obs = scoring::observe(&outs, &inst, rng.gen());
+    if let Err(e) = st.persist().and_then(|_| st.record_bake(&val, &json!(obs))) {
+        eprintln!("cannot write episode state: {e}");
+        return err(StatusCode::INTERNAL_SERVER_ERROR, "kitchen storage failed");
+    }
     st.log(
         &tok,
         "/test_bake",
@@ -225,7 +325,7 @@ async fn submit(
     headers: HeaderMap,
     body: axum::body::Bytes,
 ) -> Response {
-    let Some(tok) = token(&headers) else {
+    let Some(tok) = st.token(&headers) else {
         return err(StatusCode::UNAUTHORIZED, "missing X-Episode-Token");
     };
     let sb: SubmitBody = match serde_json::from_slice(&body) {
@@ -277,6 +377,10 @@ async fn submit(
         ep.locked = true;
         ep.bakes_left
     };
+    if let Err(e) = st.persist() {
+        eprintln!("cannot write episode state: {e}");
+        return err(StatusCode::INTERNAL_SERVER_ERROR, "kitchen storage failed");
+    }
     st.log(&tok, "/submit", &body, json!({"status": 200}), Some(left));
     Json(json!({ "status": "received" })).into_response()
 }
@@ -300,24 +404,9 @@ struct CreateEpisode {
 }
 
 async fn create_episode(State(st): State<SimState>, Json(req): Json<CreateEpisode>) -> Response {
-    let Some(inst) = st.registry.instance(&req.instance_id) else {
+    let Some((tok, budget)) = st.open_episode(&req.instance_id, req.bake_budget) else {
         return err(StatusCode::NOT_FOUND, "unknown instance");
     };
-    let mut bytes = [0u8; 24];
-    rand::rngs::OsRng.fill_bytes(&mut bytes);
-    let tok = hex::encode(bytes);
-    let budget = req.bake_budget.unwrap_or(inst.public.bake_budget).min(64);
-    st.episodes.lock().unwrap().insert(
-        tok.clone(),
-        Episode {
-            instance_id: req.instance_id.clone(),
-            bakes_left: budget,
-            bakes_used: 0,
-            plan: None,
-            notes_md: None,
-            locked: false,
-        },
-    );
     Json(json!({ "episode_token": tok, "instance_id": req.instance_id, "bake_budget": budget }))
         .into_response()
 }

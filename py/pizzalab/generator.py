@@ -5,7 +5,8 @@
     uv run python -m pizzalab.generator --split private-holdout --n 150  # ids-only manifest
     uv run python -m pizzalab.generator --ks-check                      # public-test vs private-holdout
 
-New secrets are created with `--new-secret` and written only under secrets/.
+A secret comes from the split's environment variable (see paths.SPLIT_KEY_ENV)
+or from secrets/<split>.key. `--new-secret` creates one, only under secrets/.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from scipy.stats import ks_2samp
 
-from pizzalab.paths import DATA, SECRETS, sim_bin
+from pizzalab.paths import DATA, SECRETS, secret_file, sim_bin
 from pizzalab.simcli import SimEval
 
 KS_KNOBS = ("noise_sigma", "spec_error", "fridge_drift_c", "bake_budget", "n_hidden")
@@ -79,17 +80,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ks-check", action="store_true")
     args = ap.parse_args(argv)
     if args.split:
-        secret = None if args.split == "dev" else SECRETS / f"{args.split}.key"
-        if secret and args.new_secret:
-            new_secret(secret)
+        if args.split != "dev" and args.new_secret:
+            new_secret(SECRETS / f"{args.split}.key")
+        secret = None if args.split == "dev" else secret_file(args.split)
         generate(args.split, args.n, DATA / args.split, secret, args.bump)
     if args.ks_check:
         a = knob_table(
-            f"public-test={DATA / 'public-test/manifest.json'}:{SECRETS / 'public-test.key'}",
+            f"public-test={DATA / 'public-test/manifest.json'}:{secret_file('public-test')}",
             DATA / "public-test/manifest.json",
         )
         b = knob_table(
-            f"private-holdout={DATA / 'private-holdout/manifest.json'}:{SECRETS / 'private-holdout.key'}",
+            f"private-holdout={DATA / 'private-holdout/manifest.json'}:{secret_file('private-holdout')}",
             DATA / "private-holdout/manifest.json",
         )
         ps = ks_check(a, b)

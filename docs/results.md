@@ -15,7 +15,7 @@ not exist yet.
 | *CMA-ES oracle* | *91.1* | | *+46.9* | | | | | |
 | Claude Haiku 5.5 | **44.4** | 34.3 to 54.6 | +0.1 | 22.0 | 12 of 45 | 1 of 4 | 5.7 | $0.009 |
 | *Spec-sheet plan* | *44.3* | | *0.0* | | | | | |
-| GPT-6 Luna | **43.0** | 33.1 to 53.2 | −1.2 | 12.8 | 11 of 45 | 3 of 4 | 5.8 | $0.004 |
+| GPT-6 Luna | **43.0** | 33.1 to 53.2 | −1.2 | 12.8 | 11 of 45 | 3 of 4 | 5.8 | $0.008 |
 | *Naive recipe* | *0.0* | | *−44.3* | | | | | |
 
 - Scores are means over 45 kitchens. Five of the 50 (0000, 0020, 0025, 0026 and

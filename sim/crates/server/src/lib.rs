@@ -3,3 +3,4 @@
 pub mod agent;
 pub mod grader;
 pub mod registry;
+pub mod seal;

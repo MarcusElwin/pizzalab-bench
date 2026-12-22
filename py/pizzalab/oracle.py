@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -21,7 +22,7 @@ from pathlib import Path
 import numpy as np
 from cmaes import CMA
 
-from pizzalab.paths import DATA, SECRETS
+from pizzalab.paths import DATA, SECRETS, secret_file, sim_bin
 from pizzalab.simcli import SimEval
 
 MIN_GAP = 0.15  # oracle - naive recipe
@@ -189,6 +190,10 @@ def oracle_path(split: str) -> Path:
     return DATA / "dev" / "oracle.jsonl" if split == "dev" else SECRETS / f"{split}.oracle.jsonl"
 
 
+def sealed_oracle_path(split: str) -> Path:
+    return DATA / split / "oracle.sealed.jsonl"
+
+
 def degenerate(rec: dict, infeasible: bool) -> bool:
     """Too little room between the zero point and the oracle. Infeasible
     instances are exempt: both reference plans break the same rule there."""
@@ -237,6 +242,12 @@ def main(argv: list[str] | None = None) -> int:
         for iid in order:
             if iid in existing:
                 f.write(json.dumps(existing[iid], sort_keys=True) + "\n")
+    if args.split != "dev":
+        # The sealed copy is encrypted with the split secret, so it can be committed
+        # and shipped in the grader image. The plain file stays under secrets/.
+        sealed = sealed_oracle_path(args.split)
+        cmd = [sim_bin(), "seal", "--secret-file", secret_file(args.split), "--input", out, "--out", sealed]
+        subprocess.run([str(c) for c in cmd], check=True)
     bad = [i for i in order if i in existing and degenerate(existing[i], infeasible[i])]
     print(json.dumps({"written": str(out), "degenerate": bad}))
     return 0

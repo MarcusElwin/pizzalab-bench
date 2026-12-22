@@ -70,6 +70,46 @@ enum Cmd {
         #[arg(long, default_value = "http://sim:9091")]
         sim_internal: String,
     },
+    /// Agent API for one pre-opened episode, without tokens or internal API.
+    /// Used as the per-trial kitchen container of the Harbor tasks.
+    Kitchen {
+        #[arg(long)]
+        split: String,
+        #[arg(long)]
+        instance: String,
+        #[arg(long, default_value = "0.0.0.0:8080")]
+        addr: String,
+        /// Where episode.json, bakes.jsonl and the access log are written.
+        #[arg(long)]
+        state_dir: PathBuf,
+        /// Override the instance's bake budget (empty = keep it).
+        #[arg(long, default_value = "")]
+        bake_budget: String,
+    },
+    /// Grade one episode.json written by `kitchen` and print the grade as JSON.
+    GradeEpisode {
+        #[arg(long)]
+        split: String,
+        /// Plain oracle.jsonl, or a sealed file (`*.sealed.jsonl`).
+        #[arg(long)]
+        oracle: PathBuf,
+        #[arg(long)]
+        episode: PathBuf,
+        /// Refuse an episode that belongs to another instance.
+        #[arg(long)]
+        instance: String,
+    },
+    /// Encrypt an oracle.jsonl with the split secret (or decrypt with --open).
+    Seal {
+        #[arg(long)]
+        secret_file: PathBuf,
+        #[arg(long)]
+        input: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        open: bool,
+    },
     /// Everything in one process on localhost, for development.
     Local {
         #[arg(long = "split", required = true)]
@@ -346,6 +386,68 @@ async fn main() -> Result<()> {
         } => {
             let st = GraderState::new(registry(&splits)?, oracles(&o)?, sim_internal);
             serve(grade_router(st), &addr).await
+        }
+        Cmd::Kitchen {
+            split,
+            instance,
+            addr,
+            state_dir,
+            bake_budget,
+        } => {
+            let budget = match bake_budget.trim() {
+                "" => None,
+                b => Some(b.parse().context("--bake-budget")?),
+            };
+            let st = SimState::single_episode(registry(&[split])?, &instance, budget, state_dir)?;
+            serve(agent_router(st), &addr).await
+        }
+        Cmd::GradeEpisode {
+            split,
+            oracle,
+            episode,
+            instance,
+        } => {
+            let reg = registry(&[split])?;
+            let refs = if oracle.to_string_lossy().ends_with(".sealed.jsonl") {
+                let secret = reg.secret(&instance).context("no secret for split")?;
+                server::seal::load_sealed(secret, &std::fs::read_to_string(&oracle)?)?
+            } else {
+                load_oracles(&oracle)?
+            };
+            let ep: server::agent::EpisodeRecord =
+                serde_json::from_slice(&std::fs::read(&episode)?).context("episode.json")?;
+            anyhow::ensure!(
+                ep.instance_id == instance,
+                "episode is for {}, not {instance}",
+                ep.instance_id
+            );
+            let st = GraderState::new(reg, refs, String::new());
+            let plan = st.recheck(&instance, ep.plan);
+            let submitted = plan.is_some();
+            let g = st
+                .grade(&instance, plan.as_ref(), ep.bakes_used)
+                .map_err(|e| anyhow::anyhow!(e))?;
+            let mut v = serde_json::to_value(g)?;
+            v["instance_id"] = instance.into();
+            v["submitted"] = submitted.into();
+            println!("{v}");
+            Ok(())
+        }
+        Cmd::Seal {
+            secret_file,
+            input,
+            out,
+            open,
+        } => {
+            let secret = SplitSecret::from_file(&secret_file)?;
+            let txt = std::fs::read_to_string(&input)?;
+            let res = if open {
+                server::seal::open(&secret, &txt)?
+            } else {
+                server::seal::seal(&secret, &txt)?
+            };
+            std::fs::write(&out, res)?;
+            Ok(())
         }
         Cmd::Local {
             splits,

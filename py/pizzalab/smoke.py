@@ -21,7 +21,7 @@ from pizzalab.paths import RESULTS
 # USD per 1M tokens (input, output). Verify before running; see PLAN.md §9.
 PRICES: dict[str, tuple[float, float]] = {
     "anthropic/claude-haiku-5-5": (0.10, 0.50),
-    "openai/gpt-6-luna": (0.05, 0.25),
+    "openai/gpt-6-luna": (0.10, 0.50),
     "anthropic/claude-sonnet-5-5": (2.0, 10.0),
     "anthropic/claude-opus-5-5": (4.0, 20.0),
     "anthropic/claude-fable-5-2": (8.0, 40.0),

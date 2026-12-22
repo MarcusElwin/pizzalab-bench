@@ -84,6 +84,9 @@ uv run python -m pizzalab.smoke --models anthropic/claude-haiku-5-5,openai/gpt-6
 Both commands start the simulator on localhost (`pizzalab-sim local`).
 Leaderboard runs are meant to use the isolated stack in `docker/compose.yaml`.
 
+Or run the same kitchens on Harbor, with the agent, the simulator and the grader
+in separate containers. See [harbor/README.md](harbor/README.md).
+
 Build the site:
 
 ```bash
@@ -102,6 +105,7 @@ or API keys. After new results, run `npm run data` locally and commit the file.
 sim/       Rust workspace: physics, instance (HMAC -> ChaCha20 hidden params), scoring, server (pizzalab-sim)
 py/        Python package `pizzalab`: generator, oracle (CMA-ES), Inspect tasks/tools/scorer, smoke runner, analysis
 docker/    compose.yaml (agent / sim / grader on separate networks, agent under gVisor), image scan, network check
+harbor/    how to run the benchmark on Harbor (tasks are generated)
 data/dev/  public dev split: manifest, task files, oracle and spec-sheet plans
 results/   scores and token use as Parquet; transcripts stay out of git
 docs/      architecture, design principles, results, threat model, decisions, status

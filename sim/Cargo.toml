@@ -22,6 +22,7 @@ axum = "0.7"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync"] }
 clap = { version = "4", features = ["derive"] }
 anyhow = "1"
+chacha20poly1305 = "0.10"
 tower = "0.5"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 physics = { path = "crates/physics" }
