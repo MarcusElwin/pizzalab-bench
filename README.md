@@ -16,15 +16,17 @@ schedule and bake plan as JSON, plus chef's notes.
 | Plan | Bake Score | 95% interval |
 | --- | --- | --- |
 | *CMA-ES oracle* | *92.0* | |
+| GPT-6.2 Sol | **57.6** | 52.4 to 62.5 |
+| Claude Sonnet 5.6 | **56.6** | 51.0 to 62.2 |
 | Claude Haiku 5.5 | **47.2** | 40.6 to 53.5 |
 | *Spec-sheet plan (no test bakes)* | *46.7* | |
 | GPT-6 Luna | **43.7** | 37.2 to 50.1 |
 | *Naive recipe* | *0.0* | |
 
-Means over the 100 public kitchens, one run each on Harbor, scoring v2. The two models are tied,
-and on average neither beats trusting the spec sheet. Both beat it clearly on
-hard kitchens and fall well short of it on easy ones. The breakdown and caveats
-are in [docs/results.md](docs/results.md).
+Means over the 100 public kitchens, one run each on Harbor, scoring v2. GPT-6.2 Sol and
+Claude Sonnet 5.6 are tied at the top and beat trusting the spec sheet by about 10
+points. Claude Haiku 5.5 and GPT-6 Luna, which cost less than a tenth as much per
+episode, are tied with each other and do not beat it. The breakdown and caveats are in [docs/results.md](docs/results.md).
 
 ## Benchmark card (v0.1, in progress)
 

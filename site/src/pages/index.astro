@@ -213,7 +213,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
 
     const board = [...data.models, ...data.references].sort((a, b) => b.bake_score - a.bake_score);
     put("chart-board", Plot.plot({
-      width: width("chart-board"), height: 50 + 40 * board.length, marginLeft: narrow() ? 116 : 150, style,
+      width: width("chart-board"), height: 50 + 40 * board.length, marginLeft: narrow() ? 128 : 150, style,
       x: { domain: raw ? [-5, 105] : [-50, 50], label, grid: true },
       marginRight: narrow() ? 44 : 60,
       y: { domain: board.map((d) => d.name), label: null },
@@ -242,15 +242,16 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
       y: { domain: raw ? [0, 100] : [-30, 40], label: raw ? "↑ Bake Score" : "↑ Points vs spec sheet", grid: true },
       marks: [
         Plot.ruleY([specLine], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
-        Plot.text([specLine], { y: (d) => d, frameAnchor: narrow() ? "left" : "right", dx: narrow() ? 4 : 6, dy: -8, textAnchor: "start", text: () => "spec sheet", fill: TOMATO }),
+        Plot.text([specLine], { y: (d) => d, frameAnchor: narrow() ? "middle" : "right", dx: narrow() ? 0 : 6, dy: -8, textAnchor: narrow() ? "middle" : "start", text: () => "spec sheet", fill: TOMATO }),
         Plot.line(frontier, { x: "usd_per_episode", y: v, curve: "step-after", stroke: BROWN, strokeWidth: 2 }),
         Plot.ruleX(models, { x: "usd_per_episode", y1: lo, y2: hi, stroke: BROWN, strokeOpacity: 0.5, strokeWidth: 2 }),
         Plot.dot(models, { x: "usd_per_episode", y: v, r: 9, fill: (d: any) => colors[d.name], stroke: BROWN, strokeWidth: 2 }),
         // Labels alternate below and above in order of cost, so neighbours don't collide.
+        // A label below starts under the spec-sheet line when the model sits just above it.
         ...[0, 1].map((odd) =>
           Plot.text([...models].sort((a, b) => a.usd_per_episode - b.usd_per_episode).filter((_, i) => i % 2 !== odd), {
-            x: "usd_per_episode", y: odd ? lo : hi, dy: odd ? 24 : -24, textAnchor: "middle", fill: BROWN, fontWeight: 700,
-            text: (d: any) => `${d.name} ${fmt(v(d))}\n${Math.round((d.tokens_in + d.tokens_out) / 1000)}k tokens/ep`,
+            x: "usd_per_episode", y: odd ? (d: any) => (lo(d) < specLine + 20 ? Math.min(lo(d), specLine) : lo(d)) : hi, dy: odd ? (narrow() ? 28 : 22) : (narrow() ? -28 : -24), textAnchor: "middle", fill: BROWN, stroke: CREAM, strokeWidth: 4, fontWeight: 700,
+            text: (d: any) => `${d.name}${narrow() ? "\n" : " "}${fmt(v(d))}\n${Math.round((d.tokens_in + d.tokens_out) / 1000)}k ${narrow() ? "tok" : "tokens"}/ep`,
           }),
         ),
       ],
