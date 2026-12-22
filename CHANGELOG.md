@@ -17,6 +17,8 @@ The website shows this version.
 - Website: every chart has an expand button (tap the chart on a phone) that opens it full screen.
 - Website: "Why this benchmark" on the home page and a related-benchmarks comparison on the Method page.
 - Website: new Examples page walking through an easy, a medium and a hard public kitchen with every model's test bakes (`pizzalab.analysis.examples_export`). The eval CLI gains a dev-only `hidden` op for it (D24).
+- Website: cost per episode is what was paid (cached input at its discount), with the uncached list price beside it, on the leaderboard, the score-vs-cost chart and the Runs page (D25).
+- Website: models' notes on the Examples page render their Markdown tables and lists; any HTML in them stays inert text.
 - License: MIT for the code, CC BY 4.0 for the kitchens and results (`LICENSE`, `LICENSE-DATA.md`).
 
 ## 0.2.0

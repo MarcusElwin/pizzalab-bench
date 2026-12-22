@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import ex from "../data/examples.json";
+import { renderMarkdown } from "../lib/md";
 
 type Plan = (typeof ex.examples)[number]["oracle_plan"][number];
 
@@ -48,14 +49,6 @@ const flag = (n: string) =>
   : n.startsWith("Bottom dark") ? ["burn", "dark bottom"]
   : n.startsWith("Bottom pale") ? ["pale", "pale bottom"]
   : null;
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const md = (s: string) =>
-  s
-    .split(/\n{2,}/)
-    .map((b) => b.trim())
-    .filter((b) => b && !/^#\s/.test(b))
-    .map((b) => `<p>${esc(b).replace(/^#{2,}\s*(.*)$/gm, "<strong>$1</strong>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}</p>`)
-    .join("");
 const pct = (v: number) => `${Math.max(0, Math.min(100, v))}%`;
 ---
 <Base title="pizzalab-bench · Examples" active="examples">
@@ -181,7 +174,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, v))}%`;
             {m.notes_md && (
               <details class="chef">
                 <summary>{m.name}'s own notes on the plan</summary>
-                <div set:html={md(m.notes_md)} />
+                <div set:html={renderMarkdown(m.notes_md, { dropTitle: true })} />
               </details>
             )}
           </details>

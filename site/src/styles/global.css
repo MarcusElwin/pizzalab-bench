@@ -310,3 +310,15 @@ details.chef p { font-size: 0.88rem; max-width: 80ch; }
   table.bakes td:first-child, table.bakes th:first-child { position: sticky; left: 0; background: #fbf4e4; }
   table.bakes tbody.final td:first-child { background: var(--cream-2); }
 }
+
+.list-usd { display: block; font: 0.7rem var(--body); color: var(--brown-2); }
+@media (max-width: 640px) { .list-usd { display: inline; margin-left: 4px; } }
+
+/* model notes rendered from Markdown */
+details.chef .md-h { font: 700 0.92rem var(--body); margin: 12px 0 4px; }
+details.chef ul, details.chef ol { font-size: 0.88rem; max-width: 80ch; padding-left: 22px; }
+details.chef li { margin: 3px 0; }
+.md-table { overflow-x: auto; margin: 8px 0; }
+.md-table table { border-collapse: collapse; font-size: 0.8rem; }
+.md-table th, .md-table td { border: 1px solid var(--cream-2); padding: 4px 8px; text-align: left; vertical-align: top; }
+.md-table th { background: var(--cream-2); }

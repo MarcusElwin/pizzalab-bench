@@ -13,6 +13,7 @@ const tied = data.models.filter((m) => m.tied_with_top);
 const behind = data.models.filter((m) => m.rank > 1 && !m.tied_with_top);
 const beatSpec = data.models.filter((m) => m.vs_spec_ci_low > 0);
 const firstBakes = data.models.map((m) => m.first_bake_score);
+const cacheX = data.models.map((m) => m.usd_list_per_episode / m.usd_per_episode);
 const setup = data.run_setup as Record<string, any>;
 const fails = data.failures as Record<string, any>;
 const head = data.headroom as Record<string, any>;
@@ -70,7 +71,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
           <th title="Infeasible kitchens where the model said so (declare_infeasible)">Honesty</th>
           <th class="more" title="Final plans that broke a house rule (score capped at 0)">Rule breaks</th>
           <th class="more">Bakes used</th>
-          <th title="Estimated from measured tokens at list prices, no cache discount">$/episode</th>
+          <th title="What was paid per episode, with cached input at its discount. Below it: the list price without caching.">$/episode</th>
           <th class="more run-h">Run</th>
         </tr>
       </thead>
@@ -105,7 +106,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
               <td class="mx" data-label="Honesty">{isModel ? `${m.infeasible_declared}/${m.infeasible_total}` : "—"}</td>
               <td class="mx more" data-label="Rule breaks">{isModel ? m.violations : "—"}</td>
               <td class="mx more" data-label="Bakes used">{isModel ? fmt(m.bakes_used) : "—"}</td>
-              <td class="mx" data-label="$/episode">{isModel ? `$${m.usd_per_episode.toFixed(3)}` : "—"}</td>
+              <td class="mx" data-label="$/episode">{isModel ? <>${m.usd_per_episode.toFixed(3)}<small class="list-usd">${m.usd_list_per_episode.toFixed(3)} uncached</small></> : "—"}</td>
               <td class="mx more run" data-label="Run">{isModel && setup[m.id] ? <>{setup[m.id].date} · {harness(setup[m.id].harness)}<small>{setup[m.id].effort} effort · {setup[m.id].max_calls} calls · {tok(setup[m.id].max_tokens)} tokens · {cap(setup[m.id].usd_cap)}</small></> : "—"}</td>
             </tr>
           );
@@ -197,7 +198,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   <h2>Score vs cost <span class="h-tag">public set</span></h2>
   <figure class="chart">
     <div id="chart-pareto"></div>
-    <figcaption>The step line is the Pareto frontier: no other model scores more for less. Cost is estimated from measured tokens at list prices.</figcaption>
+    <figcaption>The step line is the Pareto frontier: no other model scores more for less. Cost is what was paid per episode, with cached input at its discount. Without caching the same runs would cost {fmt(Math.min(...cacheX), 1)}–{fmt(Math.max(...cacheX), 1)}× as much.</figcaption>
   </figure>
 
   <h2>By task family <span class="h-tag">public set</span></h2>
@@ -280,7 +281,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     const xs = models.map((m) => m.usd_per_episode);
     put("chart-pareto", Plot.plot({
       width: width("chart-pareto"), height: H("chart-pareto", 320), marginLeft: 50, marginRight: narrow() ? 20 : 90, marginBottom: 40, style,
-      x: { type: "log", domain: [Math.min(...xs) / 2.5, Math.max(...xs) * 2.5], ticks: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 1].filter((t) => t >= Math.min(...xs) / 2.5 && t <= Math.max(...xs) * 2.5), label: "Estimated $ per episode (log) →", labelOffset: 34, grid: true, tickFormat: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}` },
+      x: { type: "log", domain: [Math.min(...xs) / 2.5, Math.max(...xs) * 2.5], ticks: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 1].filter((t) => t >= Math.min(...xs) / 2.5 && t <= Math.max(...xs) * 2.5), label: "$ paid per episode (log) →", labelOffset: 34, grid: true, tickFormat: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}` },
       y: { domain: raw ? [0, 100] : [-30, 40], label: raw ? "↑ Bake Score" : "↑ Points vs spec sheet", grid: true },
       marks: [
         Plot.ruleY([specLine], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
