@@ -10,6 +10,8 @@ The website shows this version.
 - Website: each model's run details (date, harness, effort, call, token and dollar caps) on the leaderboard.
 - Website: new "Headroom" and "Where models fail" sections (scores by difficulty, rule breaks, infeasible kitchens recognised).
 - Website: data card and how to cite on the Method page.
+- Website: every chart has an expand button (tap the chart on a phone) that opens it full screen.
+- Website: "Why this benchmark" on the home page and a related-benchmarks comparison on the Method page.
 - License: MIT for the code, CC BY 4.0 for the kitchens and results (`LICENSE`, `LICENSE-DATA.md`).
 
 ## 0.2.0

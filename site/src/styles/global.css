@@ -216,3 +216,35 @@ body:not([data-cols="all"]) .board .more { display: none; }
   .board tr.model td.run { grid-column: 2 / 5; }
 }
 @media (max-width: 640px) { .board tr.ref.spec td { border: 0; } }
+
+/* expandable charts */
+figure.chart { position: relative; }
+.expand-btn { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--brown); border-radius: 10px; background: var(--cream); color: var(--brown); cursor: pointer; }
+.expand-btn:hover, .expand-btn:focus-visible { background: var(--mustard); }
+.chart-dialog { width: min(1400px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 3px solid var(--brown); border-radius: 16px; background: #fbf4e4; color: var(--brown); padding: 14px 18px 10px; }
+.chart-dialog::backdrop { background: rgba(58, 35, 22, 0.6); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dlg-head h3 { margin: 0; }
+.dlg-close { font: 700 1.6rem/1 var(--body); width: 40px; height: 40px; border: 2px solid var(--brown); border-radius: 10px; background: var(--cream); color: var(--brown); cursor: pointer; }
+#chart-dialog-body { overflow: auto; margin-top: 8px; }
+#chart-dialog-body svg { font-family: var(--data) !important; }
+@media (max-width: 640px) {
+  figure.chart { cursor: zoom-in; }
+  .chart-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; border: 0; padding: 12px; }
+}
+
+/* why this benchmark */
+.lede-sm { max-width: 72ch; font-size: 1.05rem; }
+.why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0 6px; }
+.why-card { border: 2px solid var(--brown); border-radius: 14px; padding: 12px 16px; background: #fbf4e4; }
+.why-card h3 { margin: 0 0 6px; }
+.why-card p { margin: 0; font-size: 0.92rem; }
+table.related { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+table.related th, table.related td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1.5px solid var(--cream-2); }
+table.related td:first-child { white-space: nowrap; font-weight: 700; }
+table.related small { display: block; font-weight: 400; color: var(--brown-2); }
+@media (max-width: 640px) {
+  table.related thead { display: none; }
+  table.related tr { display: block; border-bottom: 2px solid var(--brown); padding: 8px 0; }
+  table.related td { display: block; border: 0; padding: 4px 0; white-space: normal !important; }
+}

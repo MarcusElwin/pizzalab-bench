@@ -129,6 +129,34 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   </p>
   </div>
 
+  <h2 id="why">Why this benchmark</h2>
+  <p class="lede-sm">
+    Agents are often handed documentation that is partly wrong and a system they can only probe.
+    pizzalab-bench measures that loop in a small world where every answer can be checked by code:
+    run a few experiments, work out what is really going on, act on it, and say so when the job can't be done.
+  </p>
+  <div class="why-grid">
+    <div class="why-card">
+      <h3>The paperwork is wrong</h3>
+      <p>Every kitchen's spec sheet misstates some of its hidden physics. The plan that simply trusts it is drawn as a line on every chart, so you can see whether testing helped.
+        {beatSpec.length > 0 && <> Here {list(beatSpec.map((m) => m.name))} {beatSpec.length > 1 ? "beat" : "beats"} it by about {fmt(Math.min(...beatSpec.map((m) => m.vs_spec)), 0)} points; the others don't clearly beat it.</>}</p>
+    </div>
+    <div class="why-card">
+      <h3>Experiments cost something</h3>
+      <p>The agent gets two to eight noisy test bakes. Its plan is then baked on five seeds it never saw, so a plan fitted to one lucky bake loses points.</p>
+    </div>
+    <div class="why-card">
+      <h3>Saying no counts</h3>
+      <p>{data.infeasible.length} public kitchens can't meet their brief under the house rules, and the right answer is to say so.
+        Spotted: {data.models.map((m, i) => <>{i > 0 && ", "}{m.name} {fails[m.id].infeasible_spotted}/{fails[m.id].infeasible_total}</>)}.</p>
+    </div>
+    <div class="why-card">
+      <h3>Code grades it</h3>
+      <p>A deterministic simulator scores every plan, with no language model as judge. An optimized oracle sets the ceiling and cost per episode is reported beside the score.</p>
+    </div>
+  </div>
+  <p class="note"><a href="/method/#related">How it compares to related benchmarks</a></p>
+
   <h2>Headroom <span class="h-tag">public set</span></h2>
   <p class="note">
     The oracle averages {fmt(oracle.bake_score)}: 100 on feasible kitchens, 0 on the {data.infeasible.length} infeasible ones.{" "}
@@ -184,6 +212,14 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     <figcaption class="s-raw">Above the diagonal, the model beat the spec-sheet plan.</figcaption>
     <figcaption class="s-spec">Above the line, the model beat the spec-sheet plan.</figcaption>
   </figure>
+  <dialog id="chart-dialog" class="chart-dialog" aria-labelledby="chart-dialog-title">
+    <div class="dlg-head">
+      <h3 id="chart-dialog-title"></h3>
+      <button type="button" id="chart-dialog-close" class="dlg-close" aria-label="Close">×</button>
+    </div>
+    <div id="chart-dialog-body"></div>
+    <p id="chart-dialog-cap" class="note"></p>
+  </dialog>
 </Base>
 
 <script>
@@ -197,9 +233,15 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   const spec = data.references.find((r) => r.id === "spec_sheet")!;
   const style = { background: "transparent", fontFamily: "Courier Prime, monospace", fontSize: window.innerWidth < 640 ? "11px" : "13px", color: BROWN };
   const el = (id: string) => document.getElementById(id)!;
-  const width = (id: string) => Math.max(300, el(id).clientWidth);
-  const put = (id: string, node: Element) => el(id).replaceChildren(node);
-  const narrow = () => window.innerWidth < 640;
+  // While a chart is expanded, render() draws only that chart, into the dialog, at the dialog's size.
+  let big: { id: string; node: HTMLElement; w: number; k: number } | null = null;
+  const width = (id: string) => (big?.id === id ? big.w : Math.max(300, el(id).clientWidth));
+  const H = (id: string, h: number) => (big?.id === id ? Math.round(h * big.k) : h);
+  const put = (id: string, node: Element) => {
+    if (big) { if (big.id === id) big.node.replaceChildren(node); return; }
+    el(id).replaceChildren(node);
+  };
+  const narrow = () => (big ? big.w : window.innerWidth) < 640;
 
   type Scale = "raw" | "spec";
   function render(scale: Scale) {
@@ -213,7 +255,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
 
     const board = [...data.models, ...data.references].sort((a, b) => b.bake_score - a.bake_score);
     put("chart-board", Plot.plot({
-      width: width("chart-board"), height: 50 + 40 * board.length, marginLeft: narrow() ? 128 : 150, style,
+      width: width("chart-board"), height: H("chart-board", 50 + 40 * board.length), marginLeft: narrow() ? 128 : 150, style,
       x: { domain: raw ? [-5, 105] : [-50, 50], label, grid: true },
       marginRight: narrow() ? 44 : 60,
       y: { domain: board.map((d) => d.name), label: null },
@@ -237,7 +279,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     const frontier = models.filter((m) => m.pareto).sort((a, b) => a.usd_per_episode - b.usd_per_episode);
     const xs = models.map((m) => m.usd_per_episode);
     put("chart-pareto", Plot.plot({
-      width: width("chart-pareto"), height: 320, marginLeft: 50, marginRight: narrow() ? 20 : 90, marginBottom: 40, style,
+      width: width("chart-pareto"), height: H("chart-pareto", 320), marginLeft: 50, marginRight: narrow() ? 20 : 90, marginBottom: 40, style,
       x: { type: "log", domain: [Math.min(...xs) / 2.5, Math.max(...xs) * 2.5], ticks: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 1].filter((t) => t >= Math.min(...xs) / 2.5 && t <= Math.max(...xs) * 2.5), label: "Estimated $ per episode (log) →", labelOffset: 34, grid: true, tickFormat: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}` },
       y: { domain: raw ? [0, 100] : [-30, 40], label: raw ? "↑ Bake Score" : "↑ Points vs spec sheet", grid: true },
       marks: [
@@ -265,7 +307,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     );
     const diffSpec = order.map((d) => ({ d: dLabel(d), x: raw ? bd.spec_sheet[d].score : 0 }));
     put("chart-difficulty", Plot.plot({
-      width: width("chart-difficulty"), height: 260, marginLeft: narrow() ? 110 : 130, marginBottom: 40, style, color,
+      width: width("chart-difficulty"), height: H("chart-difficulty", 260), marginLeft: narrow() ? 110 : 130, marginBottom: 40, style, color,
       x: { domain: raw ? [-20, 100] : [-50, 50], label, labelOffset: 34, grid: true },
       y: { label: null, domain: order.map(dLabel) },
       marks: [
@@ -279,7 +321,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     const famSpec = Object.entries(spec.by_family).map(([family, x]) => ({ family, x: raw ? x : 0 }));
     const famMax = Math.max(25, ...fam.map((d) => Math.abs(d.x as number))) + 5;
     put("chart-family", Plot.plot({
-      width: width("chart-family"), height: 280, marginLeft: narrow() ? 124 : 132, marginBottom: 40, style, color,
+      width: width("chart-family"), height: H("chart-family", 280), marginLeft: narrow() ? 124 : 132, marginBottom: 40, style, color,
       x: { domain: raw ? [0, 100] : [-famMax, famMax], label, labelOffset: 34, grid: true },
       y: { label: null, domain: famSpec.map((d) => d.family) },
       marks: [
@@ -294,7 +336,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     const at = (name: string) => models.findIndex((m) => m.name === name);
     const panel = { fx: (d: any) => at(d.name) % cols, fy: (d: any) => Math.floor(at(d.name) / cols) };
     put("chart-episodes", Plot.plot({
-      width: width("chart-episodes"), height: 60 + 240 * Math.ceil(models.length / cols), marginTop: 34, marginBottom: 40, style,
+      width: width("chart-episodes"), height: H("chart-episodes", 60 + 240 * Math.ceil(models.length / cols)), marginTop: 34, marginBottom: 40, style,
       fx: { axis: null, padding: 0.08 }, fy: { axis: null, padding: 0.16 },
       x: { ticks: [0, 50, 100], domain: [-50, 110], label: "Spec-sheet plan (raw) →", labelOffset: 34, grid: true },
       y: { domain: raw ? [-80, 110] : [-110, 110], label: raw ? "↑ Model's final plan" : "↑ Points vs spec sheet", grid: true },
@@ -321,6 +363,36 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
       b.textContent = all ? "Fewer columns" : "More columns";
     }),
   );
+  const dlg = document.getElementById("chart-dialog") as HTMLDialogElement;
+  const dlgChart = document.getElementById("chart-dialog-body")!;
+  function expand(fig: HTMLElement) {
+    const id = fig.querySelector<HTMLElement>("[id^='chart-']")!.id;
+    const section = fig.previousElementSibling?.closest("h2") ?? [...document.querySelectorAll("h2")].filter((h) => h.compareDocumentPosition(fig) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+    document.getElementById("chart-dialog-title")!.textContent = section?.childNodes[0]?.textContent?.trim() ?? "";
+    const cap = [...fig.querySelectorAll("figcaption")].find((c) => c.offsetParent !== null);
+    document.getElementById("chart-dialog-cap")!.textContent = cap?.textContent ?? "";
+    dlg.showModal();
+    const w = Math.max(300, dlgChart.clientWidth);
+    const k = Math.max(1.3, Math.min(2.2, (window.innerHeight - 230) / Math.max(1, fig.querySelector("svg")?.getBoundingClientRect().height ?? 300)));
+    big = { id, node: dlgChart, w, k };
+    render(document.body.dataset.scale as Scale);
+    big = null;
+  }
+  document.querySelectorAll<HTMLElement>("figure.chart").forEach((fig) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "expand-btn";
+    b.setAttribute("aria-label", "Expand chart");
+    b.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    b.addEventListener("click", (e) => { e.stopPropagation(); expand(fig); });
+    fig.prepend(b);
+    // On phones the whole chart is the tap target.
+    fig.addEventListener("click", (e) => { if (window.innerWidth < 640 && !(e.target as HTMLElement).closest("a")) expand(fig); });
+  });
+  document.getElementById("chart-dialog-close")!.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => dlgChart.replaceChildren());
+
   function setSplit(id: string) {
     document.querySelectorAll<HTMLButtonElement>("[data-set-split]").forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.setSplit === id)),
