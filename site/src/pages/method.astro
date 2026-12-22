@@ -7,6 +7,16 @@ const families = [
   ["oven_tuning", "Set deck temperature, dome ratio and bake time for an oven whose real behaviour differs from its manual."],
   ["full_service", "All of the above at once, sometimes for two products sharing a kitchen."],
 ];
+const ds = data.dataset as any;
+const pct = (n: number) => `${Math.round((100 * n) / ds.kitchens)}%`;
+const year = data.generated.slice(0, 4);
+const bibtex = `@misc{pizzalab-bench,
+  title  = {pizzalab-bench: Can an agent learn a kitchen it can't see?},
+  author = {Elwin, Marcus},
+  year   = {${year}},
+  note   = {Version ${data.version}, scoring ${data.scoring_version}},
+  url    = {${"https://github.com/MarcusElwin/pizzalab-bench"}}
+}`;
 ---
 <Base title="pizzalab-bench · Method" active="method">
   <section class="hero">
@@ -88,4 +98,19 @@ const families = [
     and the exact model ids are in <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/docs/results.md">docs/results.md</a>; every number here is
     computed from <code>results/*.parquet</code> by <code>python -m pizzalab.analysis.site_export</code>.
   </p>
+  <h2 id="data">Data card</h2>
+  <dl class="defs">
+    <dt>What</dt><dd>{ds.kitchens} public kitchens. Each one is a brief, a spec sheet with deliberate errors, house rules and a test-bake budget, plus the hidden physics the simulator uses to grade.</dd>
+    <dt>Families</dt><dd>{Object.entries(ds.families).map(([f, n]) => `${f} ${n}`).join(" · ")}</dd>
+    <dt>Difficulty</dt><dd>{Object.entries(ds.difficulty).map(([d, n]) => `${d} ${n} (${pct(n as number)})`).join(" · ")}. Harder kitchens have a more wrong spec sheet, more noise and fewer test bakes.</dd>
+    <dt>How it is made</dt><dd>Hidden parameters come from a keyed hash of each kitchen id and a split secret, stratified by family, difficulty and feasibility. The public set's secret is published; the hold-out's never leaves the grader.</dd>
+    <dt>Intended use</dt><dd>Comparing how well agents learn from a few noisy experiments and when they should distrust documentation.</dd>
+    <dt>Not for</dt><dd>Claims about real baking, or training models. The physics is invented.</dd>
+    <dt>Contamination</dt><dd>Every task file and page carries the canary <code>{data.canary}</code>. Please keep documents that contain it out of training data.</dd>
+    <dt>License</dt><dd>Not chosen yet.</dd>
+  </dl>
+
+  <h2 id="cite">How to cite</h2>
+  <p>Cite the version you used; it is in the site header and the <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/CHANGELOG.md">changelog</a>.</p>
+  <pre class="cite"><code>{bibtex}</code></pre>
 </Base>

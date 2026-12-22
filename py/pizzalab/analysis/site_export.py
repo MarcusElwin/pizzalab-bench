@@ -207,6 +207,7 @@ def build() -> dict:
         "splits": splits(len(kept), rows),
         "harness": "Harbor",
         "runs": run_log(rows),
+        **insights(audit, runs, rows, infeasible),
     }
 
 
@@ -360,6 +361,99 @@ def run_log(dev_rows: list[dict]) -> list[dict]:
                 }
             entries.append(e)
     return entries
+
+
+# Per-episode limits of the Harbor run (not stored in the results files).
+RUN_LIMITS = {"effort": "medium", "max_calls": 80, "max_tokens": 1_000_000}
+USD_CAP = {
+    "anthropic/claude-haiku-5-5": 0.10,
+    "openai/gpt-6-luna": 0.10,
+    "anthropic/claude-sonnet-5-6": 1.00,
+    "openai/gpt-6.2-sol": 1.00,
+}
+DIFFICULTY_ORDER = ["easy", "medium", "hard", "infeasible"]
+
+
+def difficulty_of(instance_ids) -> dict[str, str]:
+    """Difficulty bucket per kitchen from the simulator's knobs (dev is fully public)."""
+    from pizzalab.simcli import SimEval
+
+    with SimEval(["dev"]) as sim:
+        out = {}
+        for iid in sorted(set(instance_ids)):
+            k = sim.knobs(iid)
+            out[iid] = "infeasible" if k["infeasible"] else k["difficulty"]
+    return out
+
+
+def insights(audit: pd.DataFrame, runs: pd.DataFrame, rows: list[dict], infeasible: list[str]) -> dict:
+    """Run setup, difficulty breakdown, failure counts and headroom for the site."""
+    diff = difficulty_of(audit.instance_id)
+    audit = audit.assign(difficulty=audit.instance_id.map(diff))
+    fin = audit[audit.stage == "final"]
+    first = audit[audit.stage == "first_bake"]
+    oracle = audit[audit.stage == "oracle"]
+    oracle_mean = float(oracle.score.mean())
+
+    run_setup, failures, headroom, by_diff = {}, {}, {}, {}
+    for r in rows:
+        m = r["id"]
+        run = runs[runs.model == m]
+        f = fin[fin.model == m].dropna(subset=["score"])
+        started = pd.to_datetime(run["started"], utc=True, errors="coerce") if "started" in run else None
+        run_setup[m] = RUN_LIMITS | {
+            "harness": str(run.harness.iloc[0]) if "harness" in run and len(run) else "Harbor",
+            "usd_cap": USD_CAP.get(m),
+            "date": started.min().strftime("%Y-%m-%d")
+            if started is not None and started.notna().any()
+            else None,
+        }
+        feasible = f[~f.instance_id.isin(infeasible)]
+        fb = first[first.model == m].dropna(subset=["score"])
+        failures[m] = {
+            "rule_breaks_feasible": int((feasible.violations > 0).sum()),
+            "feasible": int(len(feasible)),
+            "infeasible_spotted": r["infeasible_declared"],
+            "infeasible_total": r["infeasible_total"],
+            "below_naive": int((f.score < 0).sum()),
+            "below_spec": int((f.lift_over_spec < 0).sum()),
+            "learning_gain": r1(f.score.mean() - fb.score.mean()) if len(fb) else None,
+        }
+        headroom[m] = {
+            "oracle": r1(oracle_mean),
+            "gap": r1(oracle_mean - f.score.mean()),
+            "share_of_oracle": r1(100 * f.score.mean() / oracle_mean),
+        }
+        by_diff[m] = {
+            d: {"score": r1(g.score.mean()), "vs_spec": r1(g.lift_over_spec.mean()), "n": int(len(g))}
+            for d, g in f.groupby("difficulty")
+        }
+    spec = audit[audit.stage == "spec_sheet"]
+    by_diff["spec_sheet"] = {
+        d: {"score": r1(g.score.mean()), "vs_spec": 0.0, "n": int(len(g))}
+        for d, g in spec.groupby("difficulty")
+    }
+    return {
+        "run_setup": run_setup,
+        "failures": failures,
+        "headroom": headroom,
+        "by_difficulty": by_diff,
+        "difficulty_order": [d for d in DIFFICULTY_ORDER if d in set(diff.values())],
+        "difficulty": diff,
+        "dataset": dataset_card(diff),
+    }
+
+
+def dataset_card(diff: dict[str, str]) -> dict:
+    """Composition of the public set, for the data card on the Method page."""
+    manifest = json.loads((REPO / "data" / "dev" / "manifest.json").read_text())
+    fams = pd.Series([i["family"] for i in manifest["instances"]]).value_counts()
+    diffs = pd.Series(list(diff.values())).value_counts()
+    return {
+        "kitchens": int(manifest["n"]),
+        "families": {k: int(v) for k, v in fams.items()},
+        "difficulty": {d: int(diffs.get(d, 0)) for d in DIFFICULTY_ORDER},
+    }
 
 
 def main(argv: list[str] | None = None) -> None:
