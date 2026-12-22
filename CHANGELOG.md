@@ -5,6 +5,13 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.3.0
+- Website: the leaderboard is on the first screen (smaller headline, no stat tiles), with fewer columns by default and a "More columns" switch.
+- Website: each model's run details (date, harness, effort, call, token and dollar caps) on the leaderboard.
+- Website: new "Headroom" and "Where models fail" sections (scores by difficulty, rule breaks, infeasible kitchens recognised).
+- Website: data card and how to cite on the Method page.
+- License: MIT for the code, CC BY 4.0 for the kitchens and results (`LICENSE`, `LICENSE-DATA.md`).
+
 ## 0.2.0
 - Results: Claude Sonnet 5.6 and GPT-6.2 Sol on the 100 public kitchens, on the leaderboard with Haiku 5.5 and GPT-6 Luna.
 

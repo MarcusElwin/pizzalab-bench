@@ -121,3 +121,10 @@ v0.1 is in progress. The simulator, dev split, oracle and harness work (M0–M4
 and most of M5–M6), and a first version of the site is built but not deployed
 (M10). Judges, leaderboard runs and the red team (M7–M9) are not started.
 Details are in [docs/status.md](docs/status.md).
+
+## License and citation
+
+Code is under the [MIT license](LICENSE). The kitchens in `data/` and the run
+results in `results/` are under [CC BY 4.0](LICENSE-DATA.md). To cite
+pizzalab-bench, use the BibTeX on the website's Method page and name the
+version you used (see [CHANGELOG.md](CHANGELOG.md)).

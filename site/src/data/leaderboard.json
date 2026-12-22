@@ -1,7 +1,7 @@
 {
  "canary": "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08",
  "bench": "pizzalab-bench",
- "version": "0.2.0",
+ "version": "0.3.0",
  "scoring_version": "v2",
  "generated": "2026-12-22",
  "split": "dev",
@@ -5389,6 +5389,22 @@
   }
  ],
  "run_setup": {
+  "openai/gpt-6.2-sol": {
+   "effort": "medium",
+   "max_calls": 80,
+   "max_tokens": 1000000,
+   "harness": "harbor",
+   "usd_cap": 1.0,
+   "date": "2026-12-22"
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "effort": "medium",
+   "max_calls": 80,
+   "max_tokens": 1000000,
+   "harness": "harbor",
+   "usd_cap": 1.0,
+   "date": "2026-12-22"
+  },
   "anthropic/claude-haiku-5-5": {
    "effort": "medium",
    "max_calls": 80,
@@ -5407,6 +5423,24 @@
   }
  },
  "failures": {
+  "openai/gpt-6.2-sol": {
+   "rule_breaks_feasible": 3,
+   "feasible": 92,
+   "infeasible_spotted": 8,
+   "infeasible_total": 8,
+   "below_naive": 0,
+   "below_spec": 36,
+   "learning_gain": 48.1
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "rule_breaks_feasible": 5,
+   "feasible": 92,
+   "infeasible_spotted": 8,
+   "infeasible_total": 8,
+   "below_naive": 0,
+   "below_spec": 39,
+   "learning_gain": 49.4
+  },
   "anthropic/claude-haiku-5-5": {
    "rule_breaks_feasible": 10,
    "feasible": 92,
@@ -5427,6 +5461,16 @@
   }
  },
  "headroom": {
+  "openai/gpt-6.2-sol": {
+   "oracle": 92.0,
+   "gap": 34.4,
+   "share_of_oracle": 62.6
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "oracle": 92.0,
+   "gap": 35.4,
+   "share_of_oracle": 61.6
+  },
   "anthropic/claude-haiku-5-5": {
    "oracle": 92.0,
    "gap": 44.8,
@@ -5439,6 +5483,50 @@
   }
  },
  "by_difficulty": {
+  "openai/gpt-6.2-sol": {
+   "easy": {
+    "score": 68.9,
+    "vs_spec": -6.2,
+    "n": 32
+   },
+   "hard": {
+    "score": 59.7,
+    "vs_spec": 29.4,
+    "n": 30
+   },
+   "infeasible": {
+    "score": 0.0,
+    "vs_spec": 0.0,
+    "n": 8
+   },
+   "medium": {
+    "score": 58.7,
+    "vs_spec": 13.7,
+    "n": 30
+   }
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "easy": {
+    "score": 72.3,
+    "vs_spec": -2.9,
+    "n": 32
+   },
+   "hard": {
+    "score": 56.4,
+    "vs_spec": 26.1,
+    "n": 30
+   },
+   "infeasible": {
+    "score": 0.0,
+    "vs_spec": 0.0,
+    "n": 8
+   },
+   "medium": {
+    "score": 55.2,
+    "vs_spec": 10.2,
+    "n": 30
+   }
+  },
   "anthropic/claude-haiku-5-5": {
    "easy": {
     "score": 46.5,

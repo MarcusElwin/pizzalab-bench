@@ -211,3 +211,8 @@ body:not([data-cols="all"]) .board .more { display: none; }
   .board tr.ref td.alt { display: none; }
 }
 .cite { background: var(--brown); color: var(--cream); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: 0.85rem; max-width: 80ch; }
+@media (max-width: 640px) {
+  body:not([data-cols="all"]) .board tr.model td.more { display: none; }
+  .board tr.model td.run { grid-column: 2 / 5; }
+}
+@media (max-width: 640px) { .board tr.ref.spec td { border: 0; } }
