@@ -6,7 +6,7 @@
     {
       "instance_id": "dev-0000",
       "index": 0,
-      "revision": 0,
+      "revision": 6,
       "family": "full_service"
     },
     {
@@ -126,7 +126,7 @@
     {
       "instance_id": "dev-0020",
       "index": 20,
-      "revision": 0,
+      "revision": 3,
       "family": "service_schedule"
     },
     {
@@ -156,13 +156,13 @@
     {
       "instance_id": "dev-0025",
       "index": 25,
-      "revision": 0,
+      "revision": 1,
       "family": "dough_design"
     },
     {
       "instance_id": "dev-0026",
       "index": 26,
-      "revision": 0,
+      "revision": 4,
       "family": "full_service"
     },
     {
@@ -270,7 +270,7 @@
     {
       "instance_id": "dev-0044",
       "index": 44,
-      "revision": 0,
+      "revision": 5,
       "family": "full_service"
     },
     {

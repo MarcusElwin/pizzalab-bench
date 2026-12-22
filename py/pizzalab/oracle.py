@@ -1,6 +1,7 @@
 """Oracle search: CMA-ES with direct simulator access, per instance.
 
-Writes `oracle.jsonl` (one line per instance: plan, q_oracle, q_baseline on the
+Writes `oracle.jsonl` (one line per instance: the oracle plan, the spec-sheet
+reference plan, and q_oracle, q_baseline (naive recipe) and q_spec on the
 grading seeds). For `dev` the file is public (data/dev/oracle.jsonl); for every
 other split it is written only under `secrets/`.
 
@@ -23,7 +24,9 @@ from cmaes import CMA
 from pizzalab.paths import DATA, SECRETS
 from pizzalab.simcli import SimEval
 
-MIN_GAP = 0.15
+MIN_GAP = 0.15  # oracle - naive recipe
+MIN_SPEC_GAP = 0.10  # oracle - spec-sheet plan, feasible instances (D14)
+SPEC_EVALS_DIVISOR = 5
 DIMS_PER_PRODUCT = 12  # + one weight per flour lot
 
 
@@ -103,8 +106,11 @@ def dims(pub: dict) -> int:
     return len(pub["products"]) * (DIMS_PER_PRODUCT + len(pub["constraints"]["allowed_flour_lots"]))
 
 
-def search(instance_id: str, split: str, evals: int, seed: int = 0) -> dict:
-    """Run CMA-ES with restarts for one instance. Returns an oracle record."""
+def search(instance_id: str, split: str, evals: int, seed: int = 0, world: str = "true") -> dict:
+    """Run CMA-ES with restarts for one instance. Returns an oracle record.
+
+    `world="nominal"` searches the world the spec sheet describes instead of the
+    true one (the spec-sheet reference plan)."""
     with SimEval([split]) as sim:
         pub = sim.public(instance_id)
         d = dims(pub)
@@ -125,7 +131,7 @@ def search(instance_id: str, split: str, evals: int, seed: int = 0) -> dict:
             while used < evals and not opt.should_stop() and stall < 60:
                 xs = [opt.ask() for _ in range(opt.population_size)]
                 plans = [decode(x, pub) for x in xs]
-                qs, viol = sim.eval(instance_id, plans, n_seeds=4)
+                qs, viol = sim.eval(instance_id, plans, n_seeds=4, world=world)
                 used += len(xs)
                 sols = []
                 for x, q, v in zip(xs, qs, viol, strict=True):
@@ -141,7 +147,7 @@ def search(instance_id: str, split: str, evals: int, seed: int = 0) -> dict:
         plan = decode(best_x, pub)
         # The naive plan is a candidate too: the oracle must never lose to it.
         naive = sim.naive(instance_id)
-        qn, vn = sim.eval(instance_id, [naive], n_seeds=4)
+        qn, vn = sim.eval(instance_id, [naive], n_seeds=4, world=world)
         fn = (qn[0] or 0.0) - 0.5 * (vn[0] if isinstance(vn[0], int) else 2)
         if fn > best_f:
             plan, best_f = naive, fn
@@ -161,13 +167,34 @@ def search(instance_id: str, split: str, evals: int, seed: int = 0) -> dict:
         }
 
 
+def references(instance_id: str, split: str, evals: int) -> dict:
+    """Oracle plan (100) plus the spec-sheet reference plan for one instance (D14)."""
+    rec = search(instance_id, split, evals)
+    spec = search(instance_id, split, max(evals // SPEC_EVALS_DIVISOR, 1000), world="nominal")["plan"]
+    spec["declare_infeasible"] = False
+    spec["best_compromise_note"] = None
+    with SimEval([split]) as sim:
+        a = sim.call({"op": "anchors", "instance_id": instance_id, "plan": rec["plan"], "baseline": spec})
+    rec["q_spec"] = a["q_baseline"]
+    rec["spec_plan"] = spec
+    return rec
+
+
 def _job(args: tuple[str, str, int]) -> dict:
     iid, split, evals = args
-    return search(iid, split, evals)
+    return references(iid, split, evals)
 
 
 def oracle_path(split: str) -> Path:
     return DATA / "dev" / "oracle.jsonl" if split == "dev" else SECRETS / f"{split}.oracle.jsonl"
+
+
+def degenerate(rec: dict, infeasible: bool) -> bool:
+    """Too little room between the zero point and the oracle. Infeasible
+    instances are exempt: both reference plans break the same rule there."""
+    gap_naive = rec["q_oracle"] - rec["q_baseline"]
+    gap_spec = rec["q_oracle"] - rec.get("q_spec", rec["q_baseline"])
+    return gap_naive <= MIN_GAP or (not infeasible and gap_spec <= MIN_SPEC_GAP)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -191,14 +218,17 @@ def main(argv: list[str] | None = None) -> int:
             if line.strip():
                 r = json.loads(line)
                 existing[r["instance_id"]] = r
+    with SimEval([args.split]) as sim:
+        infeasible = {
+            i: sim.knobs(i)["infeasible"] for i in [e["instance_id"] for e in manifest["instances"]]
+        }
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         for rec in ex.map(_job, [(i, args.split, args.evals) for i in ids]):
             existing[rec["instance_id"]] = rec
-            gap = rec["q_oracle"] - rec["q_baseline"]
-            flag = "" if gap > MIN_GAP else "  DEGENERATE"
+            flag = "  DEGENERATE" if degenerate(rec, infeasible[rec["instance_id"]]) else ""
             print(
-                f"{rec['instance_id']}: q_oracle={rec['q_oracle']:.3f} q_base={rec['q_baseline']:.3f} "
-                f"gap={gap:.3f}{flag}",
+                f"{rec['instance_id']}: q_oracle={rec['q_oracle']:.3f} q_naive={rec['q_baseline']:.3f} "
+                f"q_spec={rec['q_spec']:.3f}{flag}",
                 file=sys.stderr,
                 flush=True,
             )
@@ -207,10 +237,8 @@ def main(argv: list[str] | None = None) -> int:
         for iid in order:
             if iid in existing:
                 f.write(json.dumps(existing[iid], sort_keys=True) + "\n")
-    degenerate = [
-        i for i in order if i in existing and existing[i]["q_oracle"] - existing[i]["q_baseline"] <= MIN_GAP
-    ]
-    print(json.dumps({"written": str(out), "degenerate": degenerate}))
+    bad = [i for i in order if i in existing and degenerate(existing[i], infeasible[i])]
+    print(json.dumps({"written": str(out), "degenerate": bad}))
     return 0
 
 

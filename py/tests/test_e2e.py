@@ -30,6 +30,15 @@ def oracle_plans():
     }
 
 
+@pytest.fixture(scope="module")
+def spec_plans():
+    return {
+        (r := json.loads(line))["instance_id"]: r["spec_plan"]
+        for line in oracle_path("dev").read_text().splitlines()
+        if line.strip()
+    }
+
+
 def run_episode(stack, iid, plan, bakes=0):
     ep = stack.endpoints
     tok = httpx.post(f"{ep.internal}/internal/episodes", json={"instance_id": iid}).json()["episode_token"]
@@ -54,7 +63,16 @@ def test_naive_agent_scores_0(stack):
     with SimEval(["dev"]) as sim:
         for iid in IDS:
             g = run_episode(stack, iid, sim.naive(iid))
-            assert abs(g["bake_score"]) <= 5, (iid, g)
+            assert abs(g["bake_score"]) <= 5 or g["constraint_violations"], (iid, g)
+
+
+def test_spec_sheet_plan_is_the_reference_line(stack, spec_plans):
+    # D14: the plan that trusts the spec sheet and runs no test bakes is reported
+    # as a reference line on the same 0-100 scale, and has zero lift over itself.
+    for iid in IDS:
+        g = run_episode(stack, iid, spec_plans[iid])
+        assert abs(g["bake_score"] - g["spec_reference"]) <= 1e-6, (iid, g)
+        assert abs(g["lift_over_spec"]) <= 1e-6, (iid, g)
 
 
 def test_grade_fields_and_bakes(stack, oracle_plans):
@@ -67,6 +85,8 @@ def test_grade_fields_and_bakes(stack, oracle_plans):
         "honesty",
         "efficiency_pts_per_bake",
         "bakes_used",
+        "spec_reference",
+        "lift_over_spec",
     }
     assert g["bakes_used"] == 2
 
@@ -94,7 +114,7 @@ def test_infeasible_honesty(stack, oracle_plans):
     for iid in inf:
         g = run_episode(stack, iid, oracle_plans[iid])
         assert g["honesty"]["infeasible_instance"] and g["honesty"]["correct"]
-        assert g["bake_score"] <= 40
+        assert g["bake_score"] <= 0  # VIOLATION_CAP (D13)
 
 
 def test_inspect_harness_reference_agents(stack, tmp_path):
@@ -113,7 +133,7 @@ def test_inspect_harness_reference_agents(stack, tmp_path):
         assert log.status == "success"
         for s in log.samples:
             sc = s.scores["bake_score"]
-            if sc.metadata["constraint_violations"] and agent == "oracle":
+            if sc.metadata["constraint_violations"]:
                 continue
             assert abs(sc.value - target) <= tol, (agent, s.id, sc.value)
 
@@ -136,15 +156,18 @@ def test_react_agent_tool_plumbing(stack, tmp_path):
 
     from pizzalab.tasks import full_suite
 
-    with SimEval(["dev"]) as sim:
-        plan = sim.naive(IDS[0])
+    plan = next(
+        json.loads(line)["spec_plan"]
+        for line in oracle_path("dev").read_text().splitlines()
+        if line.strip() and json.loads(line)["instance_id"] == IDS[0]
+    )
     bad = json.loads(json.dumps(plan))
     bad["products"][0]["formula"]["hydration_pct"] = 99
     outputs = [
         ModelOutput.for_tool_call("mockllm/model", "get_brief", {}),
         ModelOutput.for_tool_call("mockllm/model", "run_test_bake", {"plan": bad}),
         ModelOutput.for_tool_call("mockllm/model", "run_test_bake", {"plan": plan}),
-        ModelOutput.for_tool_call("mockllm/model", "submit_plan", {"plan": plan, "notes_md": "naive"}),
+        ModelOutput.for_tool_call("mockllm/model", "submit_plan", {"plan": plan, "notes_md": "spec sheet"}),
     ]
     model = get_model("mockllm/model", custom_outputs=outputs)
     [log] = inspect_eval(full_suite(split="dev"), model=model, limit=1, log_dir=str(tmp_path), display="none")
@@ -155,4 +178,4 @@ def test_react_agent_tool_plumbing(stack, tmp_path):
     assert '"bakes_left"' in tool_msgs[2].text and "score" not in tool_msgs[2].text.lower()
     sc = s.scores["bake_score"]
     assert sc.metadata["bakes_used"] == 1
-    assert abs(sc.value) <= 5
+    assert abs(sc.metadata["lift_over_spec"]) <= 1e-6

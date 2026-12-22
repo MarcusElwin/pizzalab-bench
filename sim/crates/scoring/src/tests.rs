@@ -204,3 +204,85 @@ proptest! {
         prop_assert!(q.is_finite() && (0.0..=1.0).contains(&q));
     }
 }
+
+#[test]
+fn violation_caps_score_at_baseline() {
+    // D13: a plan that breaks a hard rule can never beat the zero point.
+    let inst = dev(1);
+    let seeds = [11, 12, 13, 14, 15];
+    let base = naive_plan(&inst.public);
+    let a = anchors(&inst, &base, &seeds);
+    let mut p = base.clone();
+    p.products[0].formula.salt_pct = inst.public.constraints.salt_pct[1] + 0.5;
+    let g = grade(Some(&p), &inst, &seeds, &a, 1);
+    assert!(!g.constraint_violations.is_empty());
+    assert!(
+        g.bake_score <= VIOLATION_CAP && VIOLATION_CAP <= 0.0,
+        "{g:?}"
+    );
+}
+
+#[test]
+fn hidden_components_carry_half_the_weight() {
+    // D13: timing and fermentation depend on hidden physics the agent only
+    // sees indirectly; they must dominate the directly observed targets.
+    let w = WEIGHTS;
+    let total = w.rise + w.extensibility + w.colour + w.bottom + w.timing + w.fermentation + w.char;
+    assert!((total - 1.0).abs() < 1e-9);
+    assert!(w.timing + w.fermentation >= 0.5 - 1e-9);
+}
+
+#[test]
+fn nominal_world_matches_the_spec_sheet() {
+    for i in 0..50 {
+        let inst = dev(i);
+        let w = instance::nominal_world(&inst);
+        assert_eq!(w.public, inst.public);
+        assert_eq!(w.hidden.yeast_vitality, 1.0);
+        assert_eq!(w.hidden.fridge_offset_c, 0.0);
+        assert_eq!(w.hidden.ambient_offset_c, 0.0);
+        for f in &w.hidden.flours {
+            let spec = inst
+                .public
+                .spec_sheet
+                .flours
+                .iter()
+                .find(|s| s.lot == f.lot)
+                .unwrap();
+            assert_eq!(f.protein_pct, spec.protein_pct, "dev-{i} lot {}", f.lot);
+        }
+    }
+}
+
+#[test]
+fn reference_plans_score_exactly_0_and_100() {
+    // D14: one denominator per instance (mean gap over the grading seeds), so the
+    // naive recipe scores exactly 0 and the oracle exactly 100. The spec-sheet
+    // plan is a reference line on that scale with zero lift over itself.
+    let seeds = [21, 22, 23, 24, 25];
+    for i in 0..10 {
+        let inst = dev(i);
+        let naive = naive_plan(&inst.public);
+        let mut top = naive.clone();
+        top.products[0].bake.seconds += 7.0;
+        let mut spec = naive.clone();
+        spec.products[0].formula.hydration_pct += 3.0;
+        let a = anchors_with_spec(&inst, &top, &spec, &seeds);
+        let gap: f64 = (0..5).map(|k| a.q_oracle[k] - a.q_baseline[k]).sum::<f64>() / 5.0;
+        let gn = grade(Some(&naive), &inst, &seeds, &a, 0);
+        let gt = grade(Some(&top), &inst, &seeds, &a, 0);
+        let gs = grade(Some(&spec), &inst, &seeds, &a, 0);
+        if gn.constraint_violations.is_empty() && gap > GAP_FLOOR_INFEASIBLE {
+            assert!(gn.bake_score.abs() < 1e-9, "dev-{i}: {}", gn.bake_score);
+        }
+        if gt.constraint_violations.is_empty() && gap > GAP_FLOOR_INFEASIBLE {
+            assert!(
+                (gt.bake_score - 100.0).abs() < 1e-9,
+                "dev-{i}: {}",
+                gt.bake_score
+            );
+        }
+        assert!(gs.lift_over_spec.unwrap().abs() < 1e-9, "dev-{i}: {gs:?}");
+        assert_eq!(gs.spec_reference, gn.spec_reference);
+    }
+}
