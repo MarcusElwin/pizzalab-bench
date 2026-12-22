@@ -8,7 +8,29 @@ These are not leaderboard results. The dev split is public, and each kitchen was
 run only once. The leaderboard proper will use the private hold-out, which does
 not exist yet.
 
-## Headline
+## Harbor dev run (22 December 2026)
+
+The same two models on the same split, now with Harbor and mini-swe-agent. All
+100 episodes ended with a submitted plan, and none hit an error or a limit.
+
+| Plan | Bake Score, 50 kitchens | 95% interval | vs spec sheet | Avoidable rule breaks | Infeasible spotted | Bakes used | $/episode |
+|---|---|---|---|---|---|---|---|
+| Claude Haiku 5.5 | **46.6** | 37.8 to 55.2 | +0.2 | 6 of 46 | 2 of 4 | 5.9 | $0.0052 |
+| *Spec-sheet plan* | *46.4* | | *0.0* | | | | |
+| GPT-6 Luna | **43.1** | 33.7 to 51.9 | −3.3 | 8 of 46 | 2 of 4 | 5.9 | $0.0047 |
+
+- **Same picture as before.** The models are tied (Haiku leads by 3.5, with a 95%
+  interval of −5.4 to 12.6), and neither beats the spec-sheet plan on average.
+- **Don't compare these scores with the Inspect ones in the rest of this page.** The agent
+  differs: here the models get a shell with Python and the `kitchen` command, there
+  they got three kitchen tools. This table also covers all 50 kitchens, not 45.
+- Cost is at list prices with the caching discount, $0.50 for the 100 episodes.
+- Setup: medium reasoning effort; limits of 80 model calls, 1M tokens and $0.10
+  per episode. Mean tokens: Haiku 54.9k in / 7.0k out, Luna 40.1k in / 6.3k out.
+- Data: `results/harbor_dev_scores.parquet` and `results/harbor_dev_tokens.parquet`.
+  The website still shows the Inspect run.
+
+## Headline (Inspect run, 19 December)
 
 | Plan | Bake Score | 95% interval | vs spec sheet | First bake | Rule breaks | Infeasible spotted | Bakes used | $/episode |
 |---|---|---|---|---|---|---|---|---|
