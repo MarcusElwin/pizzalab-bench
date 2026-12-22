@@ -32,7 +32,7 @@ def test_site_audit_agrees_with_the_harbor_verifier():
     audit = pd.read_parquet(RESULTS / AUDIT)
     live = pd.read_parquet(RESULTS / RUNS)
     both = audit[audit.stage == "final"].merge(live, on=["model", "instance_id"])
-    assert len(both) == len(live) == 400
+    assert len(both) == len(live) == 500
     assert (both.score - both.bake_score).abs().max() < 1e-9
 
 

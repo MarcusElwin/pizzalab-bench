@@ -12,10 +12,13 @@ const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join
 const tied = data.models.filter((m) => m.tied_with_top);
 const behind = data.models.filter((m) => m.rank > 1 && !m.tied_with_top);
 const beatSpec = data.models.filter((m) => m.vs_spec_ci_low > 0);
+const gains = [Math.min, Math.max].map((f) => Math.round(f(...beatSpec.map((m) => m.vs_spec))));
 const firstBakes = data.models.map((m) => m.first_bake_score);
 const cacheX = data.models.map((m) => m.usd_list_per_episode / m.usd_per_episode);
 const setup = data.run_setup as Record<string, any>;
 const fails = data.failures as Record<string, any>;
+const easy = (id: string) => (data.by_difficulty as Record<string, any>)[id].easy.score;
+const easyLower = data.models.filter((m) => easy(m.id) < easy("spec_sheet")).length;
 const head = data.headroom as Record<string, any>;
 const cap = (u: number | null) => (u == null ? "" : `$${u.toFixed(2)} cap`);
 const tok = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : `${Math.round(n / 1000)}k`);
@@ -140,7 +143,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     <div class="why-card">
       <h3>The paperwork is wrong</h3>
       <p>Every kitchen's spec sheet misstates some of its hidden physics. The plan that simply trusts it is drawn as a line on every chart, so you can see whether testing helped.
-        {beatSpec.length > 0 && <> Here {list(beatSpec.map((m) => m.name))} {beatSpec.length > 1 ? "beat" : "beats"} it by about {fmt(Math.min(...beatSpec.map((m) => m.vs_spec)), 0)} points; the others don't clearly beat it.</>}</p>
+        {beatSpec.length > 0 && <> Here {list(beatSpec.map((m) => m.name))} {beatSpec.length > 1 ? "beat" : "beats"} it by {gains[0] === gains[1] ? `about ${gains[0]}` : `${gains[0]} to ${gains[1]}`} points; the others don't clearly beat it.</>}</p>
     </div>
     <div class="why-card">
       <h3>Experiments cost something</h3>
@@ -171,7 +174,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   <h2>Where models fail <span class="h-tag">public set</span></h2>
   <p class="note">
     Every model beats the spec sheet on hard kitchens, where it is most wrong. On easy kitchens, where it is nearly
-    right, every model does worse than simply trusting it: the test bakes talk them out of a plan that was already good.
+    right, {easyLower} of {data.models.length} models score lower than simply trusting it: the test bakes talk them out of a plan that was already good.
   </p>
   <figure class="chart">
     <div id="chart-difficulty"></div>
@@ -228,7 +231,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   import data from "../data/leaderboard.json";
 
   const BROWN = "#3a2316", TOMATO = "#c3361c", MUSTARD = "#e2a12b", CREAM = "#f4e8cf";
-  const colors: Record<string, string> = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD, "Claude Sonnet 5.6": "#5f8f2f", "GPT-6.2 Sol": "#1f86b5" };
+  const colors: Record<string, string> = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD, "Claude Sonnet 5.6": "#5f8f2f", "GPT-6.2 Sol": "#1f86b5", "Claude Opus 5.6": "#6a3d9a" };
   const shown = data.models.map((m) => m.name);
   const color = { domain: shown, range: shown.map((n) => colors[n]), legend: true };
   const spec = data.references.find((r) => r.id === "spec_sheet")!;
@@ -242,6 +245,40 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     if (big) { if (big.id === id) big.node.replaceChildren(node); return; }
     el(id).replaceChildren(node);
   };
+  // Put each label above, below or beside its dot, in the first spot that is free of
+  // other dots, intervals, labels and the spec-sheet line.
+  type Box = [number, number, number, number];
+  type Fns = {
+    x: (m: any) => number; y: (score: number) => number; v: (m: any) => number; lo: (m: any) => number; hi: (m: any) => number;
+    line: number; right: number; text: (m: any) => string;
+  };
+  function placeLabels(models: any[], f: Fns) {
+    const taken: Box[] = models.flatMap((m): Box[] => [
+      [f.x(m) - 11, f.y(f.v(m)) - 11, f.x(m) + 11, f.y(f.v(m)) + 11],
+      [f.x(m) - 2, f.y(f.hi(m)), f.x(m) + 2, f.y(f.lo(m))],
+    ]);
+    taken.push([0, f.y(f.line) - 3, f.right, f.y(f.line) + 3]);
+    const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    return [...models].sort((a, b) => f.v(b) - f.v(a)).map((m) => {
+      const text = f.text(m), w = 8 * Math.max(...text.split("\n").map((l) => l.length)), h = 30;
+      const cx = f.x(m), cy = f.y(f.v(m)), up = f.y(f.hi(m)) - cy, down = f.y(f.lo(m)) - cy, line = f.y(f.line) - cy;
+      const spots = [
+        [0, up - 20, "middle"], [0, down + 20, "middle"], [0, Math.max(down, line) + 20, "middle"],
+        [16, 0, "start"], [-16, 0, "end"], [0, up - 20, "end"], [0, up - 20, "start"], [0, Math.max(down, line) + 20, "start"], [0, Math.max(down, line) + 20, "end"],
+      ].map(([dx, dy, anchor]) => {
+        const left = cx + (dx as number) - (anchor === "middle" ? w / 2 : anchor === "end" ? w : 0), top = cy + (dy as number) - h / 2;
+        const box: Box = [left, top, left + w, top + h];
+        const out = Math.max(0, 50 - left) + Math.max(0, left + w - f.right) + Math.max(0, -top);
+        // A label right over or under another dot reads as that dot's.
+        const wrong = models.filter((o) => o !== m && f.x(o) > left && f.x(o) < left + w && Math.abs(f.y(f.v(o)) - top - h / 2) < 60).length;
+        return { dx: dx as number, dy: dy as number, anchor: anchor as "start" | "middle" | "end", box, cost: taken.reduce((n, b) => n + overlap(box, b), 0) + 30 * out + 300 * wrong };
+      });
+      const best = spots.reduce((a, b) => (b.cost < a.cost ? b : a));
+      taken.push(best.box);
+      return { x: m.usd_per_episode, y: f.v(m), text, ...best };
+    });
+  }
+
   const narrow = () => (big ? big.w : window.innerWidth) < 640;
 
   type Scale = "raw" | "spec";
@@ -279,24 +316,28 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     const models = data.models;
     const frontier = models.filter((m) => m.pareto).sort((a, b) => a.usd_per_episode - b.usd_per_episode);
     const xs = models.map((m) => m.usd_per_episode);
+    const xDomain = [Math.min(...xs) / 2.5, Math.max(...xs) * 2.5];
+    const yDomain = raw ? [0, 100] : [-30, 40];
+    const pw = width("chart-pareto"), ph = H("chart-pareto", 320), pr = narrow() ? 20 : 90;
+    const labels = narrow() ? [] : placeLabels(models, {
+      x: (m) => 50 + ((pw - 50 - pr) * Math.log(m.usd_per_episode / xDomain[0])) / Math.log(xDomain[1] / xDomain[0]),
+      y: (score) => 20 + ((ph - 60) * (yDomain[1] - score)) / (yDomain[1] - yDomain[0]),
+      v, lo, hi, line: specLine, right: pw - pr,
+      text: (m) => `${m.name} ${fmt(v(m))}\n${Math.round((m.tokens_in + m.tokens_out) / 1000)}k tokens/ep`,
+    });
     put("chart-pareto", Plot.plot({
-      width: width("chart-pareto"), height: H("chart-pareto", 320), marginLeft: 50, marginRight: narrow() ? 20 : 90, marginBottom: 40, style,
-      x: { type: "log", domain: [Math.min(...xs) / 2.5, Math.max(...xs) * 2.5], ticks: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 1].filter((t) => t >= Math.min(...xs) / 2.5 && t <= Math.max(...xs) * 2.5), label: "$ paid per episode (log) →", labelOffset: 34, grid: true, tickFormat: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}` },
-      y: { domain: raw ? [0, 100] : [-30, 40], label: raw ? "↑ Bake Score" : "↑ Points vs spec sheet", grid: true },
+      width: pw, height: ph, marginLeft: 50, marginRight: pr, marginBottom: 40, style,
+      // On a phone the names don't fit beside the dots, so a legend names them.
+      ...(narrow() ? { color } : {}),
+      x: { type: "log", domain: xDomain, ticks: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 1].filter((t) => t >= Math.min(...xs) / 2.5 && t <= Math.max(...xs) * 2.5), label: "$ paid per episode (log) →", labelOffset: 34, grid: true, tickFormat: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}` },
+      y: { domain: yDomain, label: raw ? "↑ Bake Score" : "↑ Points vs spec sheet", grid: true },
       marks: [
         Plot.ruleY([specLine], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
         Plot.text([specLine], { y: (d) => d, frameAnchor: narrow() ? "middle" : "right", dx: narrow() ? 0 : 6, dy: -8, textAnchor: narrow() ? "middle" : "start", text: () => "spec sheet", fill: TOMATO }),
         Plot.line(frontier, { x: "usd_per_episode", y: v, curve: "step-after", stroke: BROWN, strokeWidth: 2 }),
         Plot.ruleX(models, { x: "usd_per_episode", y1: lo, y2: hi, stroke: BROWN, strokeOpacity: 0.5, strokeWidth: 2 }),
         Plot.dot(models, { x: "usd_per_episode", y: v, r: 9, fill: (d: any) => colors[d.name], stroke: BROWN, strokeWidth: 2 }),
-        // Labels alternate below and above in order of cost, so neighbours don't collide.
-        // A label below starts under the spec-sheet line when the model sits just above it.
-        ...[0, 1].map((odd) =>
-          Plot.text([...models].sort((a, b) => a.usd_per_episode - b.usd_per_episode).filter((_, i) => i % 2 !== odd), {
-            x: "usd_per_episode", y: odd ? (d: any) => (lo(d) < specLine + 20 ? Math.min(lo(d), specLine) : lo(d)) : hi, dy: odd ? (narrow() ? 28 : 22) : (narrow() ? -28 : -24), textAnchor: "middle", fill: BROWN, stroke: CREAM, strokeWidth: 4, fontWeight: 700,
-            text: (d: any) => `${d.name}${narrow() ? "\n" : " "}${fmt(v(d))}\n${Math.round((d.tokens_in + d.tokens_out) / 1000)}k ${narrow() ? "tok" : "tokens"}/ep`,
-          }),
-        ),
+        ...labels.map((l) => Plot.text([l], { x: "x", y: "y", text: "text", dx: l.dx, dy: l.dy, textAnchor: l.anchor, fill: BROWN, stroke: CREAM, strokeWidth: 4, fontWeight: 700 })),
       ],
     }));
 
@@ -333,7 +374,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
 
     const eps = data.episodes.map((e) => ({ ...e, name: models.find((m) => m.id === e.model)!.name }));
     // One panel per model: with several models in one panel the dots hide each other.
-    const cols = narrow() ? 2 : 4;
+    const cols = narrow() ? 2 : models.length === 5 || models.length === 6 ? 3 : 4;
     const at = (name: string) => models.findIndex((m) => m.name === name);
     const panel = { fx: (d: any) => at(d.name) % cols, fy: (d: any) => Math.floor(at(d.name) / cols) };
     put("chart-episodes", Plot.plot({

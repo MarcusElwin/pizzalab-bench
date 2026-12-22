@@ -1,10 +1,11 @@
 # Benchmark results
 
-**Public set, scoring v2.** Four models each ran the 100 public kitchens once on
-Harbor on 22 December 2026. GPT-6.2 Sol (57.6) and Claude Sonnet 5.6 (56.6) are
-statistically tied at the top. Both beat the plan you get by trusting the spec
+**Public set, scoring v2.** Five models each ran the 100 public kitchens once on
+Harbor on 22 December 2026. Claude Opus 5.6 (67.9) leads by about 10
+points. GPT-6.2 Sol (57.6) and Claude Sonnet 5.6 (56.6) are statistically tied for
+second. All three beat the plan you get by trusting the spec
 sheet and running no test bakes (46.7). The cheaper Claude Haiku 5.5 and GPT-6
-Luna are about 10 to 14 points behind and do not beat it.
+Luna do not beat it.
 
 The public set is the `dev` split. Its kitchens and oracle plans are published,
 so a model may have seen them. The private hold-out (100 kitchens) is the check on
@@ -15,50 +16,57 @@ that, and does not exist yet. Each kitchen was run only once.
 | Plan | Bake Score, 100 kitchens | 95% interval | vs spec sheet (95% interval) | Avoidable rule breaks | Infeasible spotted | Bakes used | $/episode |
 |---|---|---|---|---|---|---|---|
 | *CMA-ES oracle* | *92.0* | | *+45.3* | | | | |
+| Claude Opus 5.6 | **67.9** | 62.2 to 73.1 | +21.2 (14.7 to 27.5) | 1 of 92 | 8 of 8 | 6.0 | $0.119 |
 | GPT-6.2 Sol | **57.6** | 52.4 to 62.5 | +10.9 (4.2 to 17.6) | 3 of 92 | 8 of 8 | 6.0 | $0.056 |
 | Claude Sonnet 5.6 | **56.6** | 51.0 to 62.2 | +10.0 (3.3 to 16.7) | 5 of 92 | 8 of 8 | 5.9 | $0.073 |
 | Claude Haiku 5.5 | **47.2** | 40.6 to 53.5 | +0.5 (−7.2 to 8.2) | 10 of 92 | 3 of 8 | 6.0 | $0.0052 |
 | *Spec-sheet plan* | *46.7* | | *0.0* | | | | |
 | GPT-6 Luna | **43.7** | 37.2 to 50.1 | −3.0 (−11.3 to 5.4) | 17 of 92 | 4 of 8 | 5.9 | $0.0049 |
 
-- **Two tied pairs.** Kitchen by kitchen, Sol leads Sonnet by 0.9 points (95%
+- **Opus is clearly ahead.** Kitchen by kitchen, it leads Sol by 10.3 points (95%
+  interval 5.6 to 15.1) and Sonnet by 11.2 (6.1 to 16.5). Most of its gain is in
+  timing and fermentation, the parts that depend on the hidden physics: it earns
+  0.48 and 0.61 there, against 0.34 and 0.46 for Sol.
+- **Then two tied pairs.** Kitchen by kitchen, Sol leads Sonnet by 0.9 points (95%
   interval −4.4 to 6.6), and Haiku leads Luna by 3.5 (−1.9 to 9.3). The gaps
   between the pairs are clear: Sonnet leads Haiku by 9.4 (3.2 to 15.7).
-- **The larger models cost 11 to 15 times more per episode** than the small ones.
+- **Cost per episode rises steeply.** Sol and Sonnet cost 11 to 15 times as much as
+  the small models, and Opus 23 to 24 times.
 - **Haiku and Luna ran in two parts.** Kitchens 0000 to 0049 ran in the morning and
   0050 to 0099, added later that day (D21), in the afternoon. The parts agree: Haiku
   46.6 and 47.8, Luna 43.1 and 44.2, spec sheet 46.4 and 46.9. Sonnet and Sol ran
-  in the evening, the first five kitchens as a cost check.
+  in the evening, the first five kitchens as a cost check, and Opus after
+  them in the same way.
 - **Don't compare these scores with the Inspect ones further down.** Here the
   models get a shell with Python and the `kitchen` command. There they got three
   kitchen tools.
-- Cost is at list prices with the caching discount: $7.33 for Sonnet, $5.63 for
-  Sol, $0.52 for Haiku and $0.49 for Luna. The website leaves the discount out, so
-  its costs are higher.
+- Cost is what was paid, with the caching discount: $11.90 for Opus, $7.33 for
+  Sonnet, $5.63 for Sol, $0.52 for Haiku and $0.49 for Luna. The website also shows
+  the cost without the discount (D25).
 - Setup: Harbor with mini-swe-agent's loop, medium reasoning effort, and limits of
   80 model calls and 1M tokens per episode. The dollar limit was $0.10 for Haiku and
-  Luna and $1.00 for Sonnet and Sol. It never stopped an episode.
+  Luna and $1.00 for Sonnet, Sol and Opus. It never stopped an episode.
 - Mean tokens, in / out: Haiku 54.5k / 7.1k, Luna 49.4k / 6.5k, Sonnet 47.9k / 4.9k,
-  Sol 32.4k / 3.5k.
+  Sol 32.4k / 3.5k, Opus 42.1k / 3.8k.
 - **One episode ran on after it was finished.** Our runner missed Luna's submit on
   `dev-0070`, so the model kept replying until the 1M token limit. The score is
   for the plan it submitted. That episode alone adds about 10k to Luna's mean
   input tokens. The runner is fixed.
 - Data: `results/harbor_dev_scores.parquet`, `results/harbor_dev_tokens.parquet` and
   `results/harbor_trace_audit.parquet`. The last is the offline re-grade. It matches
-  the Harbor verifier on all 400 plans and adds the first bakes and reference
+  the Harbor verifier on all 500 plans and adds the first bakes and reference
   plans. The website and the README show this run.
 
 The larger models pull ahead on easy kitchens. The small ones fall well short of
-the spec-sheet plan there, while Sonnet and Sol roughly match it. On hard kitchens
-all four score well above it, though Luna's gain is within noise (17.0, −0.9 to 34.7):
+the spec-sheet plan there, while Sonnet, Sol and Opus roughly match it. On hard kitchens
+all five score well above it, Opus by 43 points, though Luna's gain is within noise (17.0, −0.9 to 34.7):
 
-| Difficulty | Kitchens | Spec-sheet plan | GPT-6.2 Sol | Sonnet 5.6 | Haiku 5.5 | GPT-6 Luna |
-|---|---|---|---|---|---|---|
-| easy | 32 | 75.1 | 68.9 | 72.3 | 46.5 | 46.5 |
-| medium | 30 | 45.1 | 58.7 | 55.2 | 57.3 | 48.7 |
-| hard | 30 | 30.3 | 59.7 | 56.4 | 52.8 | 47.4 |
-| infeasible | 8 | 0.0 | 0.0 | 0.0 | −8.7 | 0.0 |
+| Difficulty | Kitchens | Spec-sheet plan | Opus 5.6 | GPT-6.2 Sol | Sonnet 5.6 | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|---|---|---|---|---|
+| easy | 32 | 75.1 | 77.8 | 68.9 | 72.3 | 46.5 | 46.5 |
+| medium | 30 | 45.1 | 69.5 | 58.7 | 55.2 | 57.3 | 48.7 |
+| hard | 30 | 30.3 | 73.7 | 59.7 | 56.4 | 52.8 | 47.4 |
+| infeasible | 8 | 0.0 | 0.0 | 0.0 | 0.0 | −8.7 | 0.0 |
 
 Haiku's infeasible mean is negative because its plan for `dev-0098` was worse than
 the naive recipe (−69).
