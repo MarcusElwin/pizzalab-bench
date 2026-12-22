@@ -13,6 +13,7 @@ const story: Record<string, { title: string; lead: string; takeaway: string[] }>
     takeaway: [
       "The spec sheet was nearly right: the yeast was 93% as strong as rated and the fridge ran 0.3 °C cold. Its plan scores 65.",
       "The trap was the owner's digestibility rule. When dough is under-fermented, a test bake says \"crumb tight and a little gummy; flavour flat\". Haiku and Luna saw that note on their last bakes and submitted plans much like those bakes, so both broke the rule and scored 0.",
+      "Opus scored 98, the best here. Its first bake was over-proofed and its second under-fermented. It settled on yeast in between, and its last six bakes were free of the note.",
       "Sol tuned the bake (a cooler oven for longer) and its last five bakes were free of that note. Sonnet's last bake showed it, and it added yeast before submitting. Both scored above the spec sheet.",
     ],
   },
@@ -22,6 +23,7 @@ const story: Record<string, { title: string; lead: string; takeaway: string[] }>
     takeaway: [
       "The oven runs 38 °C hot, but its deck and dome pass on less heat than normal. The yeast is only 75% as strong as rated. The spec-sheet plan, which trusts both, scores below the naive recipe.",
       "Every bake by Sonnet, Haiku and Luna came back with the under-fermentation note. Each of them adjusted the oven and the timing, and Sonnet even cut the yeast. None of them submitted a plan that cleared it, so all three scored 0.",
+      "Opus saw the note only once, when it cut the yeast. From bake 5 it skipped the fridge and kept the dough at 24 °C with far less yeast. That kept the rule and scored 68, although the dough rose more than the brief asked.",
       "Sol had the same note on its first four bakes. On bake 5 it raised the yeast with warm 27 °C stages and the note cleared. It kept that schedule, trimmed the yeast and the oven slightly, and scored 99.",
     ],
   },
@@ -31,6 +33,7 @@ const story: Record<string, { title: string; lead: string; takeaway: string[] }>
     takeaway: [
       "The oven runs 58 °C hot, the yeast is 23% stronger than rated, the fridge and the proofing cabinet both run warm, and the flours aren't what the sheet says.",
       "Sol's first bake was over-proofed, burnt and boozy. It cut the yeast by two thirds and dropped the oven to about 335 °C, and its next three bakes came back with no warnings. Sonnet found the same direction and scored 74.",
+      "Opus also started over-proofed and burnt. It cut the yeast by more than half and the oven to about 390 °C, went back to the weaker flour, and scored 77.",
       "Haiku kept its yeast at 0.080% and the oven at 415–450 °C for all four bakes. None of them showed a warning, and it scored 64. Luna cut the yeast, saw the under-fermentation note on its last three bakes and submitted with even less yeast. That broke the rule and scored 0.",
     ],
   },
@@ -56,7 +59,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, v))}%`;
     <h1>Three kitchens, start to finish</h1>
     <p class="lede">
       One easy, one medium and one hard kitchen from the public set, with what the agent was told, what was really going on,
-      and every test bake the four models ran. These are real runs from the leaderboard.
+      and every test bake the {["no","one","two","three","four","five","six","seven","eight"][ex.examples[0].models.length] ?? ex.examples[0].models.length} models ran. These are real runs from the leaderboard.
     </p>
     <div class="ex-jump">
       {ex.examples.map((k) => <a href={`#${k.instance_id}`}><span class={`diff d-${k.difficulty}`}>{k.difficulty}</span> {story[k.instance_id]?.title ?? k.instance_id}</a>)}

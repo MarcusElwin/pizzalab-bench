@@ -146,7 +146,7 @@ def api_item(item: dict) -> dict:
 
 # Models newer than the installed litellm, with the known model whose prices and
 # request format they share (checked on the vendor's pricing and model pages).
-SAME_AS = {"claude-sonnet-5-6": "claude-sonnet-5-5"}
+SAME_AS = {"claude-sonnet-5-6": "claude-sonnet-5-5", "claude-opus-5-6": "claude-opus-5-5"}
 
 
 def register_new_models() -> None:
