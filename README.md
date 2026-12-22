@@ -106,7 +106,7 @@ data/dev/  public dev split: manifest, task files, oracle and spec-sheet plans
 results/   scores and token use as Parquet; transcripts stay out of git
 docs/      architecture, design principles, results, threat model, decisions, status
 site/      Astro static site, built from results/*.parquet
-ci/        CI workflow, waiting to be moved to .github/workflows/
+.github/   CI workflow: Rust, Python and sandbox jobs
 ```
 
 ## Status
