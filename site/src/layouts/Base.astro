@@ -28,7 +28,7 @@ const nav = [
     <header class="masthead">
       <div class="stripe" aria-hidden="true"></div>
       <div class="wrap mast-inner">
-        <a class="brand" href="/">pizzalab-bench <span class="ver">v{data.version}</span></a>
+        <div class="brand-wrap"><a class="brand" href="/">pizzalab-bench</a><a class="ver" href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/CHANGELOG.md" title="Changelog">v{data.version}</a></div>
         <nav>
           {nav.map((n) => <a href={n.href} class={n.id === active ? "on" : ""}>{n.label}</a>)}
           <a href="https://github.com/MarcusElwin/pizzalab-bench">GitHub</a>
@@ -40,10 +40,11 @@ const nav = [
     </main>
     <footer class="wrap foot">
       <p>
-        {data.bench} v{data.version}, scoring {data.scoring_version}. Built {data.generated} from <code>{data.sources.join(", ")}</code>. Every number on this site comes
-        from a row in those files (<code>python -m pizzalab.analysis.site_export</code>).
+        pizzalab-bench v{data.version} · scoring {data.scoring_version} · built {data.generated} ·
+        <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/CHANGELOG.md">changelog</a> ·
+        <a href="https://github.com/MarcusElwin/pizzalab-bench">source</a>
       </p>
-      <p class="canary">Canary: <code>{data.canary}</code>. This string marks pizzalab-bench data. Please do not train on any document that contains it.</p>
+      <p class="canary">Canary <code>{data.canary}</code>: do not train on documents that contain it.</p>
     </footer>
   </body>
 </html>

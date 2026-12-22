@@ -51,8 +51,8 @@ const families = [
   <dl class="defs">
     <dt>Raw 0–100</dt><dd>The headline: 0 = naive recipe, 100 = oracle.</dd>
     <dt>vs spec sheet</dt><dd>Raw score minus the spec-sheet plan's, kitchen by kitchen: the points a model earned from its test bakes.</dd>
+    <dt>Intervals</dt><dd>95% bootstrap over kitchens. Two models count as tied when the interval of their kitchen-by-kitchen difference includes 0.</dd>
   </dl>
-  <p class="note">Scoring {data.scoring}. Intervals are 95% bootstrap over kitchens.</p>
 
   <h2>Task families</h2>
   <dl class="defs">
@@ -61,7 +61,31 @@ const families = [
 
   <h2>Splits</h2>
   <dl class="defs">
-    <dt>Public</dt><dd>100 kitchens, everything published including oracle plans. The code calls this split <code>dev</code>. The numbers on this site.</dd>
+    <dt>Public</dt><dd>100 kitchens, everything published including oracle plans. Kitchen ids start with <code>dev-</code>. The numbers on this site.</dd>
     <dt>Private hold-out</dt><dd>100 kitchens with the same mix of families and difficulty, except that about 20% are unusual on purpose. Only aggregate scores are published. A model that does much better on the public set may have seen it before.</dd>
   </dl>
+  <h2 id="notes">Notes on these results</h2>
+  <ul class="notes">
+    <li>The leaderboard is the {data.harness} run: one episode per model and kitchen, at medium reasoning effort.</li>
+    <li>The earlier Inspect runs gave the models three kitchen tools instead of a shell, so their scores are not comparable. The Inspect public run covered the first 50 kitchens and leaves out {data.inspect_excluded.join(", ")}, which were regenerated after it.</li>
+    <li>The smoke run was graded under scoring v1 and never re-graded.</li>
+    <li>Cost is estimated from measured tokens at list prices, without cache discounts. One GPT-6 Luna episode on Harbor (dev-0070) kept running after its plan was accepted, which adds about 14% to that run's cost but nothing to its score.</li>
+    <li>Craft Score, the LLM-judged quality of the agent's notes, is not built yet.</li>
+  </ul>
+
+  <h2>Limitations</h2>
+  <ul class="notes">
+    <li>The kitchens are fictional. The simulator's constants are chosen to be consistent with each other, not to match real dough, so a high score says nothing about real baking.</li>
+    <li>Everything about the public set is published, oracle plans included, so later models may have trained on it. The private hold-out is the check, and it has not been run yet.</li>
+    <li>One episode per model and kitchen. With 100 kitchens the intervals are about ±7 points, so small gaps between models are noise.</li>
+    <li>Scores depend on the harness, the prompt and the limits above. Compare models only within one run setup.</li>
+  </ul>
+
+  <h2>Versions and reproducing a run</h2>
+  <p>
+    This site shows pizzalab-bench <strong>v{data.version}</strong>, scoring {data.scoring_version}. Every change to the
+    benchmark raises the version and is listed in the <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/CHANGELOG.md">changelog</a>. Run setup, commands
+    and the exact model ids are in <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/docs/results.md">docs/results.md</a>; every number here is
+    computed from <code>results/*.parquet</code> by <code>python -m pizzalab.analysis.site_export</code>.
+  </p>
 </Base>

@@ -83,7 +83,7 @@ dl.defs dd { margin: 0; }
 .foot { border-top: 3px solid var(--brown); margin-top: 72px; padding-top: 16px; padding-bottom: 40px; font-size: 0.82rem; color: var(--brown-2); }
 .foot .canary { font-size: 0.75rem; }
 
-.brand .ver { font-family: var(--data); font-size: 0.8rem; color: var(--cream); background: var(--tomato); padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
+.ver { font-family: var(--data); font-size: 0.8rem; color: var(--cream); background: var(--tomato); padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 6px; }
 
 /* scale switch */
 .switch { display: inline-flex; border: 2px solid var(--brown); border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
@@ -93,7 +93,7 @@ dl.defs dd { margin: 0; }
 .scale-row .note { margin: 0; }
 body[data-scale="raw"] .s-spec, body[data-scale="spec"] .s-raw { display: none; }
 
-.brand .ver { white-space: nowrap; }
+.ver { white-space: nowrap; }
 
 /* phones: tiles in two columns, leaderboard rows as cards */
 @media (max-width: 640px) {
@@ -171,3 +171,9 @@ details.eps summary { cursor: pointer; font-weight: 600; }
 }
 .runs td.neg { color: var(--tomato); }
 .h-tag { white-space: nowrap; }
+.brand-wrap { display: flex; align-items: center; gap: 4px; }
+.ver { text-decoration: none; }
+.ver:hover { background: var(--mustard); color: var(--brown); }
+ul.notes { max-width: 80ch; padding-left: 20px; }
+ul.notes li { margin: 6px 0; }
+.foot a { color: var(--brown-2); }
