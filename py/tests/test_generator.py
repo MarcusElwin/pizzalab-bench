@@ -6,18 +6,19 @@ import secrets
 import pytest
 
 from pizzalab import generator
-from pizzalab.paths import CANARY
+from pizzalab.paths import CANARY, DATA, split_spec
 
 
 @pytest.fixture(scope="module")
 def splits(tmp_path_factory):
     d = tmp_path_factory.mktemp("splits")
     out = {}
-    for split in ("public-test", "private-holdout"):
-        key = d / f"{split}.key"
-        key.write_text(secrets.token_hex(32))
-        generator.generate(split, 150, d / split, key)
-        out[split] = (f"{split}={d / split / 'manifest.json'}:{key}", d / split / "manifest.json")
+    split = "private-holdout"
+    key = d / f"{split}.key"
+    key.write_text(secrets.token_hex(32))
+    generator.generate(split, 100, d / split, key)
+    out[split] = (f"{split}={d / split / 'manifest.json'}:{key}", d / split / "manifest.json")
+    out["dev"] = (split_spec("dev"), DATA / "dev" / "manifest.json")
     return out
 
 
@@ -30,10 +31,12 @@ def test_holdout_manifest_is_ids_only(splits):
 
 
 def test_same_stratification_and_ks(splits):
-    a = generator.knob_table(*splits["public-test"])
+    a = generator.knob_table(*splits["dev"])
     b = generator.knob_table(*splits["private-holdout"])
-    assert generator.strata_counts(a) == generator.strata_counts(b)
+    ca, cb = generator.strata_counts(a), generator.strata_counts(b)
+    assert set(ca) == set(cb)
+    assert all(abs(ca[k] / len(a) - cb[k] / len(b)) < 0.02 for k in ca)
     ood = sum(k["ood"] for k in b)
-    assert 25 <= ood <= 35
+    assert 17 <= ood <= 20
     ps = generator.ks_check(a, b)
     assert all(p > generator.KS_MIN_P for p in ps.values()), ps

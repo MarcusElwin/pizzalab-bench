@@ -1,21 +1,64 @@
 # Benchmark results
 
-**Dev preview, scoring v2.** Claude Haiku 5.5 and GPT-6 Luna each ran the 50 dev
-kitchens once on 19 December 2026. On average, neither beats the plan you get by
-trusting the spec sheet and running no test bakes.
+**Public set, scoring v2.** Claude Haiku 5.5 and GPT-6 Luna each ran the 100 public
+kitchens once on Harbor on 22 December 2026. They are statistically tied. On
+average, neither beats the plan you get by trusting the spec sheet and running
+no test bakes.
 
-These are not leaderboard results. The dev split is public, and each kitchen was
-run only once. The leaderboard proper will use the private hold-out, which does
-not exist yet.
+The public set is the `dev` split. Its kitchens and oracle plans are published,
+so a model may have seen them. The private hold-out (100 kitchens) is the check on
+that, and does not exist yet. Each kitchen was run only once.
 
-## Headline
+## Harbor run on the public set (22 December 2026)
+
+| Plan | Bake Score, 100 kitchens | 95% interval | vs spec sheet | Avoidable rule breaks | Infeasible spotted | Bakes used | $/episode |
+|---|---|---|---|---|---|---|---|
+| Claude Haiku 5.5 | **47.2** | 40.6 to 53.5 | +0.5 | 10 of 92 | 3 of 8 | 6.0 | $0.0052 |
+| *Spec-sheet plan* | *46.7* | | *0.0* | | | | |
+| GPT-6 Luna | **43.7** | 37.2 to 50.1 | −3.0 | 17 of 92 | 4 of 8 | 5.9 | $0.0049 |
+
+- **The models are tied.** Haiku leads by 3.5 points, with a 95% interval of −1.9
+  to 9.3.
+- **It ran in two parts.** Kitchens 0000 to 0049 ran in the morning and 0050 to
+  0099, added later that day (D21), in the afternoon. The parts agree: Haiku 46.6
+  and 47.8, Luna 43.1 and 44.2, spec sheet 46.4 and 46.9.
+- **Don't compare these scores with the Inspect ones further down.** Here the
+  models get a shell with Python and the `kitchen` command. There they got three
+  kitchen tools.
+- Cost is at list prices with the caching discount, $1.01 for the 200 episodes.
+- Setup: Harbor with mini-swe-agent's loop, medium reasoning effort, and limits of
+  80 model calls, 1M tokens and $0.10 per episode. Mean tokens: Haiku 54.5k in /
+  7.1k out, Luna 49.4k in / 6.5k out.
+- **One episode ran on after it was finished.** Our runner missed Luna's submit on
+  `dev-0070`, so the model kept replying until the 1M token limit. The score is
+  for the plan it submitted. That episode alone adds about 10k to Luna's mean
+  input tokens. The runner is fixed.
+- Data: `results/harbor_dev_scores.parquet`, `results/harbor_dev_tokens.parquet` and
+  `results/harbor_trace_audit.parquet`. The last is the offline re-grade. It matches
+  the Harbor verifier on all 200 plans and adds the first bakes and reference
+  plans. The website and the README show this run.
+
+Both models beat the spec-sheet plan on hard kitchens and fall well short of it on
+easy ones:
+
+| Difficulty | Kitchens | Spec-sheet plan | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|---|---|
+| easy | 32 | 75.1 | 46.5 | 46.5 |
+| medium | 30 | 45.1 | 57.3 | 48.7 |
+| hard | 30 | 30.3 | 52.8 | 47.4 |
+| infeasible | 8 | 0.0 | −8.7 | 0.0 |
+
+Haiku's infeasible mean is negative because its plan for `dev-0098` was worse than
+the naive recipe (−69).
+
+## Headline (Inspect run, 19 December)
 
 | Plan | Bake Score | 95% interval | vs spec sheet | First bake | Rule breaks | Infeasible spotted | Bakes used | $/episode |
 |---|---|---|---|---|---|---|---|---|
 | *CMA-ES oracle* | *91.1* | | *+46.9* | | | | | |
 | Claude Haiku 5.5 | **44.4** | 34.3 to 54.6 | +0.1 | 22.0 | 12 of 45 | 1 of 4 | 5.7 | $0.009 |
 | *Spec-sheet plan* | *44.3* | | *0.0* | | | | | |
-| GPT-6 Luna | **43.0** | 33.1 to 53.2 | −1.2 | 12.8 | 11 of 45 | 3 of 4 | 5.8 | $0.004 |
+| GPT-6 Luna | **43.0** | 33.1 to 53.2 | −1.2 | 12.8 | 11 of 45 | 3 of 4 | 5.8 | $0.008 |
 | *Naive recipe* | *0.0* | | *−44.3* | | | | | |
 
 - Scores are means over 45 kitchens. Five of the 50 (0000, 0020, 0025, 0026 and
@@ -97,13 +140,13 @@ run, come from. Don't compare them with the scores above. Current scores are in
 
 ## Reproduce
 
-None of this calls a model. The headline and family tables:
+None of this calls a model. The website numbers, from the Harbor run:
 
 ```bash
 cd py && uv run python -m pizzalab.analysis.site_export
 ```
 
-This rewrites `site/src/data/leaderboard.json`. The difficulty and component
+This rewrites `site/src/data/leaderboard.json`. The Inspect difficulty and component
 tables, also from `py/`, with the simulator built:
 
 ```python
@@ -124,4 +167,6 @@ print(plans.groupby("model")[parts].mean().round(2).to_string())
 ```
 
 To rebuild `trace_audit.parquet` itself you need the `.eval` transcripts, which
-are kept out of git: `python -m pizzalab.analysis.trace_audit <logs>`.
+are kept out of git: `python -m pizzalab.analysis.trace_audit <logs>`. For the
+Harbor audit, pass the job directories and
+`--out ../results/harbor_trace_audit.parquet`.

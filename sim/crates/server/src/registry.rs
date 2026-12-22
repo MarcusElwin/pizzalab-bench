@@ -12,6 +12,9 @@ pub struct Manifest {
     pub canary: String,
     pub split: String,
     pub n: u32,
+    /// Instances per stratified batch. Absent when the split is a single batch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub batch: Option<u32>,
     pub instances: Vec<ManifestEntry>,
 }
 
@@ -94,7 +97,7 @@ impl Registry {
         let inst = Arc::new(instance::generate(
             &split.secret,
             &split.manifest.split,
-            split.manifest.n,
+            split.manifest.batch.unwrap_or(split.manifest.n),
             entry.index,
             entry.revision,
         ));

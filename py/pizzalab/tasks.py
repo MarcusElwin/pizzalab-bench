@@ -21,12 +21,14 @@ from inspect_ai.util import store
 
 from pizzalab.client import Endpoints
 from pizzalab.paths import DATA, REPO
+from pizzalab.prompts import PLAN_FORMAT
 from pizzalab.scorer import bake_score
 from pizzalab.tools import TOKEN_KEY, get_brief, run_test_bake, submit_plan
 
 FAMILIES = ("dough_design", "service_schedule", "oven_tuning", "full_service")
 
-SYSTEM_PROMPT = """You are a head baker brought in to fix a pizzeria's dough and bake.
+SYSTEM_PROMPT = (
+    """You are a head baker brought in to fix a pizzeria's dough and bake.
 
 The kitchen has hidden physics: flour, yeast, fridge and oven behaviour that the
 spec sheet may describe wrongly. Use `get_brief` first. Then use your test bakes
@@ -36,33 +38,9 @@ kitchen notes). No score is ever shown. When you are done, call `submit_plan`
 once with your final plan and chef's notes. Hard constraints in the brief are
 strict: breaking one caps your result.
 
-Plan JSON (all fields required unless marked optional; no extra fields allowed):
-{
-  "schema_version": "1",
-  "products": [{
-    "product_id": "<from the brief>",
-    "formula": {
-      "flours": [{"lot": "B", "pct": 100}],          // pct sums to 100
-      "hydration_pct": 62.0,                          // 50-85
-      "salt_pct": 2.8,                                // 0-4
-      "yeast": {"type": "IDY", "pct": 0.08},          // IDY | ADY | fresh; 0-3
-      "preferment": null                              // optional: {"type": "poolish"|"biga", "flour_pct": 30, "hours": 12, "temp_c": 20}
-    },
-    "schedule": [                                     // contiguous whole minutes from t0 = 0, first step is mix
-      {"step": "mix",    "start": 0,    "end": 15,   "temp_c": 24},
-      {"step": "bulk",   "start": 15,   "end": 135,  "temp_c": 24},
-      {"step": "ball",   "start": 135,  "end": 165,  "temp_c": 24},
-      {"step": "retard", "start": 165,  "end": 1605, "temp_c": 4},
-      {"step": "temper", "start": 1605, "end": 1785, "temp_c": 22}
-    ],                                                // last step ends at the product's service time
-    "bake": {"setpoint_c": 450, "deck_dome_ratio": 0.45, "seconds": 75}
-  }],
-  "declare_infeasible": false,
-  "best_compromise_note": null
-}
-A preferment ripens before t0 and is not part of the schedule. Plans that break
-the schema or physical ranges are rejected without using a bake.
 """
+    + PLAN_FORMAT
+)
 
 
 def _dataset(split: str, family: str | None) -> MemoryDataset:

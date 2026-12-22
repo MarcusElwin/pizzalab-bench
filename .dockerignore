@@ -4,3 +4,6 @@ secrets
 results
 .git
 **/__pycache__
+harbor/tasks
+harbor/jobs
+site

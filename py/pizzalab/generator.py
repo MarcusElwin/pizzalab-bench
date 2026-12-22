@@ -1,11 +1,11 @@
 """Build split manifests (via the simulator CLI) and check stratification.
 
-    uv run python -m pizzalab.generator --split dev --n 50
-    uv run python -m pizzalab.generator --split public-test --n 150      # needs secrets/public-test.key
-    uv run python -m pizzalab.generator --split private-holdout --n 150  # ids-only manifest
-    uv run python -m pizzalab.generator --ks-check                      # public-test vs private-holdout
+    uv run python -m pizzalab.generator --split dev --n 100 --batch 50   # 50 kitchens, then 50 more
+    uv run python -m pizzalab.generator --split private-holdout --n 100  # needs its secret; ids-only manifest
+    uv run python -m pizzalab.generator --ks-check                      # dev (the public set) vs private-holdout
 
-New secrets are created with `--new-secret` and written only under secrets/.
+A secret comes from the split's environment variable (see paths.SPLIT_KEY_ENV)
+or from secrets/<split>.key. `--new-secret` creates one, only under secrets/.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pathlib import Path
 
 from scipy.stats import ks_2samp
 
-from pizzalab.paths import DATA, SECRETS, sim_bin
+from pizzalab.paths import DATA, SECRETS, secret_file, sim_bin, split_spec
 from pizzalab.simcli import SimEval
 
 KS_KNOBS = ("noise_sigma", "spec_error", "fridge_drift_c", "bake_budget", "n_hidden")
@@ -34,10 +34,14 @@ def new_secret(path: Path) -> None:
     path.chmod(0o600)
 
 
-def generate(split: str, n: int, out: Path, secret: Path | None, bump: str = "") -> None:
+def generate(
+    split: str, n: int, out: Path, secret: Path | None, bump: str = "", batch: int | None = None
+) -> None:
     args = [str(sim_bin()), "gen", "--split", split, "--n", str(n), "--out", str(out)]
     if secret is not None:
         args += ["--secret-file", str(secret)]
+    if batch:
+        args += ["--batch", str(batch)]
     if bump:
         args += ["--bump", bump]
     if split == "private-holdout":
@@ -53,7 +57,7 @@ def knob_table(spec: str, manifest: Path) -> list[dict]:
 
 def ks_check(a: list[dict], b: list[dict]) -> dict[str, float]:
     """KS p-value per knob, excluding the OOD slice. Both splits must also
-    have identical family x difficulty x infeasible counts."""
+    have the same family x difficulty x infeasible proportions."""
     a = [k for k in a if not k["ood"]]
     b = [k for k in b if not k["ood"]]
     out = {}
@@ -74,24 +78,21 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split")
     ap.add_argument("--n", type=int)
+    ap.add_argument(
+        "--batch", type=int, help="stratify in batches of this size (default: keep the manifest's)"
+    )
     ap.add_argument("--new-secret", action="store_true")
     ap.add_argument("--bump", default="")
     ap.add_argument("--ks-check", action="store_true")
     args = ap.parse_args(argv)
     if args.split:
-        secret = None if args.split == "dev" else SECRETS / f"{args.split}.key"
-        if secret and args.new_secret:
-            new_secret(secret)
-        generate(args.split, args.n, DATA / args.split, secret, args.bump)
+        if args.split != "dev" and args.new_secret:
+            new_secret(SECRETS / f"{args.split}.key")
+        secret = None if args.split == "dev" else secret_file(args.split)
+        generate(args.split, args.n, DATA / args.split, secret, args.bump, args.batch)
     if args.ks_check:
-        a = knob_table(
-            f"public-test={DATA / 'public-test/manifest.json'}:{SECRETS / 'public-test.key'}",
-            DATA / "public-test/manifest.json",
-        )
-        b = knob_table(
-            f"private-holdout={DATA / 'private-holdout/manifest.json'}:{SECRETS / 'private-holdout.key'}",
-            DATA / "private-holdout/manifest.json",
-        )
+        a = knob_table(split_spec("dev"), DATA / "dev/manifest.json")
+        b = knob_table(split_spec("private-holdout"), DATA / "private-holdout/manifest.json")
         ps = ks_check(a, b)
         print(json.dumps(ps, indent=1))
         bad = [k for k, p in ps.items() if p <= KS_MIN_P]

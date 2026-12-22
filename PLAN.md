@@ -68,8 +68,7 @@ pizzalab/
 │   ├── sim.Dockerfile
 │   └── grader.Dockerfile
 ├── data/
-│   ├── dev/                     # 50 instances, everything public
-│   ├── public-test/             # 150 instances, briefs only (secret released after v0.1)
+│   ├── dev/                     # 100 instances, everything public
 │   └── private-holdout/         # manifest of IDs only; NEVER the secret
 ├── site/                        # Astro static site
 └── .github/workflows/ci.yml
@@ -162,12 +161,13 @@ Every constant below is a **tunable placeholder**. Expose them in `physics/param
 
 | Split | Size | Secret | Notes |
 | --- | --- | --- | --- |
-| `dev` | 50 | published | oracle plans published |
-| `public-test` | 150 | released after v0.1 | same stratification as the hold-out |
-| `private-holdout` | 150 | never leaves the grader | about 20% OOD knob combinations; headline score |
+| `dev` | 100 | published | the public set; oracle plans published |
+| `private-holdout` | 100 | never leaves the grader | about 20% OOD knob combinations; headline score |
 | infeasible | about 8% of each split | — | no plan satisfies every constraint |
 
-Stratify public-test and private-holdout identically by family × difficulty bucket × infeasible flag. Write a check that their knob distributions match (KS test, p > 0.2) **excluding** the OOD slice.
+*Sizes changed by Marcus on 22 Dec 2026: 100 public and 100 private kitchens, and no separate `public-test` split (D21 in `docs/decisions.md`).*
+
+Stratify dev and private-holdout in the same proportions by family × difficulty bucket × infeasible flag. Write a check that their knob distributions match (KS test, p > 0.2) **excluding** the OOD slice.
 
 ---
 
@@ -203,7 +203,7 @@ Each milestone ends with green CI. Do not start the next one until its "Done whe
 - `oracle.py` runs CMA-ES with direct simulator access (in-process via the Rust CLI or PyO3), about 10⁵ evaluations per instance, parallelised.
 - **Done when:**
   - Every instance has a baseline q and an oracle q with oracle − baseline > 0.15. Degenerate instances are regenerated.
-  - Oracle files for `public-test` and `private-holdout` are written only under `secrets/`.
+  - Oracle files for `private-holdout` are written only under `secrets/`.
 
 ### M5 · Sandboxes (Day 6)
 - Compose file: `agent` (runtime `runsc`, network `net-agent` only, no default route), `sim` (on `net-agent` and `net-grade`), `grader` (on `net-grade` only).
@@ -229,7 +229,7 @@ Each milestone ends with green CI. Do not start the next one until its "Done whe
 - **Done when:** the judges run on the smoke transcripts, the calibration report renders, and the batch API is used for judges where the vendor supports it.
 
 ### M8 · Leaderboard + sweeps (Days 9–10)
-- Leaderboard: 7 models × (public-test 150 + private-holdout 150) × 1 epoch, at medium effort.
+- Leaderboard: 7 models × (dev 100 + private-holdout 100) × 1 epoch, at medium effort.
 - Test-time sweep on dev (30 instances): effort {low, medium, high} × bakes {0, 1, 2, 4, 8, 16}, on 2 models. Run token caps {100k, 300k, 1M, 3M} and best-of-k {1, 2, 4, 8} on a 10-instance subset.
 - **Before every paid run**, print the estimated cost (tokens from smoke × list price) and **wait for human confirmation**. Hard global cap: `PIZZALAB_MAX_USD` (default 500 per command).
 - **Done when:**
@@ -245,7 +245,7 @@ Each milestone ends with green CI. Do not start the next one until its "Done whe
 ### M10 · Site + release (Days 13–14)
 - Astro site: home + leaderboard (sorted by private Bake Score, with columns for gap vs public, Craft, honesty, bakes used, estimated $/episode and flags), test-time compute charts, method, the four task families, and a run-replay page per episode.
 - Look: retro 1970s pizzeria, with cream #F4E8CF, tomato #C3361C, mustard #E2A12B, brown #3A2316, Shrikhand headings, Courier Prime data and Work Sans body text.
-- Release: tag v0.1, publish dev + public-test briefs, and keep the public-test secret until after the leaderboard is posted.
+- Release: tag v0.1, publish the dev kitchens, and never publish the hold-out secret.
 - **Done when:** `site/` builds statically from `results/*.parquet` and every number on it traces to a Parquet row.
 
 ---

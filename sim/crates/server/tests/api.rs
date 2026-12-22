@@ -28,6 +28,7 @@ fn state() -> SimState {
         canary: CANARY.into(),
         split: "dev".into(),
         n: N,
+        batch: None,
         instances,
     };
     SimState::new(
@@ -239,4 +240,57 @@ async fn agent_router_has_no_internal_or_grade_routes() {
         let (s, _) = call(&agent, "POST", path, None, Some(json!({}))).await;
         assert_eq!(s, StatusCode::NOT_FOUND, "{path}");
     }
+}
+
+#[tokio::test]
+async fn kitchen_mode_needs_no_token_and_writes_the_episode() {
+    let dir = std::env::temp_dir().join(format!("pizzalab-kitchen-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let read = || -> Value {
+        serde_json::from_slice(&std::fs::read(dir.join("episode.json")).unwrap()).unwrap()
+    };
+    let (id, plan) = instance_with_budget(6);
+    let st = SimState::single_episode(state().registry, &id, Some(1), dir.clone()).unwrap();
+    // Before any call the state already exists, so an idle agent is gradable.
+    assert_eq!(read()["plan"], Value::Null);
+    let agent = agent_router(st);
+    let (s, _) = call(&agent, "GET", "/brief", None, None).await;
+    assert_eq!(s, StatusCode::OK);
+    let (s, v) = call(&agent, "POST", "/test_bake", None, Some(plan.clone())).await;
+    assert_eq!((s, &v["bakes_left"]), (StatusCode::OK, &json!(0)));
+    assert_eq!(keys(&v), ["bakes_left", "observations"]);
+    let (s, _) = call(&agent, "POST", "/test_bake", None, Some(plan.clone())).await;
+    assert_eq!(s, StatusCode::TOO_MANY_REQUESTS);
+    let body = json!({"plan": plan, "notes_md": "n"});
+    let (s, v) = call(&agent, "POST", "/submit", None, Some(body)).await;
+    assert_eq!((s, v), (StatusCode::OK, json!({"status": "received"})));
+    let ep = read();
+    assert_eq!(ep["bakes_used"], json!(1));
+    assert_eq!(ep["locked"], json!(true));
+    assert!(ep["plan"].is_object());
+    assert!(!ep.to_string().contains("token"));
+    let bakes = std::fs::read_to_string(dir.join("bakes.jsonl")).unwrap();
+    assert_eq!(bakes.lines().count(), 1);
+    for path in ["/internal/episodes", "/grade"] {
+        let (s, _) = call(&agent, "POST", path, None, Some(json!({}))).await;
+        assert_eq!(s, StatusCode::NOT_FOUND, "{path}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn sealed_references_need_the_right_secret_and_resist_edits() {
+    let (id, plan) = instance_with_budget(6);
+    let line = json!({"instance_id": id, "plan": plan, "spec_plan": plan}).to_string();
+    let secret = SplitSecret::new(*b"0123456789abcdef-test");
+    let sealed = server::seal::seal(&secret, &line).unwrap();
+    assert!(!sealed.contains("hydration_pct"));
+    assert_eq!(server::seal::open(&secret, &sealed).unwrap().trim(), line);
+    assert!(server::seal::load_sealed(&secret, &sealed)
+        .unwrap()
+        .contains_key(&id));
+    let other = SplitSecret::new(*b"fedcba9876543210-test");
+    assert!(server::seal::open(&other, &sealed).is_err());
+    let moved = sealed.replace(&id, "dev-9999");
+    assert!(server::seal::open(&secret, &moved).is_err());
 }

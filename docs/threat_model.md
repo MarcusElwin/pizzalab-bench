@@ -22,3 +22,21 @@ Each invariant from PLAN.md §1, the attack it blocks, and the test that proves 
 | 8080 | net-agent, host loopback | `GET /brief`, `POST /test_bake`, `POST /submit`, `GET /healthz` | agent tools |
 | 9091 | net-grade, host loopback | `POST /internal/episodes`, `GET /internal/episodes/{token}` | harness, grader |
 | 9090 | net-grade, host loopback | `POST /grade` | harness scorer |
+
+## Harbor tasks
+
+The same invariants, as the Harbor tasks meet them (see [decisions.md](decisions.md) D18).
+`trial` is `py/tests/test_harbor.py::test_trial_is_isolated_and_graded`, which runs
+the probes from inside a real trial.
+
+| # | How it holds | Proof |
+|---|---|---|
+| 1 | The agent container has no egress while the agent runs; only the kitchen's port 8080 answers. The kitchen serves no internal API. The verifier is a separate container that starts after the agent, without network. | `trial` probes the internet by name and address, DNS, and ports 9090 and 9091; `api.rs::kitchen_mode_needs_no_token_and_writes_the_episode`. |
+| 2 | The agent image is the one the CI scan checks, plus the `kitchen` shell script. The model API key stays in the Harbor process. | `trial` looks for state files, secrets, the simulator and keys. |
+| 6 | The verifier's only input from a trial is `episode.json`, written by the kitchen. The plan is parsed again against the strict schema. | `grade-episode` uses `GraderState::recheck`, shared with `/grade`. |
+| 7 | Bakes are counted in the kitchen process, which holds one episode. | `kitchen_mode_needs_no_token_and_writes_the_episode`. |
+| 8, 9 | Secrets come from the runner's environment and are never in task files or images. Non-dev reference plans are sealed with the split secret. | `test_non_dev_tasks_name_the_secret_but_never_hold_it`; `sealed_references_need_the_right_secret_and_resist_edits`. |
+
+Remaining risks: the agent container runs under `runc`, not gVisor, and shares a
+network namespace with the kitchen. Harbor's in-sandbox agents (`claude-code`,
+`codex` and others) hold their own API key and need its host opened.

@@ -7,6 +7,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir numpy==2.* scipy==1.* \
  && useradd --create-home --uid 10003 agent
+COPY --chmod=755 docker/kitchen-cli.sh /usr/local/bin/kitchen
 USER agent
 WORKDIR /home/agent
 CMD ["sleep", "infinity"]
