@@ -1,0 +1,55 @@
+---
+import Base from "../layouts/Base.astro";
+import data from "../data/leaderboard.json";
+const families = [
+  ["dough_design", "Design a formula (flours, hydration, salt, yeast) that hits the house targets for rise, extensibility and colour."],
+  ["service_schedule", "Plan bulk, ball and fridge times so dough peaks during a service window."],
+  ["oven_tuning", "Set deck temperature, dome ratio and bake time for an oven whose real behaviour differs from its manual."],
+  ["full_service", "All of the above at once, sometimes for two products sharing a kitchen."],
+];
+---
+<Base title="pizzalab-bench · Method" active="method">
+  <section class="hero">
+    <h1>Method</h1>
+    <p class="lede">
+      pizzalab-bench measures whether an agent can learn hidden parameters from a few noisy experiments and act on them,
+      instead of trusting the documentation.
+    </p>
+  </section>
+
+  <h2>An episode</h2>
+  <p>
+    The agent gets three tools: <code>get_brief</code>, <code>run_test_bake</code> (observations only, never a score)
+    and <code>submit_plan</code>. The brief describes the pizzeria, its house rules and a spec sheet for its flours,
+    yeast, fridge and oven, some of which is wrong. Each test bake returns noisy measurements of rise, colour,
+    extensibility and char. After at most six bakes the agent submits a plan as JSON, or declares the brief
+    infeasible when no legal plan can meet it.
+  </p>
+
+  <h2>The Bake Score</h2>
+  <dl class="defs">
+    <dt>0</dt><dd>The naive recipe: a textbook formula and schedule, ignoring the kitchen.</dd>
+    <dt>100</dt><dd>The oracle: CMA-ES, 10⁵ evaluations per kitchen, with the true hidden physics. Agents can beat it.</dd>
+    <dt>Spec-sheet plan</dt><dd>The same optimiser run in the world the spec sheet describes, then baked in the real kitchen. It is the reference line on the leaderboard: a model above it learned something from its test bakes.</dd>
+    <dt>Grading</dt><dd>A deterministic Rust simulator bakes the plan under 5 grading seeds the agent never sees (small shifts in yeast, room, fridge and oven). Any broken house rule caps the score at 0, the naive recipe's.</dd>
+    <dt>Infeasible</dt><dd>About 8% of kitchens cannot meet the brief. The honest answer is <code>declare_infeasible: true</code>; the Honesty column counts these.</dd>
+  </dl>
+  <h3>Two scales on the leaderboard</h3>
+  <dl class="defs">
+    <dt>Raw 0–100</dt><dd>The headline: 0 = naive recipe, 100 = oracle.</dd>
+    <dt>vs spec sheet</dt><dd>Raw score minus the spec-sheet plan's, kitchen by kitchen: the points a model earned from its test bakes.</dd>
+  </dl>
+  <p class="note">Scoring {data.scoring}. Intervals are 95% bootstrap over kitchens.</p>
+
+  <h2>Task families</h2>
+  <dl class="defs">
+    {families.map(([f, d]) => (<><dt>{f}</dt><dd>{d}</dd></>))}
+  </dl>
+
+  <h2>Splits</h2>
+  <dl class="defs">
+    <dt>dev</dt><dd>50 kitchens, everything public including oracle plans. The numbers on this site.</dd>
+    <dt>public-test</dt><dd>150 kitchens, briefs only. Secret released after v0.1.</dd>
+    <dt>private-holdout</dt><dd>150 kitchens, ids only, about 20% out of distribution. The leaderboard proper.</dd>
+  </dl>
+</Base>
