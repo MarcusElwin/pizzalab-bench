@@ -8,8 +8,11 @@ const signed = (v: number | null) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ?
 const spec = data.references.find((r) => r.id === "spec_sheet")!;
 const oracle = data.references.find((r) => r.id === "oracle")!;
 const top = data.models[0];
-const [a, b] = data.models;
-const tied = a && b && a.ci_low <= b.ci_high && b.ci_low <= a.ci_high;
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]);
+const tied = data.models.filter((m) => m.tied_with_top);
+const behind = data.models.filter((m) => m.rank > 1 && !m.tied_with_top);
+const beatSpec = data.models.filter((m) => m.vs_spec_ci_low > 0);
+const firstBakes = data.models.map((m) => m.first_bake_score);
 
 // One table, models and reference plans together, sorted by the raw Bake Score.
 const rows = [...data.models, ...data.references].sort((x, y) => y.bake_score - x.bake_score);
@@ -31,7 +34,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     <div class="tile">
       <div class="k">Top model</div>
       <div class="v">{fmt(top.bake_score)}</div>
-      <div class="s">{top.name}{tied ? ", tied with " + b.name : ""}</div>
+      <div class="s">{top.name}{tied.length > 0 ? `, tied with ${list(tied.map((m) => m.name))}` : ""}</div>
     </div>
     <div class="tile">
       <div class="k">Spec-sheet plan</div>
@@ -134,14 +137,16 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
       </tbody>
     </table>
   </div>
-  {tied && (
-    <div class="callout">
-      <strong>{a.name} and {b.name} are statistically tied.</strong> Their 95% intervals overlap, and both
-      include the spec-sheet plan ({fmt(spec.bake_score)}): the test bakes lift them from about{" "}
-      {fmt(Math.min(a.first_bake_score, b.first_bake_score), 0)}–{fmt(Math.max(a.first_bake_score, b.first_bake_score), 0)} on the first bake,
-      but not past a baker who simply trusted the spec.
-    </div>
-  )}
+  <div class="callout">
+    {tied.length > 0
+      ? <><strong>{list([top.name, ...tied.map((m) => m.name)])} are statistically tied.</strong> Kitchen by kitchen, the 95% interval of the difference includes zero.{" "}</>
+      : <><strong>{top.name} leads</strong> every other model by more than chance explains.{" "}</>}
+    {behind.length > 0 && <>{list(behind.map((m) => m.name))} {behind.length > 1 ? "score" : "scores"} clearly lower.{" "}</>}
+    {beatSpec.length > 0
+      ? <>{list(beatSpec.map((m) => m.name))} {beatSpec.length > 1 ? "beat" : "beats"} the spec-sheet plan ({fmt(spec.bake_score)}).{" "}</>
+      : <>No model clearly beats the spec-sheet plan ({fmt(spec.bake_score)}).{" "}</>}
+    On their first bake, the models score {fmt(Math.min(...firstBakes), 0)} to {fmt(Math.max(...firstBakes), 0)}.
+  </div>
   <p class="note">
     These are results on the public set. Its kitchens and oracle plans are published, so a model may have seen them. The
     private hold-out, which has not been run yet, is the check on that. The models ran on {data.harness} with a shell, Python and the <code>kitchen</code> command, one run
@@ -165,23 +170,18 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     <figcaption>Each dot is a model; the step line joins the frontier. Dashed line: spec-sheet plan, which costs no model calls.</figcaption>
   </figure>
 
-  <div class="grid2">
-    <div>
-      <h3>By task family</h3>
-      <figure class="chart">
-        <div id="chart-family"></div>
-        <figcaption>Dots: models. Red tick: spec-sheet plan for that family.</figcaption>
-      </figure>
-    </div>
-    <div>
-      <h3>Kitchen by kitchen</h3>
-      <figure class="chart">
-        <div id="chart-episodes"></div>
-        <figcaption class="s-raw">Each dot is one final plan. Above the diagonal, it beat the spec-sheet plan.</figcaption>
-        <figcaption class="s-spec">Each dot is one final plan. Above the line, it beat the spec-sheet plan.</figcaption>
-      </figure>
-    </div>
-  </div>
+  <h2>By task family <span class="h-tag">public set</span></h2>
+  <figure class="chart">
+    <div id="chart-family"></div>
+    <figcaption>Dots: models. Red tick: spec-sheet plan for that family.</figcaption>
+  </figure>
+
+  <h2>Kitchen by kitchen <span class="h-tag">public set</span></h2>
+  <figure class="chart">
+    <div id="chart-episodes"></div>
+    <figcaption class="s-raw">Each dot is one final plan. Above the diagonal, it beat the spec-sheet plan.</figcaption>
+    <figcaption class="s-spec">Each dot is one final plan. Above the line, it beat the spec-sheet plan.</figcaption>
+  </figure>
 </Base>
 
 <script>
@@ -189,8 +189,9 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   import data from "../data/leaderboard.json";
 
   const BROWN = "#3a2316", TOMATO = "#c3361c", MUSTARD = "#e2a12b", CREAM = "#f4e8cf";
-  const colors: Record<string, string> = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD };
-  const color = { domain: Object.keys(colors), range: Object.values(colors), legend: true };
+  const colors: Record<string, string> = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD, "Claude Sonnet 5.6": "#5f8f2f", "GPT-6.2 Sol": "#1f86b5" };
+  const shown = data.models.map((m) => m.name);
+  const color = { domain: shown, range: shown.map((n) => colors[n]), legend: true };
   const spec = data.references.find((r) => r.id === "spec_sheet")!;
   const style = { background: "transparent", fontFamily: "Courier Prime, monospace", fontSize: window.innerWidth < 640 ? "11px" : "13px", color: BROWN };
   const el = (id: string) => document.getElementById(id)!;
@@ -210,7 +211,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
 
     const board = [...data.models, ...data.references].sort((a, b) => b.bake_score - a.bake_score);
     put("chart-board", Plot.plot({
-      width: width("chart-board"), height: 250, marginLeft: narrow() ? 116 : 150, style,
+      width: width("chart-board"), height: 50 + 40 * board.length, marginLeft: narrow() ? 116 : 150, style,
       x: { domain: raw ? [-5, 105] : [-50, 50], label, grid: true },
       marginRight: narrow() ? 44 : 60,
       y: { domain: board.map((d) => d.name), label: null },
@@ -243,8 +244,9 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
         Plot.line(frontier, { x: "usd_per_episode", y: v, curve: "step-after", stroke: BROWN, strokeWidth: 2 }),
         Plot.ruleX(models, { x: "usd_per_episode", y1: lo, y2: hi, stroke: BROWN, strokeOpacity: 0.5, strokeWidth: 2 }),
         Plot.dot(models, { x: "usd_per_episode", y: v, r: 9, fill: (d: any) => colors[d.name], stroke: BROWN, strokeWidth: 2 }),
+        // Labels alternate below and above in order of cost, so neighbours don't collide.
         ...[0, 1].map((odd) =>
-          Plot.text(models.filter((_, i) => i % 2 === odd), {
+          Plot.text([...models].sort((a, b) => a.usd_per_episode - b.usd_per_episode).filter((_, i) => i % 2 !== odd), {
             x: "usd_per_episode", y: odd ? lo : hi, dy: odd ? 24 : -24, textAnchor: "middle", fill: BROWN, fontWeight: 700,
             text: (d: any) => `${d.name} ${fmt(v(d))}\n${Math.round((d.tokens_in + d.tokens_out) / 1000)}k tokens/ep`,
           }),
@@ -255,9 +257,10 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     const famKey = raw ? "by_family" : "by_family_vs_spec";
     const fam = models.flatMap((m: any) => Object.entries(m[famKey]).map(([family, x]) => ({ family, model: m.name, x })));
     const famSpec = Object.entries(spec.by_family).map(([family, x]) => ({ family, x: raw ? x : 0 }));
+    const famMax = Math.max(25, ...fam.map((d) => Math.abs(d.x as number))) + 5;
     put("chart-family", Plot.plot({
       width: width("chart-family"), height: 280, marginLeft: narrow() ? 124 : 132, marginBottom: 40, style, color,
-      x: { domain: raw ? [0, 100] : [-25, 25], label, labelOffset: 34, grid: true },
+      x: { domain: raw ? [0, 100] : [-famMax, famMax], label, labelOffset: 34, grid: true },
       y: { label: null, domain: famSpec.map((d) => d.family) },
       marks: [
         Plot.tickX(famSpec, { x: "x", y: "family", stroke: TOMATO, strokeWidth: 3 }),
@@ -266,18 +269,24 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     }));
 
     const eps = data.episodes.map((e) => ({ ...e, name: models.find((m) => m.id === e.model)!.name }));
+    // One panel per model: with several models in one panel the dots hide each other.
+    const cols = narrow() ? 2 : 4;
+    const at = (name: string) => models.findIndex((m) => m.name === name);
+    const panel = { fx: (d: any) => at(d.name) % cols, fy: (d: any) => Math.floor(at(d.name) / cols) };
     put("chart-episodes", Plot.plot({
-      width: width("chart-episodes"), height: 300, marginBottom: 40, style, color,
-      x: { domain: [-50, 110], label: "Spec-sheet plan (raw) →", labelOffset: 34, grid: true },
+      width: width("chart-episodes"), height: 60 + 240 * Math.ceil(models.length / cols), marginTop: 34, marginBottom: 40, style,
+      fx: { axis: null, padding: 0.08 }, fy: { axis: null, padding: 0.16 },
+      x: { ticks: [0, 50, 100], domain: [-50, 110], label: "Spec-sheet plan (raw) →", labelOffset: 34, grid: true },
       y: { domain: raw ? [-80, 110] : [-110, 110], label: raw ? "↑ Model's final plan" : "↑ Points vs spec sheet", grid: true },
       marks: [
         raw
           ? Plot.line([[-50, -50], [110, 110]], { stroke: TOMATO, strokeDasharray: "6,4" })
           : Plot.ruleY([0], { stroke: TOMATO, strokeDasharray: "6,4" }),
         Plot.dot(eps, {
-          x: "spec_sheet", y: raw ? "bake_score" : "vs_spec", fill: "name", stroke: BROWN, r: 4.5, fillOpacity: 0.9, tip: true,
+          ...panel, x: "spec_sheet", y: raw ? "bake_score" : "vs_spec", fill: (d: any) => colors[d.name], stroke: BROWN, r: 4.5, fillOpacity: 0.9, tip: true,
           title: (d: any) => `${d.instance_id} (${d.family})\n${d.name}: ${d.bake_score} (${d.vs_spec > 0 ? "+" : ""}${d.vs_spec} vs spec)\nspec sheet: ${d.spec_sheet}`,
         }),
+        Plot.text(models, { ...panel, text: "name", frameAnchor: "top", dy: -12, fill: BROWN, fontWeight: 700 }),
       ],
     }));
   }

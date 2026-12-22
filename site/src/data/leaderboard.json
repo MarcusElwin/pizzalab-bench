@@ -68,7 +68,11 @@
     "service_schedule": 4.2
    },
    "pareto": true,
-   "rank": 1
+   "rank": 1,
+   "behind_top": 0.0,
+   "behind_top_ci_low": 0.0,
+   "behind_top_ci_high": 0.0,
+   "tied_with_top": false
   },
   {
    "kind": "model",
@@ -106,7 +110,11 @@
     "service_schedule": 8.2
    },
    "pareto": true,
-   "rank": 2
+   "rank": 2,
+   "behind_top": 3.5,
+   "behind_top_ci_low": -2.1,
+   "behind_top_ci_high": 9.3,
+   "tied_with_top": true
   }
  ],
  "references": [
@@ -2619,7 +2627,11 @@
       "service_schedule": 4.2
      },
      "pareto": true,
-     "rank": 1
+     "rank": 1,
+     "behind_top": 0.0,
+     "behind_top_ci_low": 0.0,
+     "behind_top_ci_high": 0.0,
+     "tied_with_top": false
     },
     {
      "kind": "model",
@@ -2657,7 +2669,11 @@
       "service_schedule": 8.2
      },
      "pareto": true,
-     "rank": 2
+     "rank": 2,
+     "behind_top": 3.5,
+     "behind_top_ci_low": -2.1,
+     "behind_top_ci_high": 9.3,
+     "tied_with_top": true
     }
    ]
   },

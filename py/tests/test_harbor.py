@@ -57,6 +57,19 @@ def test_non_dev_tasks_name_the_secret_but_never_hold_it(tmp_path, monkeypatch):
     assert "split_key" not in main and "secrets: [split_key]" in kitchen
 
 
+def test_leaderboard_models_have_a_price():
+    import litellm
+
+    from pizzalab.harbor_agent import register_new_models
+    from pizzalab.smoke import PRICES
+
+    register_new_models()
+    for name in ("anthropic/claude-sonnet-5-6", "openai/gpt-6.2-sol"):
+        cost = litellm.model_cost[name.split("/")[1]]
+        listed = (cost["input_cost_per_token"] * 1e6, cost["output_cost_per_token"] * 1e6)
+        assert listed == pytest.approx(PRICES[name])
+
+
 def test_submit_is_noticed_wherever_the_line_starts():
     from pizzalab.harbor_agent import SUBMITTED_LINES, submitted
 

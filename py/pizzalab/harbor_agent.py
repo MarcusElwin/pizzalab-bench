@@ -144,6 +144,21 @@ def api_item(item: dict) -> dict:
     return item
 
 
+# Models newer than the installed litellm, with the known model whose prices and
+# request format they share (checked on the vendor's pricing and model pages).
+SAME_AS = {"claude-sonnet-5-6": "claude-sonnet-5-5"}
+
+
+def register_new_models() -> None:
+    """Without an entry litellm can neither price a call, which the cost cap needs,
+    nor tell how the model takes its reasoning effort."""
+    import litellm
+
+    for new, known in SAME_AS.items():
+        if new not in litellm.model_cost:
+            litellm.register_model({new: dict(litellm.model_cost[known])})
+
+
 def build_model(model_name: str, effort: str | None):
     """The mini-swe-agent model class and settings for a provider."""
     import litellm
@@ -156,6 +171,7 @@ def build_model(model_name: str, effort: str | None):
         def _prepare_messages_for_api(self, messages: list[dict]) -> list[dict]:
             return [api_item(m) for m in super()._prepare_messages_for_api(messages)]
 
+    register_new_models()
     base = yaml.safe_load((Path(builtin_config_dir) / "mini.yaml").read_text())["model"]
     kwargs: dict[str, Any] = {**base["model_kwargs"], "timeout": 600}
     conf = {

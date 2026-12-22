@@ -43,6 +43,8 @@ REFERENCES = {
 NAMES = {
     "anthropic/claude-haiku-5-5": "Claude Haiku 5.5",
     "openai/gpt-6-luna": "GPT-6 Luna",
+    "anthropic/claude-sonnet-5-6": "Claude Sonnet 5.6",
+    "openai/gpt-6.2-sol": "GPT-6.2 Sol",
 }
 CANARY = "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08"
 BOOT = 10_000
@@ -85,6 +87,8 @@ def build() -> dict:
     rows = []
     for model, name in NAMES.items():
         fin = audit[(audit.model == model) & (audit.stage == "final")]
+        if fin.empty:  # not run yet
+            continue
         first = audit[(audit.model == model) & (audit.stage == "first_bake")]
         run = runs[runs.model == model]
         graded = fin.dropna(subset=["score"])
@@ -133,8 +137,14 @@ def build() -> dict:
             for o in rows
         )
     rows.sort(key=lambda r: -r["bake_score"])
+    # Difference to the top model on the same kitchens; tied if its interval includes 0.
+    final = audit[audit.stage == "final"].pivot(index="instance_id", columns="model", values="score")
     for i, r in enumerate(rows, 1):
         r["rank"] = i
+        gap = (final[rows[0]["id"]] - final[r["id"]]).dropna().to_numpy()
+        lo, hi = boot_ci(gap)
+        r |= {"behind_top": r1(gap.mean()), "behind_top_ci_low": r1(lo), "behind_top_ci_high": r1(hi)}
+        r["tied_with_top"] = bool(i > 1 and lo <= 0 <= hi)
 
     refs = []
     for stage, name in REFERENCES.items():
