@@ -20,6 +20,14 @@ schedule and bake plan as JSON, plus chef's notes.
 | Agent tools | `get_brief`, `run_test_bake` (observations only, never a score), `submit_plan`; optional sandboxed `bash` |
 | Simulator | Closed-form and ODE physics only, no LLM. Every constant is a tunable placeholder (`sim/crates/physics/src/params.rs`), chosen for internal consistency, not real-world accuracy. |
 
+## Leaderboard (dev preview)
+
+![Pizza Lab leaderboard, dev split](docs/img/leaderboard.png)
+
+Raw Bake Score (0 = naive recipe, 100 = oracle), 45 dev kitchens, scoring v2. Both models are statistically
+tied with each other and with the spec-sheet plan (44.3), the plan you get by trusting the spec sheet and
+running no test bakes. The site lives in `site/` (below); the leaderboard proper will run on the private hold-out.
+
 ## Layout
 
 ```
@@ -28,6 +36,7 @@ py/        Python package `pizzalab`: generator, oracle (CMA-ES), Inspect tasks/
 docker/    compose.yaml (agent / sim / grader on separate networks, agent under gVisor), image scan, network check
 data/dev/  public dev split: manifest, task files, oracle plans
 docs/      threat model, design decisions
+site/      Astro static site, built from results/*.parquet
 ```
 
 ## Quick start
@@ -47,7 +56,15 @@ uv run python -m pizzalab.smoke --models anthropic/claude-haiku-5-5,openai/gpt-6
 `pizzalab.smoke` and `pizzalab.run_local` start the simulator stack on localhost
 (`pizzalab-sim local`). Leaderboard runs use `docker/compose.yaml` instead.
 
+Static site (leaderboard + method):
+
+```bash
+cd site && npm install
+npm run data      # results/*.parquet -> site/src/data/leaderboard.json
+npm run build     # -> site/dist/, deployable to Cloudflare Pages
+```
+
 ## Status
 
-See `docs/status.md`. M0–M4 and most of M5–M6 are built; M7–M10 (judges,
-leaderboard sweeps, red team, site) are not started.
+See `docs/status.md`. M0–M4 and most of M5–M6 are built; M7–M9 (judges,
+leaderboard sweeps, red team) are not started; a first site with the dev leaderboard is in `site/` (M10).

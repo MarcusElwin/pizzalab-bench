@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use instance::{ManifestEntry, SplitSecret, CANARY};
 use server::agent::{agent_router, internal_router, SimState};
-use server::grader::{grade_router, load_oracles, GraderState};
+use server::grader::{grade_router, load_oracles, GraderState, References};
 use server::registry::{Manifest, Registry};
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
@@ -95,7 +95,7 @@ fn registry(specs: &[String]) -> Result<Registry> {
     Ok(Registry::new(splits))
 }
 
-fn oracles(paths: &[PathBuf]) -> Result<HashMap<String, scoring::plan::Plan>> {
+fn oracles(paths: &[PathBuf]) -> Result<HashMap<String, References>> {
     let mut all = HashMap::new();
     for p in paths {
         all.extend(load_oracles(p)?);
@@ -206,13 +206,51 @@ fn handle_eval(reg: &Registry, line: &str) -> Result<serde_json::Value> {
         "anchors" => {
             let plan = scoring::plan::parse(&req["plan"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
             let seeds = instance::grading_seeds(secret, id);
-            let a = scoring::anchors(&inst, &plan, &seeds);
+            let a = if req["baseline"].is_object() {
+                let b =
+                    scoring::plan::parse(&req["baseline"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+                scoring::anchors_with(&inst, &b, &plan, &seeds)
+            } else {
+                scoring::anchors(&inst, &plan, &seeds)
+            };
             let (_, _, fi) = scoring::evaluate(&plan, &inst, &seeds);
             let v = scoring::constraint_violations(&plan, &inst.public, &fi);
             let mean = |x: &[f64; 5]| x.iter().sum::<f64>() / 5.0;
             Ok(
                 json!({"q_baseline": mean(&a.q_baseline), "q_oracle": mean(&a.q_oracle), "oracle_violations": v}),
             )
+        }
+        "grade" => {
+            // Analysis only: grade `plan` against anchors from `oracle` on the
+            // grading seeds, with mean quality components per product.
+            let plan = scoring::plan::parse(&req["plan"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+            scoring::plan::validate(&plan, &inst.public).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+            let oracle =
+                scoring::plan::parse(&req["oracle"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+            let seeds = instance::grading_seeds(secret, id);
+            let a = if req["baseline"].is_object() {
+                let b =
+                    scoring::plan::parse(&req["baseline"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+                scoring::anchors_with(&inst, &b, &oracle, &seeds)
+            } else if req["spec"].is_object() {
+                // Same anchors as the grader: naive 0, oracle 100, spec reference line.
+                let sp =
+                    scoring::plan::parse(&req["spec"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+                scoring::anchors_with_spec(&inst, &oracle, &sp, &seeds)
+            } else {
+                scoring::anchors(&inst, &oracle, &seeds)
+            };
+            let g = scoring::grade(Some(&plan), &inst, &seeds, &a, 0);
+            let mut comps = Vec::new();
+            for &s in &seeds {
+                for o in scoring::simulate(&plan, &inst, &scoring::ProcessDraw::from_seed(s)) {
+                    comps.push(
+                        json!({"product_id": o.product_id, "fi": o.fermentation_index,
+                        "rise": o.rise, "quality": o.quality, "components": o.components}),
+                    );
+                }
+            }
+            Ok(json!({"grade": g, "per_seed_products": comps}))
         }
         "eval" => {
             let seeds: Vec<u64> = match req["seed_set"].as_str().unwrap_or("train") {
@@ -224,6 +262,12 @@ fn handle_eval(reg: &Registry, line: &str) -> Result<serde_json::Value> {
                 other => anyhow::bail!("unknown seed_set {other}"),
             };
             let plans = req["plans"].as_array().context("plans")?;
+            // "nominal": evaluate in the world the spec sheet describes.
+            let inst = if req["world"].as_str() == Some("nominal") {
+                instance::nominal_world(&inst)
+            } else {
+                (*inst).clone()
+            };
             let mut qs = Vec::new();
             let mut viol = Vec::new();
             for p in plans {

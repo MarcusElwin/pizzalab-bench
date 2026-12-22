@@ -41,7 +41,9 @@ class SimEval:
     def naive(self, instance_id: str) -> dict:
         return self.call({"op": "naive", "instance_id": instance_id})
 
-    def eval(self, instance_id: str, plans: list[dict], n_seeds: int = 4) -> tuple[list, list]:
+    def eval(
+        self, instance_id: str, plans: list[dict], n_seeds: int = 4, world: str = "true"
+    ) -> tuple[list, list]:
         r = self.call(
             {
                 "op": "eval",
@@ -49,6 +51,7 @@ class SimEval:
                 "plans": plans,
                 "seed_set": "train",
                 "n_seeds": n_seeds,
+                "world": world,
             }
         )
         return r["q"], r["violations"]
