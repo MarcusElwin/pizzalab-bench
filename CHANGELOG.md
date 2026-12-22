@@ -5,6 +5,10 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.4.0
+- Removed the Inspect harness: its tasks, tools, scorer, smoke runner, sandbox file and dependency. Harbor is the only way to run a model. The Inspect results from 19 December stay in `results/` and on the Runs page.
+- `pizzalab.cost` holds the prices and the cost estimate, which now uses the measured token use of the public Harbor runs.
+
 ## 0.3.0
 - Website: the leaderboard is on the first screen (smaller headline, no stat tiles), with fewer columns by default and a "More columns" switch.
 - Website: each model's run details (date, harness, effort, call, token and dollar caps) on the leaderboard.

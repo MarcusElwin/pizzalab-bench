@@ -49,7 +49,7 @@ your result. If you never submit, you get the lowest score.
 
 
 def instruction() -> str:
-    """The task text. The plan format is the same text the Inspect tasks use."""
+    """The task text."""
     from pizzalab.prompts import PLAN_FORMAT
 
     return INSTRUCTION + PLAN_FORMAT + f"\n<!-- {CANARY} -->\n"
