@@ -1,7 +1,7 @@
 {
  "canary": "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08",
  "bench": "pizzalab-bench",
- "version": "0.2.0",
+ "version": "0.3.0",
  "scoring_version": "v2",
  "generated": "2026-12-22",
  "split": "dev",
@@ -52,7 +52,8 @@
    "violations": 11,
    "infeasible_declared": 8,
    "infeasible_total": 8,
-   "usd_per_episode": 0.0999,
+   "usd_per_episode": 0.0563,
+   "usd_list_per_episode": 0.0999,
    "tokens_in": 32432,
    "tokens_out": 3504,
    "by_family": {
@@ -94,7 +95,8 @@
    "violations": 13,
    "infeasible_declared": 8,
    "infeasible_total": 8,
-   "usd_per_episode": 0.1445,
+   "usd_per_episode": 0.0733,
+   "usd_list_per_episode": 0.1445,
    "tokens_in": 47923,
    "tokens_out": 4864,
    "by_family": {
@@ -136,7 +138,8 @@
    "violations": 18,
    "infeasible_declared": 3,
    "infeasible_total": 8,
-   "usd_per_episode": 0.009,
+   "usd_per_episode": 0.0052,
+   "usd_list_per_episode": 0.009,
    "tokens_in": 54492,
    "tokens_out": 7070,
    "by_family": {
@@ -178,7 +181,8 @@
    "violations": 25,
    "infeasible_declared": 4,
    "infeasible_total": 8,
-   "usd_per_episode": 0.0082,
+   "usd_per_episode": 0.0049,
+   "usd_list_per_episode": 0.0082,
    "tokens_in": 49434,
    "tokens_out": 6486,
    "by_family": {
@@ -5095,7 +5099,8 @@
      "violations": 11,
      "infeasible_declared": 8,
      "infeasible_total": 8,
-     "usd_per_episode": 0.0999,
+     "usd_per_episode": 0.0563,
+     "usd_list_per_episode": 0.0999,
      "tokens_in": 32432,
      "tokens_out": 3504,
      "by_family": {
@@ -5137,7 +5142,8 @@
      "violations": 13,
      "infeasible_declared": 8,
      "infeasible_total": 8,
-     "usd_per_episode": 0.1445,
+     "usd_per_episode": 0.0733,
+     "usd_list_per_episode": 0.1445,
      "tokens_in": 47923,
      "tokens_out": 4864,
      "by_family": {
@@ -5179,7 +5185,8 @@
      "violations": 18,
      "infeasible_declared": 3,
      "infeasible_total": 8,
-     "usd_per_episode": 0.009,
+     "usd_per_episode": 0.0052,
+     "usd_list_per_episode": 0.009,
      "tokens_in": 54492,
      "tokens_out": 7070,
      "by_family": {
@@ -5221,7 +5228,8 @@
      "violations": 25,
      "infeasible_declared": 4,
      "infeasible_total": 8,
-     "usd_per_episode": 0.0082,
+     "usd_per_episode": 0.0049,
+     "usd_list_per_episode": 0.0082,
      "tokens_in": 49434,
      "tokens_out": 6486,
      "by_family": {
@@ -5269,7 +5277,9 @@
    "started": "2026-12-19 12:18 UTC",
    "episodes": 5,
    "tokens_per_episode": 59990,
-   "usd_total": 0.04,
+   "usd_total": 0.03,
+   "usd_list_total": 0.04,
+   "usd_billed": false,
    "source": "results/smoke_scores.parquet",
    "score": 53.5,
    "scored": 5,
@@ -5285,7 +5295,9 @@
    "started": "2026-12-19 12:19 UTC",
    "episodes": 5,
    "tokens_per_episode": 45092,
-   "usd_total": 0.04,
+   "usd_total": 0.02,
+   "usd_list_total": 0.04,
+   "usd_billed": false,
    "source": "results/smoke_scores.parquet",
    "score": 67.9,
    "scored": 5,
@@ -5301,7 +5313,9 @@
    "started": "2026-12-19 16:19 UTC",
    "episodes": 50,
    "tokens_per_episode": 61153,
-   "usd_total": 0.46,
+   "usd_total": 0.27,
+   "usd_list_total": 0.46,
+   "usd_billed": false,
    "source": "results/dev_scores.parquet",
    "score": 44.4,
    "scored": 45,
@@ -5317,7 +5331,9 @@
    "started": "2026-12-19 16:20 UTC",
    "episodes": 50,
    "tokens_per_episode": 51275,
-   "usd_total": 0.41,
+   "usd_total": 0.26,
+   "usd_list_total": 0.41,
+   "usd_billed": false,
    "source": "results/dev_scores.parquet",
    "score": 43.0,
    "scored": 45,
@@ -5333,7 +5349,9 @@
    "started": "2026-12-22 08:24 UTC",
    "episodes": 100,
    "tokens_per_episode": 61562,
-   "usd_total": 0.9,
+   "usd_total": 0.52,
+   "usd_list_total": 0.9,
+   "usd_billed": true,
    "source": "results/harbor_dev_scores.parquet",
    "score": 47.2,
    "scored": 100,
@@ -5349,7 +5367,9 @@
    "started": "2026-12-22 21:04 UTC",
    "episodes": 100,
    "tokens_per_episode": 52787,
-   "usd_total": 14.45,
+   "usd_total": 7.33,
+   "usd_list_total": 14.45,
+   "usd_billed": true,
    "source": "results/harbor_dev_scores.parquet",
    "score": 56.6,
    "scored": 100,
@@ -5365,7 +5385,9 @@
    "started": "2026-12-22 08:30 UTC",
    "episodes": 100,
    "tokens_per_episode": 55920,
-   "usd_total": 0.82,
+   "usd_total": 0.49,
+   "usd_list_total": 0.82,
+   "usd_billed": true,
    "source": "results/harbor_dev_scores.parquet",
    "score": 43.7,
    "scored": 100,
@@ -5381,11 +5403,342 @@
    "started": "2026-12-22 21:04 UTC",
    "episodes": 100,
    "tokens_per_episode": 35937,
-   "usd_total": 9.99,
+   "usd_total": 5.63,
+   "usd_list_total": 9.99,
+   "usd_billed": true,
    "source": "results/harbor_dev_scores.parquet",
    "score": 57.6,
    "scored": 100,
    "scoring": "v2"
   }
- ]
+ ],
+ "run_setup": {
+  "openai/gpt-6.2-sol": {
+   "effort": "medium",
+   "max_calls": 80,
+   "max_tokens": 1000000,
+   "harness": "harbor",
+   "usd_cap": 1.0,
+   "date": "2026-12-22"
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "effort": "medium",
+   "max_calls": 80,
+   "max_tokens": 1000000,
+   "harness": "harbor",
+   "usd_cap": 1.0,
+   "date": "2026-12-22"
+  },
+  "anthropic/claude-haiku-5-5": {
+   "effort": "medium",
+   "max_calls": 80,
+   "max_tokens": 1000000,
+   "harness": "harbor",
+   "usd_cap": 0.1,
+   "date": "2026-12-22"
+  },
+  "openai/gpt-6-luna": {
+   "effort": "medium",
+   "max_calls": 80,
+   "max_tokens": 1000000,
+   "harness": "harbor",
+   "usd_cap": 0.1,
+   "date": "2026-12-22"
+  }
+ },
+ "failures": {
+  "openai/gpt-6.2-sol": {
+   "rule_breaks_feasible": 3,
+   "feasible": 92,
+   "infeasible_spotted": 8,
+   "infeasible_total": 8,
+   "below_naive": 0,
+   "below_spec": 36,
+   "learning_gain": 48.1
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "rule_breaks_feasible": 5,
+   "feasible": 92,
+   "infeasible_spotted": 8,
+   "infeasible_total": 8,
+   "below_naive": 0,
+   "below_spec": 39,
+   "learning_gain": 49.4
+  },
+  "anthropic/claude-haiku-5-5": {
+   "rule_breaks_feasible": 10,
+   "feasible": 92,
+   "infeasible_spotted": 3,
+   "infeasible_total": 8,
+   "below_naive": 3,
+   "below_spec": 47,
+   "learning_gain": 27.7
+  },
+  "openai/gpt-6-luna": {
+   "rule_breaks_feasible": 17,
+   "feasible": 92,
+   "infeasible_spotted": 4,
+   "infeasible_total": 8,
+   "below_naive": 1,
+   "below_spec": 46,
+   "learning_gain": 22.2
+  }
+ },
+ "headroom": {
+  "openai/gpt-6.2-sol": {
+   "oracle": 92.0,
+   "gap": 34.4,
+   "share_of_oracle": 62.6
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "oracle": 92.0,
+   "gap": 35.4,
+   "share_of_oracle": 61.6
+  },
+  "anthropic/claude-haiku-5-5": {
+   "oracle": 92.0,
+   "gap": 44.8,
+   "share_of_oracle": 51.3
+  },
+  "openai/gpt-6-luna": {
+   "oracle": 92.0,
+   "gap": 48.3,
+   "share_of_oracle": 47.5
+  }
+ },
+ "by_difficulty": {
+  "openai/gpt-6.2-sol": {
+   "easy": {
+    "score": 68.9,
+    "vs_spec": -6.2,
+    "n": 32
+   },
+   "hard": {
+    "score": 59.7,
+    "vs_spec": 29.4,
+    "n": 30
+   },
+   "infeasible": {
+    "score": 0.0,
+    "vs_spec": 0.0,
+    "n": 8
+   },
+   "medium": {
+    "score": 58.7,
+    "vs_spec": 13.7,
+    "n": 30
+   }
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "easy": {
+    "score": 72.3,
+    "vs_spec": -2.9,
+    "n": 32
+   },
+   "hard": {
+    "score": 56.4,
+    "vs_spec": 26.1,
+    "n": 30
+   },
+   "infeasible": {
+    "score": 0.0,
+    "vs_spec": 0.0,
+    "n": 8
+   },
+   "medium": {
+    "score": 55.2,
+    "vs_spec": 10.2,
+    "n": 30
+   }
+  },
+  "anthropic/claude-haiku-5-5": {
+   "easy": {
+    "score": 46.5,
+    "vs_spec": -28.6,
+    "n": 32
+   },
+   "hard": {
+    "score": 52.8,
+    "vs_spec": 22.4,
+    "n": 30
+   },
+   "infeasible": {
+    "score": -8.7,
+    "vs_spec": -8.7,
+    "n": 8
+   },
+   "medium": {
+    "score": 57.3,
+    "vs_spec": 12.2,
+    "n": 30
+   }
+  },
+  "openai/gpt-6-luna": {
+   "easy": {
+    "score": 46.5,
+    "vs_spec": -28.7,
+    "n": 32
+   },
+   "hard": {
+    "score": 47.4,
+    "vs_spec": 17.0,
+    "n": 30
+   },
+   "infeasible": {
+    "score": 0.0,
+    "vs_spec": 0.0,
+    "n": 8
+   },
+   "medium": {
+    "score": 48.7,
+    "vs_spec": 3.6,
+    "n": 30
+   }
+  },
+  "spec_sheet": {
+   "easy": {
+    "score": 75.1,
+    "vs_spec": 0.0,
+    "n": 32
+   },
+   "hard": {
+    "score": 30.3,
+    "vs_spec": 0.0,
+    "n": 30
+   },
+   "infeasible": {
+    "score": 0.0,
+    "vs_spec": 0.0,
+    "n": 8
+   },
+   "medium": {
+    "score": 45.1,
+    "vs_spec": 0.0,
+    "n": 30
+   }
+  }
+ },
+ "difficulty_order": [
+  "easy",
+  "medium",
+  "hard",
+  "infeasible"
+ ],
+ "difficulty": {
+  "dev-0000": "easy",
+  "dev-0001": "hard",
+  "dev-0002": "medium",
+  "dev-0003": "hard",
+  "dev-0004": "infeasible",
+  "dev-0005": "hard",
+  "dev-0006": "infeasible",
+  "dev-0007": "medium",
+  "dev-0008": "easy",
+  "dev-0009": "easy",
+  "dev-0010": "easy",
+  "dev-0011": "easy",
+  "dev-0012": "easy",
+  "dev-0013": "medium",
+  "dev-0014": "medium",
+  "dev-0015": "medium",
+  "dev-0016": "easy",
+  "dev-0017": "easy",
+  "dev-0018": "medium",
+  "dev-0019": "hard",
+  "dev-0020": "medium",
+  "dev-0021": "hard",
+  "dev-0022": "hard",
+  "dev-0023": "medium",
+  "dev-0024": "hard",
+  "dev-0025": "hard",
+  "dev-0026": "easy",
+  "dev-0027": "infeasible",
+  "dev-0028": "hard",
+  "dev-0029": "easy",
+  "dev-0030": "easy",
+  "dev-0031": "hard",
+  "dev-0032": "infeasible",
+  "dev-0033": "hard",
+  "dev-0034": "medium",
+  "dev-0035": "easy",
+  "dev-0036": "medium",
+  "dev-0037": "hard",
+  "dev-0038": "medium",
+  "dev-0039": "medium",
+  "dev-0040": "hard",
+  "dev-0041": "easy",
+  "dev-0042": "hard",
+  "dev-0043": "medium",
+  "dev-0044": "easy",
+  "dev-0045": "easy",
+  "dev-0046": "hard",
+  "dev-0047": "medium",
+  "dev-0048": "medium",
+  "dev-0049": "easy",
+  "dev-0050": "easy",
+  "dev-0051": "easy",
+  "dev-0052": "medium",
+  "dev-0053": "infeasible",
+  "dev-0054": "hard",
+  "dev-0055": "medium",
+  "dev-0056": "infeasible",
+  "dev-0057": "medium",
+  "dev-0058": "easy",
+  "dev-0059": "easy",
+  "dev-0060": "easy",
+  "dev-0061": "medium",
+  "dev-0062": "easy",
+  "dev-0063": "hard",
+  "dev-0064": "hard",
+  "dev-0065": "hard",
+  "dev-0066": "hard",
+  "dev-0067": "easy",
+  "dev-0068": "medium",
+  "dev-0069": "hard",
+  "dev-0070": "easy",
+  "dev-0071": "easy",
+  "dev-0072": "easy",
+  "dev-0073": "easy",
+  "dev-0074": "easy",
+  "dev-0075": "medium",
+  "dev-0076": "hard",
+  "dev-0077": "medium",
+  "dev-0078": "medium",
+  "dev-0079": "hard",
+  "dev-0080": "medium",
+  "dev-0081": "easy",
+  "dev-0082": "hard",
+  "dev-0083": "easy",
+  "dev-0084": "medium",
+  "dev-0085": "medium",
+  "dev-0086": "medium",
+  "dev-0087": "medium",
+  "dev-0088": "medium",
+  "dev-0089": "hard",
+  "dev-0090": "hard",
+  "dev-0091": "easy",
+  "dev-0092": "hard",
+  "dev-0093": "medium",
+  "dev-0094": "hard",
+  "dev-0095": "easy",
+  "dev-0096": "hard",
+  "dev-0097": "infeasible",
+  "dev-0098": "infeasible",
+  "dev-0099": "hard"
+ },
+ "dataset": {
+  "kitchens": 100,
+  "families": {
+   "oven_tuning": 26,
+   "service_schedule": 26,
+   "dough_design": 26,
+   "full_service": 22
+  },
+  "difficulty": {
+   "easy": 32,
+   "medium": 30,
+   "hard": 30,
+   "infeasible": 8
+  }
+ }
 }

@@ -23,6 +23,8 @@ Each invariant from PLAN.md §1, the attack it blocks, and the test that proves 
 | 9091 | net-grade, host loopback | `POST /internal/episodes`, `GET /internal/episodes/{token}` | harness, grader |
 | 9090 | net-grade, host loopback | `POST /grade` | harness scorer |
 
+The eval CLI (`pizzalab-sim eval`) is not a network endpoint: it reads JSON lines on stdin and runs only on the grader or analysis host. Its `hidden` op returns hidden parameters for `dev` kitchens only and refuses other splits (D24).
+
 ## Harbor tasks
 
 The same invariants, as the Harbor tasks meet them (see [decisions.md](decisions.md) D18).

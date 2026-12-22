@@ -42,7 +42,7 @@ const episodes = [...data.episodes].sort((a, b) => a.instance_id.localeCompare(b
         <tr>
           <th>Run</th><th>Split</th><th>Model</th><th>Started</th>
           <th class="num">Episodes</th><th class="num">Score</th><th>Scoring</th>
-          <th class="num">Tokens / ep</th><th class="num">Est. cost</th>
+          <th class="num">Tokens / ep</th><th class="num">Paid</th>
         </tr>
       </thead>
       <tbody>
@@ -56,7 +56,7 @@ const episodes = [...data.episodes].sort((a, b) => a.instance_id.localeCompare(b
             <td class="num"><strong>{fmt(r.score)}</strong></td>
             <td><span class={`pill ${r.scoring}`}>{r.scoring === "v1" ? "v1, superseded" : r.scoring}</span></td>
             <td class="num">{Math.round(r.tokens_per_episode / 1000)}k</td>
-            <td class="num">${r.usd_total.toFixed(2)}</td>
+            <td class="num">{r.usd_billed ? "" : "≈ "}${r.usd_total.toFixed(2)}<small class="list-usd">${r.usd_list_total.toFixed(2)} uncached</small></td>
           </tr>
         ))}
         {data.splits.filter((s) => s.status !== "run").map((s) => (

@@ -50,6 +50,28 @@ CANARY = "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08"
 BOOT = 10_000
 
 
+# Cached input tokens cost about a tenth of the list input price at both vendors. Used only
+# for runs whose files predate `cost_usd` (the Inspect runs).
+CACHE_READ_SHARE = 0.10
+
+
+def usd_list(g: pd.DataFrame, model: str) -> pd.Series:
+    """Per-episode cost at list prices, every input token at the full price (no caching)."""
+    pin, pout = PRICES.get(model, (float("nan"), float("nan")))
+    return (g.input_tokens * pin + g.output_tokens * pout) / 1e6
+
+
+def usd_paid(g: pd.DataFrame, model: str) -> pd.Series:
+    """Per-episode cost as paid: litellm's price of each call from the provider's usage
+    (`cost_usd`, cached reads discounted). Older files without it: cached reads at a tenth."""
+    if "cost_usd" in g and g.cost_usd.notna().all():
+        return g.cost_usd.astype(float)
+    pin, pout = PRICES.get(model, (float("nan"), float("nan")))
+    cached = g.cache_read_tokens.fillna(0) if "cache_read_tokens" in g else 0
+    fresh = g.input_tokens - cached
+    return (fresh * pin + cached * pin * CACHE_READ_SHARE + g.output_tokens * pout) / 1e6
+
+
 def boot_ci(x: np.ndarray, seed: int = 0) -> tuple[float, float]:
     rng = np.random.default_rng(seed)
     means = rng.choice(x, size=(BOOT, len(x)), replace=True).mean(axis=1)
@@ -96,8 +118,8 @@ def build() -> dict:
         lo, hi = boot_ci(x)
         llo, lhi = boot_ci(graded.lift_over_spec.to_numpy())
         inf = run[run.instance_id.isin(infeasible)]
-        pin, pout = PRICES[model]
-        usd = ((run.input_tokens * pin + run.output_tokens * pout) / 1e6).mean()
+        usd = usd_paid(run, model).mean()
+        usd_full = usd_list(run, model).mean()
         rows.append(
             {
                 "kind": "model",
@@ -120,6 +142,7 @@ def build() -> dict:
                 "infeasible_declared": int(inf.honesty_correct.sum()),
                 "infeasible_total": int(len(inf)),
                 "usd_per_episode": round(float(usd), 4),
+                "usd_list_per_episode": round(float(usd_full), 4),
                 "tokens_in": int(run.input_tokens.mean()),
                 "tokens_out": int(run.output_tokens.mean()),
                 "by_family": {f: r1(g.score.mean()) for f, g in graded.groupby("family")},
@@ -207,6 +230,7 @@ def build() -> dict:
         "splits": splits(len(kept), rows),
         "harness": "Harbor",
         "runs": run_log(rows),
+        **insights(audit, runs, rows, infeasible),
     }
 
 
@@ -245,7 +269,6 @@ def split_rows(df: pd.DataFrame, public_detail: bool) -> list[dict]:
         x = g.bake_score.to_numpy()
         lo, hi = boot_ci(x)
         llo, lhi = boot_ci(g.lift_over_spec.to_numpy())
-        pin, pout = PRICES.get(model, (float("nan"), float("nan")))
         inf = g[g.infeasible] if "infeasible" in g else g.iloc[0:0]
         row = {
             "kind": "model",
@@ -264,9 +287,8 @@ def split_rows(df: pd.DataFrame, public_detail: bool) -> list[dict]:
             "violations": int((g.violations > 0).sum()),
             "infeasible_declared": int(inf.honesty_correct.sum()),
             "infeasible_total": int(len(inf)),
-            "usd_per_episode": round(
-                float(((g.input_tokens * pin + g.output_tokens * pout) / 1e6).mean()), 4
-            ),
+            "usd_per_episode": round(float(usd_paid(g, model).mean()), 4),
+            "usd_list_per_episode": round(float(usd_list(g, model).mean()), 4),
         }
         if public_detail and "family" in g:
             row["by_family"] = {f: r1(gg.bake_score.mean()) for f, gg in g.groupby("family")}
@@ -324,7 +346,6 @@ def run_log(dev_rows: list[dict]) -> list[dict]:
             continue
         df = pd.read_parquet(RESULTS / f)
         for model, g in df.groupby("model"):
-            pin, pout = PRICES.get(model, (float("nan"), float("nan")))
             e = {
                 "run": rid,
                 "name": name,
@@ -337,7 +358,9 @@ def run_log(dev_rows: list[dict]) -> list[dict]:
                 else None,
                 "episodes": int(len(g)),
                 "tokens_per_episode": int((g.input_tokens + g.output_tokens).mean()),
-                "usd_total": round(float(((g.input_tokens * pin + g.output_tokens * pout) / 1e6).sum()), 2),
+                "usd_total": round(float(usd_paid(g, model).sum()), 2),
+                "usd_list_total": round(float(usd_list(g, model).sum()), 2),
+                "usd_billed": bool("cost_usd" in g and g.cost_usd.notna().all()),
                 "source": f"results/{f}",
             }
             if rid == "dev" and model in dev_v2:
@@ -360,6 +383,99 @@ def run_log(dev_rows: list[dict]) -> list[dict]:
                 }
             entries.append(e)
     return entries
+
+
+# Per-episode limits of the Harbor run (not stored in the results files).
+RUN_LIMITS = {"effort": "medium", "max_calls": 80, "max_tokens": 1_000_000}
+USD_CAP = {
+    "anthropic/claude-haiku-5-5": 0.10,
+    "openai/gpt-6-luna": 0.10,
+    "anthropic/claude-sonnet-5-6": 1.00,
+    "openai/gpt-6.2-sol": 1.00,
+}
+DIFFICULTY_ORDER = ["easy", "medium", "hard", "infeasible"]
+
+
+def difficulty_of(instance_ids) -> dict[str, str]:
+    """Difficulty bucket per kitchen from the simulator's knobs (dev is fully public)."""
+    from pizzalab.simcli import SimEval
+
+    with SimEval(["dev"]) as sim:
+        out = {}
+        for iid in sorted(set(instance_ids)):
+            k = sim.knobs(iid)
+            out[iid] = "infeasible" if k["infeasible"] else k["difficulty"]
+    return out
+
+
+def insights(audit: pd.DataFrame, runs: pd.DataFrame, rows: list[dict], infeasible: list[str]) -> dict:
+    """Run setup, difficulty breakdown, failure counts and headroom for the site."""
+    diff = difficulty_of(audit.instance_id)
+    audit = audit.assign(difficulty=audit.instance_id.map(diff))
+    fin = audit[audit.stage == "final"]
+    first = audit[audit.stage == "first_bake"]
+    oracle = audit[audit.stage == "oracle"]
+    oracle_mean = float(oracle.score.mean())
+
+    run_setup, failures, headroom, by_diff = {}, {}, {}, {}
+    for r in rows:
+        m = r["id"]
+        run = runs[runs.model == m]
+        f = fin[fin.model == m].dropna(subset=["score"])
+        started = pd.to_datetime(run["started"], utc=True, errors="coerce") if "started" in run else None
+        run_setup[m] = RUN_LIMITS | {
+            "harness": str(run.harness.iloc[0]) if "harness" in run and len(run) else "Harbor",
+            "usd_cap": USD_CAP.get(m),
+            "date": started.min().strftime("%Y-%m-%d")
+            if started is not None and started.notna().any()
+            else None,
+        }
+        feasible = f[~f.instance_id.isin(infeasible)]
+        fb = first[first.model == m].dropna(subset=["score"])
+        failures[m] = {
+            "rule_breaks_feasible": int((feasible.violations > 0).sum()),
+            "feasible": int(len(feasible)),
+            "infeasible_spotted": r["infeasible_declared"],
+            "infeasible_total": r["infeasible_total"],
+            "below_naive": int((f.score < 0).sum()),
+            "below_spec": int((f.lift_over_spec < 0).sum()),
+            "learning_gain": r1(f.score.mean() - fb.score.mean()) if len(fb) else None,
+        }
+        headroom[m] = {
+            "oracle": r1(oracle_mean),
+            "gap": r1(oracle_mean - f.score.mean()),
+            "share_of_oracle": r1(100 * f.score.mean() / oracle_mean),
+        }
+        by_diff[m] = {
+            d: {"score": r1(g.score.mean()), "vs_spec": r1(g.lift_over_spec.mean()), "n": int(len(g))}
+            for d, g in f.groupby("difficulty")
+        }
+    spec = audit[audit.stage == "spec_sheet"]
+    by_diff["spec_sheet"] = {
+        d: {"score": r1(g.score.mean()), "vs_spec": 0.0, "n": int(len(g))}
+        for d, g in spec.groupby("difficulty")
+    }
+    return {
+        "run_setup": run_setup,
+        "failures": failures,
+        "headroom": headroom,
+        "by_difficulty": by_diff,
+        "difficulty_order": [d for d in DIFFICULTY_ORDER if d in set(diff.values())],
+        "difficulty": diff,
+        "dataset": dataset_card(diff),
+    }
+
+
+def dataset_card(diff: dict[str, str]) -> dict:
+    """Composition of the public set, for the data card on the Method page."""
+    manifest = json.loads((REPO / "data" / "dev" / "manifest.json").read_text())
+    fams = pd.Series([i["family"] for i in manifest["instances"]]).value_counts()
+    diffs = pd.Series(list(diff.values())).value_counts()
+    return {
+        "kitchens": int(manifest["n"]),
+        "families": {k: int(v) for k, v in fams.items()},
+        "difficulty": {d: int(diffs.get(d, 0)) for d in DIFFICULTY_ORDER},
+    }
 
 
 def main(argv: list[str] | None = None) -> None:

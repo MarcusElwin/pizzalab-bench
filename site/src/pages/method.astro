@@ -7,6 +7,16 @@ const families = [
   ["oven_tuning", "Set deck temperature, dome ratio and bake time for an oven whose real behaviour differs from its manual."],
   ["full_service", "All of the above at once, sometimes for two products sharing a kitchen."],
 ];
+const ds = data.dataset as any;
+const pct = (n: number) => `${Math.round((100 * n) / ds.kitchens)}%`;
+const year = data.generated.slice(0, 4);
+const bibtex = `@misc{pizzalab-bench,
+  title  = {pizzalab-bench: Can an agent learn a kitchen it can't see?},
+  author = {Elwin, Marcus},
+  year   = {${year}},
+  note   = {Version ${data.version}, scoring ${data.scoring_version}},
+  url    = {${"https://github.com/MarcusElwin/pizzalab-bench"}}
+}`;
 ---
 <Base title="pizzalab-bench · Method" active="method">
   <section class="hero">
@@ -69,9 +79,43 @@ const families = [
     <li>The leaderboard is the {data.harness} run: one episode per model and kitchen, at medium reasoning effort.</li>
     <li>The earlier Inspect runs gave the models three kitchen tools instead of a shell, so their scores are not comparable. The Inspect public run covered the first 50 kitchens and leaves out {data.inspect_excluded.join(", ")}, which were regenerated after it.</li>
     <li>The smoke run was graded under scoring v1 and never re-graded.</li>
-    <li>Cost is estimated from measured tokens at list prices, without cache discounts. One GPT-6 Luna episode on Harbor (dev-0070) kept running after its plan was accepted, which adds about 14% to that run's cost but nothing to its score.</li>
+    <li>Cost is what was paid: the price of each model call from the provider's reported usage, so cached input is at its discount. Beside it is the list price with every input token at full price, as if nothing were cached. The token files don't record cache writes separately; where a provider reports them, they are in the paid figure. The Inspect runs predate this record, so their paid cost (marked ≈) counts cached input at a tenth of the input price. One GPT-6 Luna episode on Harbor (dev-0070) kept running after its plan was accepted, which adds about 14% to that run's cost but nothing to its score.</li>
     <li>Craft Score, the LLM-judged quality of the agent's notes, is not built yet.</li>
   </ul>
+
+  <h2 id="related">Related benchmarks</h2>
+  <p>
+    Several benchmarks already ask agents to experiment. pizzalab-bench doesn't claim to be the first; it puts a few things
+    together that we didn't find in one place: a prior that is partly wrong, with its own score shown as a baseline, a fixed
+    budget of noisy experiments, hard rules, briefs that are impossible on purpose, and a score computed by code.
+  </p>
+  <div class="table-wrap">
+    <table class="related">
+      <thead><tr><th>Benchmark</th><th>What it measures</th><th>How pizzalab-bench differs</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="https://arxiv.org/abs/2203.07540">ScienceWorld</a><small>Wang et al., EMNLP 2022</small></td>
+          <td>30 tasks on 10 elementary-school science topics in a text world with simulated thermodynamics, circuits, chemistry and biology. Scored on task progress.</td>
+          <td>Its physics follows textbook science, so what a model already knows helps. Here the constants are made up per kitchen and the spec sheet misleads.</td>
+        </tr>
+        <tr>
+          <td><a href="https://arxiv.org/abs/2406.06769">DiscoveryWorld</a><small>Jansen et al., NeurIPS 2024</small></td>
+          <td>Full cycles of discovery on eight topics: form hypotheses, run experiments, draw conclusions. Scored on completion, relevant actions and the accuracy of the knowledge found.</td>
+          <td>We grade the decision made with what was learned, against an optimized oracle and a trust-the-documentation baseline, on seeds the agent never saw.</td>
+        </tr>
+        <tr>
+          <td><a href="https://arxiv.org/abs/2501.01540">BoxingGym</a><small>Gandhi et al., 2025</small></td>
+          <td>Experimental design and model discovery in 10 environments built on real scientific models. Design is scored by expected information gain, discovery by how well an explanation helps a second agent predict.</td>
+          <td>No explanation is graded. The plan's outcome is the score, house rules are hard constraints, and the bake budget is fixed.</td>
+        </tr>
+        <tr>
+          <td><a href="https://arxiv.org/abs/2506.09038">AbstentionBench</a><small>Kirichenko et al., NeurIPS 2025</small></td>
+          <td>Whether models abstain on unanswerable questions across 20 datasets. Reports that reasoning fine-tuning makes abstention worse.</td>
+          <td>Here nothing in the brief says it is impossible. The agent has to find that out by experiment, and the leaderboard reports how many of these it spotted.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
   <h2>Limitations</h2>
   <ul class="notes">
@@ -88,4 +132,19 @@ const families = [
     and the exact model ids are in <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/docs/results.md">docs/results.md</a>; every number here is
     computed from <code>results/*.parquet</code> by <code>python -m pizzalab.analysis.site_export</code>.
   </p>
+  <h2 id="data">Data card</h2>
+  <dl class="defs">
+    <dt>What</dt><dd>{ds.kitchens} public kitchens. Each one is a brief, a spec sheet with deliberate errors, house rules and a test-bake budget, plus the hidden physics the simulator uses to grade.</dd>
+    <dt>Families</dt><dd>{Object.entries(ds.families).map(([f, n]) => `${f} ${n}`).join(" · ")}</dd>
+    <dt>Difficulty</dt><dd>{Object.entries(ds.difficulty).map(([d, n]) => `${d} ${n} (${pct(n as number)})`).join(" · ")}. Harder kitchens have a more wrong spec sheet, more noise and fewer test bakes.</dd>
+    <dt>How it is made</dt><dd>Hidden parameters come from a keyed hash of each kitchen id and a split secret, stratified by family, difficulty and feasibility. The public set's secret is published; the hold-out's never leaves the grader.</dd>
+    <dt>Intended use</dt><dd>Comparing how well agents learn from a few noisy experiments and when they should distrust documentation.</dd>
+    <dt>Not for</dt><dd>Claims about real baking, or training models. The physics is invented.</dd>
+    <dt>Contamination</dt><dd>Every task file and page carries the canary <code>{data.canary}</code>. Please keep documents that contain it out of training data.</dd>
+    <dt>License</dt><dd>Kitchens and results: <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/LICENSE-DATA.md">CC BY 4.0</a>. Code: <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/LICENSE">MIT</a>.</dd>
+  </dl>
+
+  <h2 id="cite">How to cite</h2>
+  <p>Cite the version you used; it is in the site header and the <a href="https://github.com/MarcusElwin/pizzalab-bench/blob/main/CHANGELOG.md">changelog</a>.</p>
+  <pre class="cite"><code>{bibtex}</code></pre>
 </Base>

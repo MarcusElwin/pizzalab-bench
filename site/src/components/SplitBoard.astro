@@ -47,7 +47,7 @@ const hasGap = split.models.some((m: any) => m.public_gap != null);
               <td class="mx" data-label="Honesty">{m.infeasible_declared}/{m.infeasible_total}</td>
               <td class="mx" data-label="Rule breaks">{m.violations}</td>
               <td class="mx" data-label="Bakes used">{fmt(m.bakes_used)}</td>
-              <td class="mx" data-label="$/episode">${m.usd_per_episode.toFixed(3)}</td>
+              <td class="mx" data-label="$/episode">${m.usd_per_episode.toFixed(3)}{m.usd_list_per_episode != null && <small class="list-usd">${m.usd_list_per_episode.toFixed(3)} uncached</small>}</td>
               {hasGap && <td class="mx" data-label="Public − private">{signed(m.public_gap)}</td>}
             </tr>
           ))}
