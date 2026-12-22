@@ -26,7 +26,7 @@ that, and does not exist yet. Each kitchen was run only once.
 
 - **Astra and Opus are tied at the top.** Kitchen by kitchen, Astra leads Opus by 1.7
   points (95% interval −1.8 to 5.1). Both are clearly ahead of the rest: Opus leads
-  Sol by 10.3 (5.5 to 15.0) and Sonnet by 11.2 (6.1 to 16.5). Most of their gain is in
+  Sol by 10.3 (5.6 to 15.1) and Sonnet by 11.2 (6.1 to 16.5). Most of their gain is in
   timing and fermentation, the parts that depend on the hidden physics: Astra earns
   0.50 and 0.61 there and Opus 0.48 and 0.61, against 0.34 and 0.46 for Sol.
 - **Then two more tied pairs.** Kitchen by kitchen, Sol leads Sonnet by 0.9 points (95%
