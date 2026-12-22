@@ -15,6 +15,7 @@ PRICES: dict[str, tuple[float, float]] = {
     "anthropic/claude-sonnet-5-5": (2.0, 10.0),
     "anthropic/claude-sonnet-5-6": (2.0, 10.0),
     "anthropic/claude-opus-5-5": (4.0, 20.0),
+    "anthropic/claude-opus-5-6": (4.0, 20.0),
     "anthropic/claude-fable-5-2": (8.0, 40.0),
     "openai/gpt-6.2-sol": (2.0, 10.0),
     "openai/gpt-6.3-astra": (8.0, 40.0),

@@ -5,8 +5,12 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
-## 0.4.1
+## 0.5.1
 - Plan: new milestone M11, publish the 100 public kitchens on Hugging Face.
+
+## 0.5.0
+- Results: Claude Opus 5.6 on the 100 public kitchens. It leads the leaderboard with 67.9.
+- Website: Opus 5.6 in every chart and on the Examples page.
 
 ## 0.4.0
 - Removed the Inspect harness: its tasks, tools, scorer, smoke runner, sandbox file and dependency. Harbor is the only way to run a model. The Inspect results from 19 December stay in `results/` and on the Runs page.
