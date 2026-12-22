@@ -21,7 +21,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
 ---
 <Base title="pizzalab-bench · Leaderboard" active="home">
   <section class="hero">
-    <span class="badge">v{data.version} · scoring {data.scoring_version} · public set · {data.instances} kitchens · {data.harness}</span>
+    <span class="badge">Preview · public set · {data.instances} kitchens</span>
     <h1>Can an agent learn a kitchen it can't see?</h1>
     <p class="lede">
       Each pizzalab-bench task is a fictional pizzeria with hidden physics: flour, yeast, fridge and oven. The agent
@@ -73,16 +73,8 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
       <button type="button" data-set-scale="spec" aria-pressed="false">vs spec sheet</button>
     </div>
   </div>
-  <p class="note s-raw">
-    <strong>Raw Bake Score</strong>: 0 is the naive recipe, 100 is the oracle (it can go above 100). Mean over{" "}
-    {data.instances} public kitchens, 5 grading seeds each, with a 95% bootstrap interval. The striped rows are
-    reference plans, not models; the dashed one is the spec-sheet plan, the bar to clear.
-  </p>
-  <p class="note s-spec">
-    <strong>Points vs spec sheet</strong>: raw Bake Score minus the spec-sheet plan's, kitchen by kitchen. 0 means the
-    model did no better than a baker who trusted the spec sheet and ran no test bakes; above 0, its test bakes paid
-    off. 95% bootstrap interval over kitchens.
-  </p>
+  <p class="note s-raw">0 = naive recipe, 100 = oracle. Mean of {data.instances} kitchens with 95% intervals. Striped rows are reference plans; the dashed one is the bar to clear.</p>
+  <p class="note s-spec">Raw score minus the spec-sheet plan's, kitchen by kitchen. Above 0, the model's test bakes paid off.</p>
   <div class="board-wrap">
     <table class="board">
       <thead>
@@ -148,39 +140,34 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     On their first bake, the models score {fmt(Math.min(...firstBakes), 0)} to {fmt(Math.max(...firstBakes), 0)}.
   </div>
   <p class="note">
-    These are results on the public set. Its kitchens and oracle plans are published, so a model may have seen them. The
-    private hold-out, which has not been run yet, is the check on that. The models ran on {data.harness} with a shell, Python and the <code>kitchen</code> command, one run
-    per kitchen.{data.excluded.length > 0 && ` Kitchens ${data.excluded.join(", ")} were regenerated after these runs and are left out for every row.`}{" "}Craft Score (LLM-judged) is not built yet. <a href="/runs/">See every run and episode →</a>
+    Public set: its kitchens are published, so a model may have seen them; the private hold-out will check that.{" "}
+    <a href="/runs/">Every run and episode</a> · <a href="/method/#notes">Notes and limitations</a>
   </p>
   </div>
 
   <h2>Where the scores sit <span class="h-tag">public set</span></h2>
   <figure class="chart">
     <div id="chart-board"></div>
-    <figcaption>Mean score with 95% bootstrap interval. Dashed line: spec-sheet plan.</figcaption>
+    <figcaption>Dashed line: spec-sheet plan.</figcaption>
   </figure>
 
   <h2>Score vs cost <span class="h-tag">public set</span></h2>
-  <p class="note">
-    The Pareto frontier: a model is on it if no other model scores at least as well for less. Cost is the estimated
-    dollars per episode from measured tokens at list prices.
-  </p>
   <figure class="chart">
     <div id="chart-pareto"></div>
-    <figcaption>Each dot is a model; the step line joins the frontier. Dashed line: spec-sheet plan, which costs no model calls.</figcaption>
+    <figcaption>The step line is the Pareto frontier: no other model scores more for less. Cost is estimated from measured tokens at list prices.</figcaption>
   </figure>
 
   <h2>By task family <span class="h-tag">public set</span></h2>
   <figure class="chart">
     <div id="chart-family"></div>
-    <figcaption>Dots: models. Red tick: spec-sheet plan for that family.</figcaption>
+    <figcaption>Red tick: spec-sheet plan for that family.</figcaption>
   </figure>
 
   <h2>Kitchen by kitchen <span class="h-tag">public set</span></h2>
   <figure class="chart">
     <div id="chart-episodes"></div>
-    <figcaption class="s-raw">Each dot is one final plan. Above the diagonal, it beat the spec-sheet plan.</figcaption>
-    <figcaption class="s-spec">Each dot is one final plan. Above the line, it beat the spec-sheet plan.</figcaption>
+    <figcaption class="s-raw">Above the diagonal, the model beat the spec-sheet plan.</figcaption>
+    <figcaption class="s-spec">Above the line, the model beat the spec-sheet plan.</figcaption>
   </figure>
 </Base>
 

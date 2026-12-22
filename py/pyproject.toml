@@ -1,6 +1,6 @@
 [project]
 name = "pizzalab"
-version = "0.1.0"
+version = "0.1.1"
 description = "Pizza Lab: an LLM agent benchmark with hidden physics"
 requires-python = ">=3.12"
 dependencies = [

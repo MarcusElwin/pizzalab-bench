@@ -58,10 +58,10 @@ def boot_ci(x: np.ndarray, seed: int = 0) -> tuple[float, float]:
 
 
 def bench_version() -> str:
-    """Package version from py/pyproject.toml; `-dev` until the v0.1 tag (PLAN.md M10)."""
+    """Package version from py/pyproject.toml, raised by every PR (CHANGELOG.md)."""
     text = (REPO / "py" / "pyproject.toml").read_text()
     v = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M).group(1)
-    return f"{v}-dev"
+    return v
 
 
 def r1(v) -> float | None:
