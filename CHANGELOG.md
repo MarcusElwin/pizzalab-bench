@@ -5,14 +5,23 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
-## 0.3.1
+## 0.4.1
 - Plan: new milestone M11, publish the 100 public kitchens on Hugging Face.
+
+## 0.4.0
+- Removed the Inspect harness: its tasks, tools, scorer, smoke runner, sandbox file and dependency. Harbor is the only way to run a model. The Inspect results from 19 December stay in `results/` and on the Runs page.
+- `pizzalab.cost` holds the prices and the cost estimate, which now uses the measured token use of the public Harbor runs.
 
 ## 0.3.0
 - Website: the leaderboard is on the first screen (smaller headline, no stat tiles), with fewer columns by default and a "More columns" switch.
 - Website: each model's run details (date, harness, effort, call, token and dollar caps) on the leaderboard.
 - Website: new "Headroom" and "Where models fail" sections (scores by difficulty, rule breaks, infeasible kitchens recognised).
 - Website: data card and how to cite on the Method page.
+- Website: every chart has an expand button (tap the chart on a phone) that opens it full screen.
+- Website: "Why this benchmark" on the home page and a related-benchmarks comparison on the Method page.
+- Website: new Examples page walking through an easy, a medium and a hard public kitchen with every model's test bakes (`pizzalab.analysis.examples_export`). The eval CLI gains a dev-only `hidden` op for it (D24).
+- Website: cost per episode is what was paid (cached input at its discount), with the uncached list price beside it, on the leaderboard, the score-vs-cost chart and the Runs page (D25).
+- Website: models' notes on the Examples page render their Markdown tables and lists; any HTML in them stays inert text.
 - License: MIT for the code, CC BY 4.0 for the kitchens and results (`LICENSE`, `LICENSE-DATA.md`).
 
 ## 0.2.0

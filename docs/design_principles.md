@@ -79,5 +79,5 @@ come with 95% bootstrap intervals. (D15)
 
 ## 12. Ask before spending money
 
-Paid runs through `pizzalab.smoke` print a cost estimate and wait for a yes.
+Paid runs through `pizzalab.harbor_run` print a cost estimate and wait for a yes.
 They refuse to start above `PIZZALAB_MAX_USD`, 500 by default.

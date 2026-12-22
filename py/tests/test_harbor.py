@@ -60,8 +60,8 @@ def test_non_dev_tasks_name_the_secret_but_never_hold_it(tmp_path, monkeypatch):
 def test_leaderboard_models_have_a_price():
     import litellm
 
+    from pizzalab.cost import PRICES
     from pizzalab.harbor_agent import register_new_models
-    from pizzalab.smoke import PRICES
 
     register_new_models()
     for name in ("anthropic/claude-sonnet-5-6", "openai/gpt-6.2-sol"):

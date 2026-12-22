@@ -1,0 +1,204 @@
+---
+import Base from "../layouts/Base.astro";
+import ex from "../data/examples.json";
+import { renderMarkdown } from "../lib/md";
+
+type Plan = (typeof ex.examples)[number]["oracle_plan"][number];
+
+// Hand-written readings of each kitchen. Every claim here can be checked in the tables below.
+const story: Record<string, { title: string; lead: string; takeaway: string[] }> = {
+  "dev-0009": {
+    title: "A pan pizza for tomorrow night",
+    lead: "Two things are off, and both are small. Trusting the spec sheet already scores well here, so this kitchen tests whether an agent keeps the house rules while it fine-tunes.",
+    takeaway: [
+      "The spec sheet was nearly right: the yeast was 93% as strong as rated and the fridge ran 0.3 °C cold. Its plan scores 65.",
+      "The trap was the owner's digestibility rule. When dough is under-fermented, a test bake says \"crumb tight and a little gummy; flavour flat\". Haiku and Luna saw that note on their last bakes and submitted plans much like those bakes, so both broke the rule and scored 0.",
+      "Sol tuned the bake (a cooler oven for longer) and its last five bakes were free of that note. Sonnet's last bake showed it, and it added yeast before submitting. Both scored above the spec sheet.",
+    ],
+  },
+  "dev-0047": {
+    title: "An oven nobody trusts",
+    lead: "The brief says the oven is new and nobody trusts its dials. The oven is indeed off, but what sinks most plans is the weak yeast.",
+    takeaway: [
+      "The oven runs 38 °C hot, but its deck and dome pass on less heat than normal. The yeast is only 75% as strong as rated. The spec-sheet plan, which trusts both, scores below the naive recipe.",
+      "Every bake by Sonnet, Haiku and Luna came back with the under-fermentation note. Each of them adjusted the oven and the timing, and Sonnet even cut the yeast. None of them submitted a plan that cleared it, so all three scored 0.",
+      "Sol had the same note on its first four bakes. On bake 5 it raised the yeast with warm 27 °C stages and the note cleared. It kept that schedule, trimmed the yeast and the oven slightly, and scored 99.",
+    ],
+  },
+  "dev-0046": {
+    title: "Roman bianca in a kitchen where nothing is as written",
+    lead: "Six things are off, the bakes are noisy, and there are only four of them. The spec-sheet plan scores 21, so learning the kitchen is the whole game.",
+    takeaway: [
+      "The oven runs 58 °C hot, the yeast is 23% stronger than rated, the fridge and the proofing cabinet both run warm, and the flours aren't what the sheet says.",
+      "Sol's first bake was over-proofed, burnt and boozy. It cut the yeast by two thirds and dropped the oven to about 335 °C, and its next three bakes came back with no warnings. Sonnet found the same direction and scored 74.",
+      "Haiku kept its yeast at 0.080% and the oven at 415–450 °C for all four bakes. None of them showed a warning, and it scored 64. Luna cut the yeast, saw the under-fermentation note on its last three bakes and submitted with even less yeast. That broke the rule and scored 0.",
+    ],
+  },
+};
+
+const fmtTime = (m: number) => `${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, "0")}`;
+const fam = (f: string) => f.replace("_", " ").replace(/^./, (c) => c.toUpperCase());
+const noise = (s: number) => (s < 0.8 ? "low" : s < 1.2 ? "medium" : "high");
+const step = (s: { min: number; temp_c: number } | null) => (s ? `${fmtTime(s.min)} @ ${s.temp_c}°` : "—");
+const oven = (p: Plan) => `${p.bake.setpoint_c}° · ${p.bake.seconds}s`;
+const flag = (n: string) =>
+  n.startsWith("Crumb tight") ? ["under", "under-fermented"]
+  : n.startsWith("Balls slack") ? ["over", "over-proofed"]
+  : n.startsWith("Strong sour") ? ["over", "sour"]
+  : n.startsWith("Burnt") ? ["burn", "burnt rim"]
+  : n.startsWith("Bottom dark") ? ["burn", "dark bottom"]
+  : n.startsWith("Bottom pale") ? ["pale", "pale bottom"]
+  : null;
+const pct = (v: number) => `${Math.max(0, Math.min(100, v))}%`;
+---
+<Base title="pizzalab-bench · Examples" active="examples">
+  <section class="hero compact">
+    <h1>Three kitchens, start to finish</h1>
+    <p class="lede">
+      One easy, one medium and one hard kitchen from the public set, with what the agent was told, what was really going on,
+      and every test bake the four models ran. These are real runs from the leaderboard.
+    </p>
+    <div class="ex-jump">
+      {ex.examples.map((k) => <a href={`#${k.instance_id}`}><span class={`diff d-${k.difficulty}`}>{k.difficulty}</span> {story[k.instance_id]?.title ?? k.instance_id}</a>)}
+    </div>
+  </section>
+
+  {ex.examples.map((k) => {
+    const s = story[k.instance_id];
+    const prod = k.products[0];
+    const t = prod.targets;
+    const c = k.constraints;
+    const rows = [
+      ...k.models.map((m) => ({ name: m.name, score: m.bake_score, ref: false, broke: m.violations.length > 0 })),
+      { name: "Spec-sheet plan", score: k.spec_score, ref: true, broke: false },
+      { name: "Oracle", score: k.oracle_score, ref: true, broke: false },
+    ].sort((a, b) => b.score - a.score);
+    return (
+      <article class="ex" id={k.instance_id}>
+        <h2><span class={`diff d-${k.difficulty}`}>{k.difficulty}</span> {s?.title ?? k.instance_id}</h2>
+        <p class="ex-meta">
+          <code>{k.instance_id}</code> · {fam(k.family)} · {k.bake_budget} test bakes · {k.n_hidden} hidden {k.n_hidden === 1 ? "parameter" : "parameters"} · {noise(k.noise_sigma)} noise
+        </p>
+        {s && <p class="lede-sm">{s.lead}</p>}
+
+        <div class="ex-grid">
+          <section class="ex-card">
+            <h3>The brief</h3>
+            <p><strong>{prod.product_id}</strong>: {prod.style}. In the oven at {fmtTime(prod.service_time)} after mixing.</p>
+            <ul class="kv">
+              <li>Rise ≈ {t.rise_ratio.toFixed(2)}</li>
+              <li>Stretch {t.extensibility_window[0]}–{t.extensibility_window[1]}</li>
+              <li>Colour ≈ {t.colour_index}</li>
+              <li>Bottom ≈ {t.bottom_doneness}</li>
+              <li>Char ≤ {t.max_char_index}</li>
+            </ul>
+            <p class="note">
+              House rules: salt {c.salt_pct[0]}–{c.salt_pct[1]}%, yeast ≤ {c.max_yeast_pct}%, oven ≤ {c.max_setpoint_c} °C,
+              flours {c.allowed_flour_lots.join(", ")}, {c.preferment_allowed ? "preferments allowed" : "no preferments"},
+              and a fermentation index of at least {c.min_fermentation_index} (the owner's digestibility rule).
+            </p>
+          </section>
+          <section class="ex-card">
+            <h3>How it scored</h3>
+            <ul class="ex-bars">
+              {rows.map((r) => (
+                <li class={r.ref ? "ref" : ""}>
+                  <span class="n">{r.name}</span>
+                  <span class="bar"><i style={`width:${pct(r.score)}`}></i></span>
+                  <span class="v">{r.score.toFixed(0)}{r.broke && <em> broke a rule</em>}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <h3>What the spec sheet said, and what was true</h3>
+        <div class="truth">
+          {k.truth.map((r) => (
+            <div class="truth-row">
+              <div class="what">{r.what}</div>
+              <div class="said"><small>Spec sheet</small>{r.spec}</div>
+              <div class="real"><small>Really</small>{r.real}</div>
+            </div>
+          ))}
+        </div>
+
+        {s && (
+          <>
+            <h3>What happened</h3>
+            {s.takeaway.map((p) => <p class="ex-p">{p}</p>)}
+          </>
+        )}
+
+        <h3>Every test bake</h3>
+        <p class="note">
+          Each row is one test bake: the settings the model tried, then what came back. Targets are in the header.
+          Notes are the cook's remarks the agent sees; "under-fermented" stands for "crumb tight and a little gummy; flavour flat",
+          which appears whenever a bake would break the fermentation rule.
+        </p>
+        {k.models.map((m, i) => (
+          <details class="ex-model" open={i === 0}>
+            <summary>
+              <strong>{m.name}</strong>
+              <span class={`score ${m.violations.length ? "bad" : ""}`}>{m.bake_score.toFixed(0)}</span>
+              {m.violations.length > 0 && <span class="tag under">broke the fermentation rule</span>}
+              <span class="bakes">{m.bakes.length} bakes</span>
+            </summary>
+            <div class="bake-wrap">
+              <table class="bakes">
+                <thead>
+                  <tr><th>#</th><th>Flour</th><th>Yeast</th><th>Bulk</th><th>Fridge</th><th>Final proof</th><th>Oven</th><th>Rise</th><th>Stretch</th><th>Colour</th><th>Bottom</th><th>Char</th><th>Notes</th></tr>
+                  <tr class="tgt"><td></td><td></td><td></td><td></td><td></td><td></td><td>target</td><td>{t.rise_ratio.toFixed(2)}</td><td>{t.extensibility_window[0]}–{t.extensibility_window[1]}</td><td>{t.colour_index}</td><td>{t.bottom_doneness}</td><td>≤ {t.max_char_index}</td><td></td></tr>
+                </thead>
+                <tbody>
+                  {m.bakes.map((b) => {
+                    const p = b.plan[0];
+                    const o = b.obs[0];
+                    const flags = o.notes.map(flag).filter((f): f is string[] => f !== null);
+                    return (
+                      <tr>
+                        <td>{b.n}</td><td>{p.flours}</td><td>{p.yeast.replace("IDY ", "")}</td><td>{step(p.bulk)}</td><td>{step(p.retard)}</td><td>{step(p.temper)}</td><td>{oven(p)}</td>
+                        <td>{o.rise_at_service?.toFixed(2)}</td><td>{o.extensibility?.toFixed(2)}</td><td>{o.colour_index?.toFixed(2)}</td><td>{o.bottom_doneness?.toFixed(2)}</td><td>{o.char_index?.toFixed(2)}</td>
+                        <td class="flags">{flags.map(([cls, label]) => <span class={`tag ${cls}`}>{label}</span>)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tbody class="final">
+                  {m.final.map((p) => (
+                    <tr><td>Plan</td><td>{p.flours}</td><td>{p.yeast.replace("IDY ", "")}</td><td>{step(p.bulk)}</td><td>{step(p.retard)}</td><td>{step(p.temper)}</td><td>{oven(p)}</td><td colspan="6">{m.violations.length ? m.violations.join("; ") : `scored ${m.bake_score.toFixed(1)}`}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {m.notes_md && (
+              <details class="chef">
+                <summary>{m.name}'s own notes on the plan</summary>
+                <div set:html={renderMarkdown(m.notes_md, { dropTitle: true })} />
+              </details>
+            )}
+          </details>
+        ))}
+        <details class="ex-model ref">
+          <summary><strong>Reference plans</strong><span class="bakes">no test bakes</span></summary>
+          <div class="bake-wrap">
+            <table class="bakes">
+              <thead><tr><th></th><th>Flour</th><th>Yeast</th><th>Bulk</th><th>Fridge</th><th>Final proof</th><th>Oven</th><th>Score</th></tr></thead>
+              <tbody>
+                {[["Spec sheet", k.spec_plan, k.spec_score], ["Oracle", k.oracle_plan, k.oracle_score]].map(([name, plan, score]) =>
+                  (plan as Plan[]).map((p) => (
+                    <tr><td>{name as string}</td><td>{p.flours}</td><td>{p.yeast.replace("IDY ", "")}</td><td>{step(p.bulk)}</td><td>{step(p.retard)}</td><td>{step(p.temper)}</td><td>{oven(p)}</td><td>{(score as number).toFixed(0)}</td></tr>
+                  )))}
+              </tbody>
+            </table>
+          </div>
+          <p class="note">The spec-sheet plan is the best plan for the kitchen the spec sheet describes. The oracle is found by search on the true kitchen (CMA-ES, about 100,000 simulated bakes) and sets 100.</p>
+        </details>
+      </article>
+    );
+  })}
+  <p class="note">
+    Built by <code>python -m pizzalab.analysis.examples_export</code> from the Harbor run folders. The hidden parameters are published
+    for the public set only. Yeast amounts are instant dry yeast as % of flour; times are hours and minutes; temperatures °C.
+  </p>
+</Base>

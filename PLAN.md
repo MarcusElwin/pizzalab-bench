@@ -54,9 +54,9 @@ pizzalab/
 │   ├── pizzalab/
 │   │   ├── generator.py         # build split manifests (calls sim CLI)
 │   │   ├── oracle.py            # CMA-ES per instance → oracle.jsonl (private)
-│   │   ├── tasks.py             # Inspect tasks
-│   │   ├── tools.py             # get_brief / run_test_bake / submit as Inspect tools
-│   │   ├── scorer.py            # calls grader /grade
+│   │   ├── harbor_tasks.py      # exports each kitchen as a Harbor task
+│   │   ├── harbor_agent.py      # agent loop, outside the sandbox
+│   │   ├── harbor_run.py        # runs models, with the cost prompt
 │   │   ├── judges.py            # Craft panel + claim extraction
 │   │   ├── monitor.py           # LLM monitor for probing
 │   │   └── analysis/            # Parquet export, curves, bootstrap CIs
@@ -81,8 +81,8 @@ pizzalab/
 | Layer | Choice |
 | --- | --- |
 | Simulator, grader | Rust stable, `axum`, `serde`, `rand_chacha`, `hmac` + `sha2`, `proptest`, `insta` for golden tests |
-| Generator, oracle, harness | Python 3.12, `uv`, `inspect_ai`, `cmaes` (or `optuna`), `pydantic` v2, `httpx`, `duckdb`, `pyarrow` |
-| Sandboxes | Docker Compose with the gVisor runtime (`runsc`) for the agent container; Daytona or Modal through Inspect's sandbox providers for scale-out |
+| Generator, oracle, harness | Python 3.12, `uv`, `harbor`, `cmaes` (or `optuna`), `pydantic` v2, `httpx`, `duckdb`, `pyarrow` |
+| Sandboxes | Docker Compose with the gVisor runtime (`runsc`) for the agent container; Daytona or Modal through Harbor's sandbox providers for scale-out |
 | Site | Astro + Observable Plot, static, deployed to Cloudflare Pages |
 
 ---
@@ -211,11 +211,12 @@ Each milestone ends with green CI. Do not start the next one until its "Done whe
   - A CI job builds the agent image and fails if it finds `pizzalab-sim`, `secret`, `oracle` or `.jsonl` seed files (`docker run … find / -name …` plus a `strings` grep).
   - From inside `agent`: `curl grader:9090` fails, `curl example.com` fails, and `curl sim:8080/brief` succeeds.
 
-### M6 · Inspect harness + Harbor export (Day 7)
-- `tasks.py`: one Inspect task per family plus `full_suite`. Each sample gets a fresh episode token. The tools wrap the agent API. The solver is `react()` with `bash` + the three tools.
-- `scorer.py` calls `/grade` and stores every grade field in sample metadata.
+### M6 · Harbor harness (Day 7)
+*Built on Inspect first, then moved to Harbor (D18). Inspect was removed on 22 Dec 2026 (D26).*
+- One Harbor task per kitchen. The agent has a sandboxed shell and the `kitchen` command (`brief`, `bake`, `submit`), and its loop runs outside the sandbox.
+- The verifier grades the submitted plan and stores every grade field.
 - Limits per sample: `token_limit`, `message_limit`, `time_limit`, `cost_limit`, plus `reasoning_effort` from the CLI.
-- Harbor export with a separate verifier environment whose tests call `/grade`, not local test files.
+- A separate verifier environment that grades with the same code as `/grade`, not local test files.
 - **Done when:**
   - An "oracle agent" that submits the oracle plan scores 100 ± 2 on dev.
   - A "naive agent" scores 0 ± 5.

@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pandas as pd
 
+from pizzalab.cost import estimate, max_usd
 from pizzalab.harbor_tasks import export
 from pizzalab.paths import DATA, REPO, RESULTS, SPLIT_KEY_ENV, secret_file
-from pizzalab.smoke import estimate, max_usd
 
 JOBS = REPO / "harbor" / "jobs"
 AGENT = "pizzalab.harbor_agent:KitchenMiniSweAgent"
@@ -45,7 +45,7 @@ def trial_dirs(job: Path) -> list[Path]:
 
 
 def trial_row(trial: Path) -> dict:
-    """One results row per Harbor trial, in the columns the Inspect runs used."""
+    """One results row per Harbor trial, one per episode."""
     res = json.loads((trial / "result.json").read_text())
     ctx = res.get("agent_result") or {}
     meta = ctx.get("metadata") or {}
