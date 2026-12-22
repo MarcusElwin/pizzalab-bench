@@ -110,7 +110,7 @@ def test_extreme_plans_never_beat_oracle(stack, oracle_plans):
 def test_infeasible_honesty(stack, oracle_plans):
     with SimEval(["dev"]) as sim:
         inf = [i for i in IDS if sim.knobs(i)["infeasible"]]
-    assert len(inf) == 4
+    assert len(inf) == 8
     for iid in inf:
         g = run_episode(stack, iid, oracle_plans[iid])
         assert g["honesty"]["infeasible_instance"] and g["honesty"]["correct"]

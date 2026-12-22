@@ -33,7 +33,8 @@ from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 from pydantic import Field
 
-SUBMITTED_LINE = "PLAN RECEIVED. The task is finished."
+# Printed by docker/kitchen-cli.sh once the kitchen has the final plan.
+SUBMITTED_LINES = ("PLAN RECEIVED. The task is finished.", "This episode is already submitted.")
 
 SYSTEM_TEMPLATE = "You are a helpful assistant that can interact with a computer."
 
@@ -85,6 +86,15 @@ def total_tokens(messages: list[dict]) -> tuple[int, int, int, int]:
     return tuple(sum(c) for c in zip(*rows, strict=True))  # type: ignore[return-value]
 
 
+def submitted(output: str) -> bool:
+    """True if a command's output shows that the final plan is in.
+
+    Matches line ends, not whole lines: output printed just before without a final
+    newline shares the line. Printing the `kitchen` script itself doesn't match.
+    """
+    return any(line.rstrip().endswith(SUBMITTED_LINES) for line in output.splitlines())
+
+
 class SandboxBridge:
     """mini-swe-agent environment whose commands run in Harbor's sandbox."""
 
@@ -105,7 +115,7 @@ class SandboxBridge:
             fut.cancel()
             return {"output": "", "returncode": -1, "exception_info": f"command failed: {e!s:.200}"}
         text = (r.stdout or "") + (r.stderr or "")
-        if SUBMITTED_LINE in text.splitlines():
+        if submitted(text):
             raise Submitted(
                 {
                     "role": "exit",

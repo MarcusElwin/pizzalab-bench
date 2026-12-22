@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from pizzalab import harbor_tasks
-from pizzalab.paths import SPLIT_KEY_ENV
+from pizzalab.paths import REPO, SPLIT_KEY_ENV
 
 HERE = Path(__file__).parent
 
@@ -29,7 +29,7 @@ needs_docker = pytest.mark.skipif(not _images_ready(), reason="build the Harbor 
 def test_dev_export(tmp_path):
     root = harbor_tasks.export("dev", tmp_path)
     dirs = sorted(root.iterdir())
-    assert len(dirs) == 50
+    assert len(dirs) == 100
     for d in dirs:
         t = tomllib.loads((d / "task.toml").read_text())
         assert t["agent"]["network_mode"] == "no-network"
@@ -38,8 +38,8 @@ def test_dev_export(tmp_path):
         assert json.loads((d / "solution" / "plan.json").read_text())["products"]
 
 
-@pytest.mark.parametrize("split", ["public-test", "private-holdout"])
-def test_non_dev_tasks_name_the_secret_but_never_hold_it(tmp_path, monkeypatch, split):
+def test_non_dev_tasks_name_the_secret_but_never_hold_it(tmp_path, monkeypatch):
+    split = "private-holdout"
     data = tmp_path / "data"
     (data / split).mkdir(parents=True)
     iid = f"{split}-0000"
@@ -55,6 +55,15 @@ def test_non_dev_tasks_name_the_secret_but_never_hold_it(tmp_path, monkeypatch, 
     # only the kitchen mounts the secret
     main, kitchen = (d / "environment/docker-compose.yaml").read_text().split("  kitchen:\n    image")
     assert "split_key" not in main and "secrets: [split_key]" in kitchen
+
+
+def test_submit_is_noticed_wherever_the_line_starts():
+    from pizzalab.harbor_agent import SUBMITTED_LINES, submitted
+
+    for line in SUBMITTED_LINES:
+        assert submitted(line) and submitted(f'{{"no": "final newline"}}{line}\n')
+    assert not submitted((REPO / "docker" / "kitchen-cli.sh").read_text())
+    assert not submitted("Plan rejected (no bake used):")
 
 
 def test_replayed_response_items_use_api_field_names():

@@ -12,7 +12,7 @@ const episodes = [...data.episodes].sort((a, b) => a.instance_id.localeCompare(b
   <section class="hero">
     <h1>Runs</h1>
     <p class="lede">
-      Every model run recorded in <code>results/</code>, by split. Dev runs are public down to each episode. The
+      Every model run recorded in <code>results/</code>, by split. Public runs are published down to each episode. The
       private hold-out will only ever show aggregate scores.
     </p>
   </section>
@@ -37,7 +37,7 @@ const episodes = [...data.episodes].sort((a, b) => a.instance_id.localeCompare(b
   <h2>All runs</h2>
   <p class="note">
     One row per run and model. Scores are the raw Bake Score (0 = naive recipe, 100 = oracle). The leaderboard
-    shows the Harbor dev run. Don't compare Harbor and Inspect scores: on Harbor the models work through a shell with
+    shows the Harbor public run. Don't compare Harbor and Inspect scores: on Harbor the models work through a shell with
     Python, on Inspect they had three kitchen tools. The smoke run was graded under scoring v1 and never re-graded.
   </p>
   <div class="board-wrap runs-wrap">
@@ -74,13 +74,14 @@ const episodes = [...data.episodes].sort((a, b) => a.instance_id.localeCompare(b
     </table>
   </div>
   <p class="note">
-    The Inspect dev scores leave out kitchens {data.inspect_excluded.join(", ")}, which were regenerated after that run. Cost is estimated
-    from measured tokens at list prices, without cache discounts.
+    The Inspect public run covered the first 50 kitchens, and its scores leave out kitchens {data.inspect_excluded.join(", ")}, which were regenerated after that run. Cost is estimated
+    from measured tokens at list prices, without cache discounts. One GPT-6 Luna episode on Harbor (dev-0070) kept running after its plan was accepted, which
+    raises that run's tokens by about 20% and its cost by about 14%, but not its score.
   </p>
 
-  <h2>Dev episodes</h2>
+  <h2>Public episodes</h2>
   <p class="note">
-    Final plans from the {data.harness} dev run, kitchen by kitchen, graded under scoring v2. Transcripts are kept outside
+    Final plans from the {data.harness} public run, kitchen by kitchen, graded under scoring v2. Transcripts are kept outside
     the repository.
   </p>
   <details class="eps">

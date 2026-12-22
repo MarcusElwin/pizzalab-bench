@@ -28,6 +28,7 @@ fn state() -> SimState {
         canary: CANARY.into(),
         split: "dev".into(),
         n: N,
+        batch: None,
         instances,
     };
     SimState::new(

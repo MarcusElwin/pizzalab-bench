@@ -26,7 +26,6 @@ def sim_bin() -> Path:
 
 # Environment variables that may hold the split secrets. Dev's secret is public.
 SPLIT_KEY_ENV = {
-    "public-test": "PIZZALAB_PUBLIC_TEST_KEY",
     "private-holdout": "PIZZALAB_PRIVATE_HOLDOUT_KEY",
 }
 

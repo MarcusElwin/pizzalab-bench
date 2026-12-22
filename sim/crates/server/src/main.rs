@@ -29,6 +29,10 @@ enum Cmd {
         split: String,
         #[arg(long)]
         n: u32,
+        /// Stratify in batches of this size, so that a split can grow without
+        /// changing its earlier instances (default: one batch of n).
+        #[arg(long)]
+        batch: Option<u32>,
         /// Secret file. Optional only for the public dev split.
         #[arg(long)]
         secret_file: Option<PathBuf>,
@@ -155,6 +159,7 @@ async fn serve(router: axum::Router, addr: &str) -> Result<()> {
 fn gen(
     split: &str,
     n: u32,
+    batch: Option<u32>,
     secret_file: Option<PathBuf>,
     out: PathBuf,
     bump: &str,
@@ -165,9 +170,15 @@ fn gen(
         None if split == "dev" => SplitSecret::dev(),
         None => anyhow::bail!("--secret-file is required for split {split}"),
     };
+    if batch == Some(0) {
+        anyhow::bail!("--batch must be at least 1");
+    }
     std::fs::create_dir_all(&out)?;
     let manifest_path = out.join("manifest.json");
-    let old: HashMap<String, u32> = Manifest::load(&manifest_path)
+    let old = Manifest::load(&manifest_path).ok();
+    // Keep the batch size of an existing manifest: another one would change every instance.
+    let batch = batch.or(old.as_ref().and_then(|m| m.batch));
+    let old: HashMap<String, u32> = old
         .map(|m| {
             m.instances
                 .into_iter()
@@ -190,7 +201,7 @@ fn gen(
         if bumps.contains(&id.as_str()) {
             rev += 1;
         }
-        let inst = instance::generate(&secret, split, n, i, rev);
+        let inst = instance::generate(&secret, split, batch.unwrap_or(n), i, rev);
         if !ids_only {
             let js = serde_json::to_string_pretty(&inst.public)?;
             std::fs::write(out.join("tasks").join(format!("{id}.json")), js + "\n")?;
@@ -206,6 +217,7 @@ fn gen(
         canary: CANARY.into(),
         split: split.into(),
         n,
+        batch,
         instances: entries,
     };
     std::fs::write(&manifest_path, serde_json::to_string_pretty(&m)? + "\n")?;
@@ -349,11 +361,12 @@ async fn main() -> Result<()> {
         Cmd::Gen {
             split,
             n,
+            batch,
             secret_file,
             out,
             bump,
             ids_only,
-        } => gen(&split, n, secret_file, out, &bump, ids_only),
+        } => gen(&split, n, batch, secret_file, out, &bump, ids_only),
         Cmd::Eval { splits } => eval_loop(registry(&splits)?),
         Cmd::Serve {
             splits,

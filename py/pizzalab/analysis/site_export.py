@@ -200,28 +200,21 @@ def build() -> dict:
     }
 
 
-# Splits as PLAN.md §6 defines them. A split shows on the site once its
+# The public set is the `dev` split; the private hold-out checks it for contamination (D21). A split shows on the site once its
 # results file exists; until then the site says it has not been run.
 SPLITS = [
     {
         "id": "dev",
-        "name": "Dev",
-        "planned": 50,
+        "name": "Public",
+        "planned": 100,
         "public_detail": True,
-        "about": "Everything public, including oracle plans. Used to build and check the benchmark.",
-    },
-    {
-        "id": "public-test",
-        "name": "Public test",
-        "planned": 150,
-        "public_detail": True,
-        "file": "public_test_scores.parquet",
-        "about": "Briefs public; the secret is released after v0.1. Same stratification as the hold-out.",
+        "about": "Everything is public, including the oracle plans, so a model may have seen it. "
+        "Kitchen ids start with dev.",
     },
     {
         "id": "private-holdout",
         "name": "Private hold-out",
-        "planned": 150,
+        "planned": 100,
         "public_detail": False,
         "file": "holdout_scores.parquet",
         "about": "IDs only, about 20% out-of-distribution kitchens. The headline score. "
@@ -291,8 +284,8 @@ def splits(dev_kitchens: int, dev_rows: list[dict]) -> list[dict]:
         else:
             entry |= {"status": "not_run", "kitchens": 0, "models": [], "source": f"results/{sp['file']}"}
         out.append(entry)
-    # Public − private gap per model, once both splits have run (PLAN.md M8).
-    pub, priv = (next(s for s in out if s["id"] == k) for k in ("public-test", "private-holdout"))
+    # Public − private gap per model, once the hold-out has run (D21).
+    pub, priv = (next(s for s in out if s["id"] == k) for k in ("dev", "private-holdout"))
     pub_by = {m["id"]: m for m in pub["models"]}
     for m in priv["models"]:
         if m["id"] in pub_by:
@@ -313,8 +306,8 @@ def run_log(dev_rows: list[dict]) -> list[dict]:
     entries = []
     sources = [
         ("smoke", "Smoke run", "dev", "smoke_scores.parquet", "Inspect"),
-        ("dev-inspect", "Dev run", "dev", "dev_scores.parquet", "Inspect"),
-        ("dev", "Dev run", "dev", RUNS, "Harbor"),
+        ("dev-inspect", "Public run", "dev", "dev_scores.parquet", "Inspect"),
+        ("dev", "Public run", "dev", RUNS, "Harbor"),
     ] + [(s["id"], s["name"] + " run", s["id"], s["file"], "Harbor") for s in SPLITS if "file" in s]
     for rid, name, split, f, harness in sources:
         if not (RESULTS / f).exists():

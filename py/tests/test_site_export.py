@@ -32,7 +32,7 @@ def test_site_audit_agrees_with_the_harbor_verifier():
     audit = pd.read_parquet(RESULTS / AUDIT)
     live = pd.read_parquet(RESULTS / RUNS)
     both = audit[audit.stage == "final"].merge(live, on=["model", "instance_id"])
-    assert len(both) == len(live) == 100
+    assert len(both) == len(live) == 200
     assert (both.score - both.bake_score).abs().max() < 1e-9
 
 
@@ -77,7 +77,7 @@ def test_unrun_splits_are_empty_not_placeholders():
     data = build()
     by_id = {s["id"]: s for s in data["splits"]}
     assert by_id["dev"]["status"] == "run"
-    for sid in ("public-test", "private-holdout"):
-        s = by_id[sid]
-        if s["status"] == "not_run":
-            assert s["models"] == [] and s["kitchens"] == 0
+    assert set(by_id) == {"dev", "private-holdout"} and by_id["dev"]["name"] == "Public"
+    s = by_id["private-holdout"]
+    if s["status"] == "not_run":
+        assert s["models"] == [] and s["kitchens"] == 0

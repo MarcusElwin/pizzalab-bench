@@ -18,7 +18,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
 ---
 <Base title="pizzalab-bench · Leaderboard" active="home">
   <section class="hero">
-    <span class="badge">v{data.version} · scoring {data.scoring_version} · dev split · {data.instances} kitchens · {data.harness}</span>
+    <span class="badge">v{data.version} · scoring {data.scoring_version} · public set · {data.instances} kitchens · {data.harness}</span>
     <h1>Can an agent learn a kitchen it can't see?</h1>
     <p class="lede">
       Each pizzalab-bench task is a fictional pizzeria with hidden physics: flour, yeast, fridge and oven. The agent
@@ -72,7 +72,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   </div>
   <p class="note s-raw">
     <strong>Raw Bake Score</strong>: 0 is the naive recipe, 100 is the oracle (it can go above 100). Mean over{" "}
-    {data.instances} dev kitchens, 5 grading seeds each, with a 95% bootstrap interval. The striped rows are
+    {data.instances} public kitchens, 5 grading seeds each, with a 95% bootstrap interval. The striped rows are
     reference plans, not models; the dashed one is the spec-sheet plan, the bar to clear.
   </p>
   <p class="note s-spec">
@@ -143,19 +143,19 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     </div>
   )}
   <p class="note">
-    Real dev-split runs, not placeholder data: these are preview numbers until the leaderboard proper runs on the
-    private hold-out. The models ran on {data.harness} with a shell, Python and the <code>kitchen</code> command, one run
+    These are results on the public set. Its kitchens and oracle plans are published, so a model may have seen them. The
+    private hold-out, which has not been run yet, is the check on that. The models ran on {data.harness} with a shell, Python and the <code>kitchen</code> command, one run
     per kitchen.{data.excluded.length > 0 && ` Kitchens ${data.excluded.join(", ")} were regenerated after these runs and are left out for every row.`}{" "}Craft Score (LLM-judged) is not built yet. <a href="/runs/">See every run and episode →</a>
   </p>
   </div>
 
-  <h2>Where the scores sit <span class="h-tag">dev split</span></h2>
+  <h2>Where the scores sit <span class="h-tag">public set</span></h2>
   <figure class="chart">
     <div id="chart-board"></div>
     <figcaption>Mean score with 95% bootstrap interval. Dashed line: spec-sheet plan.</figcaption>
   </figure>
 
-  <h2>Score vs cost <span class="h-tag">dev split</span></h2>
+  <h2>Score vs cost <span class="h-tag">public set</span></h2>
   <p class="note">
     The Pareto frontier: a model is on it if no other model scores at least as well for less. Cost is the estimated
     dollars per episode from measured tokens at list prices.
@@ -269,7 +269,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     put("chart-episodes", Plot.plot({
       width: width("chart-episodes"), height: 300, marginBottom: 40, style, color,
       x: { domain: [-50, 110], label: "Spec-sheet plan (raw) →", labelOffset: 34, grid: true },
-      y: { domain: raw ? [-50, 110] : [-110, 110], label: raw ? "↑ Model's final plan" : "↑ Points vs spec sheet", grid: true },
+      y: { domain: raw ? [-80, 110] : [-110, 110], label: raw ? "↑ Model's final plan" : "↑ Points vs spec sheet", grid: true },
       marks: [
         raw
           ? Plot.line([[-50, -50], [110, 110]], { stroke: TOMATO, strokeDasharray: "6,4" })

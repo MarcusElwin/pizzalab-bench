@@ -54,17 +54,16 @@ uv run harbor run -p ../harbor/tasks/dev -a claude-code -m anthropic/claude-haik
 Such an agent can see its own API key and reach that host, so its scores are not
 comparable with ours. This route has not been tested yet.
 
-## Splits with a secret
+## The private hold-out
 
-The public-test and private hold-out splits need `PIZZALAB_PUBLIC_TEST_KEY` and
-`PIZZALAB_PRIVATE_HOLDOUT_KEY` in the environment of the machine that runs Harbor.
-Generate each split once:
+The private hold-out needs `PIZZALAB_PRIVATE_HOLDOUT_KEY` in the environment of the
+machine that runs Harbor. Generate it once:
 
 ```bash
-uv run python -m pizzalab.generator --split public-test --n 150
-uv run python -m pizzalab.oracle --split public-test        # also writes the sealed copy
+uv run python -m pizzalab.generator --split private-holdout --n 100
+uv run python -m pizzalab.oracle --split private-holdout    # also writes the sealed copy
 ```
 
-Commit `data/<split>/manifest.json` and `data/<split>/oracle.sealed.jsonl`; the
+Commit `manifest.json` and `oracle.sealed.jsonl` from `data/private-holdout/`; the
 sealed file is encrypted with the split secret. Then rebuild the kitchen and
 grader images. Task files name the variable and never contain its value.

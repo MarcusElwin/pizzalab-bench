@@ -170,7 +170,7 @@ PLAN.md describes a violation cap of 40. Scoring v2 lowered it to 0 (D13 in
 
 | Module | Job |
 |---|---|
-| `generator.py` | Builds split manifests and checks that public-test and hold-out match. |
+| `generator.py` | Builds split manifests and checks that the public set and the hold-out match. |
 | `oracle.py` | CMA-ES search: 10⁵ evaluations per kitchen for the oracle, a fifth of that for the spec-sheet plan. |
 | `tasks.py`, `tools.py`, `scorer.py` | The Inspect tasks, the three tools and the call to the grader. |
 | `harbor_tasks.py`, `harbor_agent.py`, `harbor_run.py` | The Harbor tasks, agents and runner; see [harbor/README.md](../harbor/README.md). |

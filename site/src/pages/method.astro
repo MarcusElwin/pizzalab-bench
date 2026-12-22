@@ -27,6 +27,18 @@ const families = [
     infeasible when no legal plan can meet it.
   </p>
 
+  <h2>Harness</h2>
+  <p>
+    Models run on <a href="https://www.harborframework.com">Harbor</a> with the agent loop of{" "}
+    <a href="https://mini-swe-agent.com">mini-swe-agent</a>. Every model gets the same prompt, tools and limits.
+  </p>
+  <dl class="defs">
+    <dt>Agent</dt><dd>One <code>bash</code> tool. The loop runs outside the sandbox, so the model's API key never enters it.</dd>
+    <dt>Sandbox</dt><dd>Three containers per episode: the agent's shell, the simulator and a separate grader. The shell has no internet access.</dd>
+    <dt>Limits</dt><dd>80 model calls, 1M tokens and $0.10 per episode, at medium reasoning effort. One run per kitchen.</dd>
+    <dt>Earlier runs</dt><dd>The runs of 19 December used Inspect with three kitchen tools and no shell. They are on the <a href="/runs/">Runs page</a>, and their scores are not comparable.</dd>
+  </dl>
+
   <h2>The Bake Score</h2>
   <dl class="defs">
     <dt>0</dt><dd>The naive recipe: a textbook formula and schedule, ignoring the kitchen.</dd>
@@ -49,8 +61,7 @@ const families = [
 
   <h2>Splits</h2>
   <dl class="defs">
-    <dt>dev</dt><dd>50 kitchens, everything public including oracle plans. The numbers on this site.</dd>
-    <dt>public-test</dt><dd>150 kitchens, briefs only. Secret released after v0.1.</dd>
-    <dt>private-holdout</dt><dd>150 kitchens, ids only, about 20% out of distribution. The leaderboard proper.</dd>
+    <dt>Public</dt><dd>100 kitchens, everything published including oracle plans. The code calls this split <code>dev</code>. The numbers on this site.</dd>
+    <dt>Private hold-out</dt><dd>100 kitchens with the same mix of families and difficulty, except that about 20% are unusual on purpose. Only aggregate scores are published. A model that does much better on the public set may have seen it before.</dd>
   </dl>
 </Base>

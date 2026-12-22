@@ -2,7 +2,7 @@
 
 What Pizza Lab is trying to measure, and the rules that keep the measurement
 honest. PLAN.md §1 has the full list of invariants, and
-[decisions.md](decisions.md) records each choice as it was made (D1–D20).
+[decisions.md](decisions.md) records each choice as it was made (D1–D21).
 
 ## 1. Test learning from experiments, not recall
 
@@ -66,10 +66,10 @@ rule, so it scores 0 at best.
 
 ## 10. Keep a split nobody can train on
 
-The dev split is fully public, secret included. The public-test split will
-publish its briefs, and the private hold-out only its ids. Hidden parameters
-come from a keyed hash of the id, so an id gives nothing away without the
-secret. A canary string marks the data. (D1)
+The public set (`dev`) is fully public, secret and oracle plans included, so a
+model may have trained on it. The private hold-out publishes only its ids and
+aggregate scores, and is the check on that. Hidden parameters come from a keyed hash of the id, so an id gives nothing away without the
+secret. A canary string marks the data. (D1, D21)
 
 ## 11. Every published number has a source
 
