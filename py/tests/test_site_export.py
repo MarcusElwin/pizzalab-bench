@@ -81,3 +81,16 @@ def test_unrun_splits_are_empty_not_placeholders():
     s = by_id["private-holdout"]
     if s["status"] == "not_run":
         assert s["models"] == [] and s["kitchens"] == 0
+
+
+def test_paid_cost_uses_billed_cost_and_list_cost_ignores_caching():
+    import pytest
+
+    from pizzalab.analysis.site_export import usd_list, usd_paid
+
+    m = "anthropic/claude-haiku-5-5"  # list price 0.10 in / 0.50 out per 1M
+    g = pd.DataFrame({"input_tokens": [1_000_000], "cache_read_tokens": [800_000], "output_tokens": [0]})
+    assert usd_list(g, m).iloc[0] == pytest.approx(0.10)
+    # no billed cost recorded: cached reads at a tenth of the input price
+    assert usd_paid(g, m).iloc[0] == pytest.approx(0.02 + 0.008)
+    assert usd_paid(g.assign(cost_usd=[0.031]), m).iloc[0] == pytest.approx(0.031)

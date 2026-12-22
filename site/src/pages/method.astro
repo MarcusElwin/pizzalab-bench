@@ -79,7 +79,7 @@ const bibtex = `@misc{pizzalab-bench,
     <li>The leaderboard is the {data.harness} run: one episode per model and kitchen, at medium reasoning effort.</li>
     <li>The earlier Inspect runs gave the models three kitchen tools instead of a shell, so their scores are not comparable. The Inspect public run covered the first 50 kitchens and leaves out {data.inspect_excluded.join(", ")}, which were regenerated after it.</li>
     <li>The smoke run was graded under scoring v1 and never re-graded.</li>
-    <li>Cost is estimated from measured tokens at list prices, without cache discounts. One GPT-6 Luna episode on Harbor (dev-0070) kept running after its plan was accepted, which adds about 14% to that run's cost but nothing to its score.</li>
+    <li>Cost is what was paid: the price of each model call from the provider's reported usage, so cached input is at its discount. Beside it is the list price with every input token at full price, as if nothing were cached. The token files don't record cache writes separately; where a provider reports them, they are in the paid figure. The Inspect runs predate this record, so their paid cost (marked ≈) counts cached input at a tenth of the input price. One GPT-6 Luna episode on Harbor (dev-0070) kept running after its plan was accepted, which adds about 14% to that run's cost but nothing to its score.</li>
     <li>Craft Score, the LLM-judged quality of the agent's notes, is not built yet.</li>
   </ul>
 
