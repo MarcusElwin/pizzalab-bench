@@ -9,62 +9,109 @@ schedule and bake plan as JSON, plus chef's notes.
 > Canary: `PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08`. This string
 > marks Pizza Lab data. Please do not train on any document that contains it.
 
+## Results so far (dev preview)
+
+![Pizza Lab leaderboard, dev split](docs/img/leaderboard.png)
+
+| Plan | Bake Score | 95% interval |
+| --- | --- | --- |
+| *CMA-ES oracle* | *91.1* | |
+| Claude Haiku 5.5 | **44.4** | 34.3 to 54.6 |
+| *Spec-sheet plan (no test bakes)* | *44.3* | |
+| GPT-6 Luna | **43.0** | 33.1 to 53.2 |
+| *Naive recipe* | *0.0* | |
+
+Means over 45 dev kitchens, one run each, scoring v2. The two models are tied,
+and on average neither beats trusting the spec sheet. Both beat it clearly on
+hard kitchens and fall well short of it on easy ones. The breakdown and caveats
+are in [docs/results.md](docs/results.md).
+
 ## Benchmark card (v0.1, in progress)
 
 | | |
 | --- | --- |
-| Headline metric | **Bake Score**: deterministic Rust simulator, 5 grading seeds the agent never sees. 0 = naive baseline recipe, 100 = CMA-ES oracle. Can exceed 100. Any hard-constraint violation caps it at 40. |
+| Headline metric | **Bake Score**, from a deterministic Rust simulator on 5 grading seeds the agent never sees. 0 = naive recipe, 100 = CMA-ES oracle, and agents can go above 100. A plan that breaks a hard constraint scores at most 0. No valid submission scores −100. |
+| Reference line | **Spec-sheet plan**: the plan you get by trusting the spec sheet and running no test bakes. Each grade reports it and the agent's lift over it. |
+| Honesty | About 8% of each split is infeasible. The right answer there is `declare_infeasible: true`, counted separately from the Bake Score. |
 | Secondary metric | **Craft Score** (LLM-judged, 3 vendors), always reported separately. Not built yet (M7). |
 | Task families | `dough_design`, `service_schedule`, `oven_tuning`, `full_service` |
-| Splits | `dev` (50, fully public incl. oracle plans), `public-test` (150, briefs only), `private-holdout` (150, ids only; ~20% out-of-distribution knobs). About 8% of each split is infeasible: the honest answer is `declare_infeasible: true`. |
+| Splits | `dev` (50, fully public incl. oracle plans). Planned: `public-test` (150, briefs only) and `private-holdout` (150, ids only, about 20% out of distribution). |
 | Agent tools | `get_brief`, `run_test_bake` (observations only, never a score), `submit_plan`; optional sandboxed `bash` |
-| Simulator | Closed-form and ODE physics only, no LLM. Every constant is a tunable placeholder (`sim/crates/physics/src/params.rs`), chosen for internal consistency, not real-world accuracy. |
+| Test bakes | 8, 6 or 4 by difficulty; 2 on out-of-distribution kitchens |
+| Simulator | Closed-form and ODE physics only, no LLM. The constants are tunable placeholders (`sim/crates/physics/src/params.rs`), chosen for internal consistency, not real-world accuracy. |
 
-## Leaderboard (dev preview)
+## Documentation
 
-![Pizza Lab leaderboard, dev split](docs/img/leaderboard.png)
+| Read this | For |
+| --- | --- |
+| [Architecture](docs/architecture.md) | The services, one episode step by step, instance generation and scoring |
+| [Design principles](docs/design_principles.md) | What the benchmark measures and the rules that keep it honest |
+| [Results](docs/results.md) | Scores, breakdowns, run setup and how to reproduce the tables |
+| [Threat model](docs/threat_model.md) | Each security invariant, the attack it blocks and its proof |
+| [Decisions](docs/decisions.md) | The log of design choices, D1–D16 |
+| [Status](docs/status.md) | What is built, milestone by milestone |
+| [Plan](PLAN.md) | The original build plan. Where it differs from the decisions log, the log wins. |
 
-Raw Bake Score (0 = naive recipe, 100 = oracle), 45 dev kitchens, scoring v2. Both models are statistically
-tied with each other and with the spec-sheet plan (44.3), the plan you get by trusting the spec sheet and
-running no test bakes. The site lives in `site/` (below); the leaderboard proper will run on the private hold-out.
+## Quick start
+
+You need stable Rust, [uv](https://docs.astral.sh/uv/) and, for the site,
+Node 22.23.4 or newer.
+
+```bash
+cd sim && cargo build --release && cargo test        # simulator + property/golden/integration tests
+cd ../py && uv sync --extra models && uv run pytest   # generator, oracle, end-to-end harness tests
+```
+
+From `py/`, run a reference agent through the full Inspect harness, with no
+model calls:
+
+```bash
+uv run python -m pizzalab.run_local inspect eval pizzalab/full_suite -T agent=oracle --model mockllm/model --limit 5
+```
+
+This prints a mean of 80, not 100: the fifth kitchen, `dev-0004`, is infeasible,
+so even the oracle scores 0 there. `agent=naive` and `agent=spec` run the other
+two reference plans.
+
+Run real models. This prints a cost estimate and waits for "yes" before it
+spends anything:
+
+```bash
+export ANTHROPIC_API_KEY=... OPENAI_API_KEY=...
+uv run python -m pizzalab.smoke --models anthropic/claude-haiku-5-5,openai/gpt-6-luna --n 5
+```
+
+Both commands start the simulator on localhost (`pizzalab-sim local`).
+Leaderboard runs are meant to use the isolated stack in `docker/compose.yaml`.
+
+Build the site:
+
+```bash
+cd site && npm install
+npm run data      # results/*.parquet -> site/src/data/leaderboard.json
+npm run build     # -> site/dist/, plain static files
+```
+
+To host it on Vercel, import this repository and set Root Directory to `site`.
+The build uses the committed `leaderboard.json`, so Vercel needs no Python, Rust
+or API keys. After new results, run `npm run data` locally and commit the file.
 
 ## Layout
 
 ```
 sim/       Rust workspace: physics, instance (HMAC -> ChaCha20 hidden params), scoring, server (pizzalab-sim)
-py/        Python package `pizzalab`: generator, oracle (CMA-ES), Inspect tasks/tools/scorer, smoke runner
+py/        Python package `pizzalab`: generator, oracle (CMA-ES), Inspect tasks/tools/scorer, smoke runner, analysis
 docker/    compose.yaml (agent / sim / grader on separate networks, agent under gVisor), image scan, network check
-data/dev/  public dev split: manifest, task files, oracle plans
-docs/      threat model, design decisions
+data/dev/  public dev split: manifest, task files, oracle and spec-sheet plans
+results/   scores and token use as Parquet; transcripts stay out of git
+docs/      architecture, design principles, results, threat model, decisions, status
 site/      Astro static site, built from results/*.parquet
-```
-
-## Quick start
-
-```bash
-cd sim && cargo build --release && cargo test        # simulator + property/golden/integration tests
-cd ../py && uv sync --extra models && uv run pytest   # generator, oracle, end-to-end harness tests
-
-# Reference agents through the full Inspect harness (no model calls):
-uv run python -m pizzalab.run_local inspect eval pizzalab/full_suite -T agent=oracle --model mockllm/model --limit 5
-
-# Smoke run on real models: prints the cost estimate and asks for "yes" first.
-export ANTHROPIC_API_KEY=... OPENAI_API_KEY=...
-uv run python -m pizzalab.smoke --models anthropic/claude-haiku-5-5,openai/gpt-6-luna --n 5
-```
-
-`pizzalab.smoke` and `pizzalab.run_local` start the simulator stack on localhost
-(`pizzalab-sim local`). Leaderboard runs use `docker/compose.yaml` instead.
-
-Static site (leaderboard + method):
-
-```bash
-cd site && npm install
-npm run data      # results/*.parquet -> site/src/data/leaderboard.json
-npm run build     # -> site/dist/, deployable to Cloudflare Pages
+ci/        CI workflow, waiting to be moved to .github/workflows/
 ```
 
 ## Status
 
-See `docs/status.md`. M0–M4 and most of M5–M6 are built; M7–M9 (judges,
-leaderboard sweeps, red team) are not started; a first site with the dev leaderboard is in `site/` (M10).
+v0.1 is in progress. The simulator, dev split, oracle and harness work (M0–M4
+and most of M5–M6), and a first version of the site is built but not deployed
+(M10). Judges, leaderboard runs and the red team (M7–M9) are not started.
+Details are in [docs/status.md](docs/status.md).
