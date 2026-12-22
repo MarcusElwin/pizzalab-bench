@@ -48,13 +48,14 @@ are in [docs/results.md](docs/results.md).
 | [Design principles](docs/design_principles.md) | What the benchmark measures and the rules that keep it honest |
 | [Results](docs/results.md) | Scores, breakdowns, run setup and how to reproduce the tables |
 | [Threat model](docs/threat_model.md) | Each security invariant, the attack it blocks and its proof |
-| [Decisions](docs/decisions.md) | The log of design choices, D1–D15 |
+| [Decisions](docs/decisions.md) | The log of design choices, D1–D16 |
 | [Status](docs/status.md) | What is built, milestone by milestone |
 | [Plan](PLAN.md) | The original build plan. Where it differs from the decisions log, the log wins. |
 
 ## Quick start
 
-You need stable Rust, [uv](https://docs.astral.sh/uv/) and, for the site, Node.
+You need stable Rust, [uv](https://docs.astral.sh/uv/) and, for the site,
+Node 22.23.4 or newer.
 
 ```bash
 cd sim && cargo build --release && cargo test        # simulator + property/golden/integration tests
@@ -88,8 +89,12 @@ Build the site:
 ```bash
 cd site && npm install
 npm run data      # results/*.parquet -> site/src/data/leaderboard.json
-npm run build     # -> site/dist/, deployable to Cloudflare Pages
+npm run build     # -> site/dist/, plain static files
 ```
+
+To host it on Vercel, import this repository and set Root Directory to `site`.
+The build uses the committed `leaderboard.json`, so Vercel needs no Python, Rust
+or API keys. After new results, run `npm run data` locally and commit the file.
 
 ## Layout
 

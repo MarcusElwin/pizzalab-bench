@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 
-// Static build; deploy target is Cloudflare Pages (PLAN.md §3).
+// Static build, hosted on Vercel with Root Directory `site` (D16 in docs/decisions.md).
 export default defineConfig({
   output: "static",
 });
