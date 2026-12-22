@@ -5,6 +5,9 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.3.1
+- Plan: new milestone M11, publish the 100 public kitchens on Hugging Face.
+
 ## 0.3.0
 - Website: the leaderboard is on the first screen (smaller headline, no stat tiles), with fewer columns by default and a "More columns" switch.
 - Website: each model's run details (date, harness, effort, call, token and dollar caps) on the leaderboard.
