@@ -1,0 +1,127 @@
+# Benchmark results
+
+**Dev preview, scoring v2.** Claude Haiku 5.5 and GPT-6 Luna each ran the 50 dev
+kitchens once on 19 December 2026. On average, neither beats the plan you get by
+trusting the spec sheet and running no test bakes.
+
+These are not leaderboard results. The dev split is public, and each kitchen was
+run only once. The leaderboard proper will use the private hold-out, which does
+not exist yet.
+
+## Headline
+
+| Plan | Bake Score | 95% interval | vs spec sheet | First bake | Rule breaks | Infeasible spotted | Bakes used | $/episode |
+|---|---|---|---|---|---|---|---|---|
+| *CMA-ES oracle* | *91.1* | | *+46.9* | | | | | |
+| Claude Haiku 5.5 | **44.4** | 34.3 to 54.6 | +0.1 | 22.0 | 12 of 45 | 1 of 4 | 5.7 | $0.009 |
+| *Spec-sheet plan* | *44.3* | | *0.0* | | | | | |
+| GPT-6 Luna | **43.0** | 33.1 to 53.2 | −1.2 | 12.8 | 11 of 45 | 3 of 4 | 5.8 | $0.004 |
+| *Naive recipe* | *0.0* | | *−44.3* | | | | | |
+
+- Scores are means over 45 kitchens. Five of the 50 (0000, 0020, 0025, 0026 and
+  0044) were regenerated after the runs, so their episodes are left out.
+- The oracle averages 91.1 because four of the 45 kitchens are infeasible. Every
+  plan breaks a rule there and scores at most 0. It scores 100 on the other 41.
+- "First bake" is the score the model's first test-bake plan would have earned.
+- Cost uses list prices with no caching discount. All 100 episodes come to about
+  $0.67 on that basis.
+
+## What the runs show
+
+**The two models are tied.** Kitchen by kitchen, Haiku leads by 1.3 points, with
+a 95% interval of −8.1 to 10.4.
+
+**Test bakes help the models improve on their own first plan.** From first bake
+to final plan, Haiku gains 21 points (over the 43 kitchens where its first bake
+could be graded) and Luna gains 30.
+
+**The average hides a split by difficulty.** On hard kitchens, where the spec
+sheet is most wrong, both models beat it clearly. On easy ones, where it is
+nearly right, both do much worse than simply following it.
+
+| Difficulty | Kitchens | Spec-sheet plan | Haiku 5.5 | vs spec (95% interval) | GPT-6 Luna | vs spec (95% interval) |
+|---|---|---|---|---|---|---|
+| easy | 13 | 72.2 | 30.2 | −42.1 (−61.8 to −21.7) | 36.9 | −35.3 (−55.2 to −16.2) |
+| medium | 14 | 46.9 | 51.1 | +4.2 (−6.5 to 14.4) | 41.7 | −5.2 (−19.7 to 8.7) |
+| hard | 14 | 28.3 | 63.4 | +35.1 (17.4 to 51.8) | 62.4 | +34.1 (16.4 to 50.7) |
+| infeasible | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+The groups are small and the split was made after seeing the data, so check it
+on another split before relying on it. The spec-sheet plan also has an
+optimiser behind it, so matching it takes good planning as well as a good spec
+sheet.
+
+**Fermentation is where points are lost.** Models come close to the oracle on
+the bottom of the pizza, but not on timing and fermentation, which carry half
+the weight. Each column runs from 0 to 1:
+
+| Plan | Timing | Fermentation | Colour | Bottom | Rise | Extensibility | Char |
+|---|---|---|---|---|---|---|---|
+| Oracle | 0.79 | 0.82 | 0.97 | 0.98 | 0.79 | 1.00 | 1.00 |
+| Spec-sheet plan | 0.38 | 0.41 | 0.61 | 0.73 | 0.38 | 0.87 | 1.00 |
+| Claude Haiku 5.5 | 0.29 | 0.41 | 0.70 | 0.85 | 0.74 | 1.00 | 1.00 |
+| GPT-6 Luna | 0.29 | 0.39 | 0.72 | 0.90 | 0.67 | 0.91 | 1.00 |
+
+**Every rule break is under-fermentation.** All of them are a fermentation index
+below the owner's minimum. Four per model are the infeasible kitchens, where it
+can't be avoided. The other 8 (Haiku) and 7 (Luna) could have been.
+
+## By task family
+
+| Family | Spec-sheet plan | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|---|
+| `dough_design` | 58.1 | 48.0 | 54.2 |
+| `service_schedule` | 30.8 | 41.8 | 33.0 |
+| `oven_tuning` | 44.9 | 37.7 | 44.4 |
+| `full_service` | 42.7 | 53.5 | 39.1 |
+
+## Setup
+
+| | |
+|---|---|
+| Models | `anthropic/claude-haiku-5-5`, `openai/gpt-6-luna` |
+| Reasoning effort | medium |
+| Agent | Inspect `react` loop with the three kitchen tools, no `bash` |
+| Limits per episode | 80 messages, 1M tokens, 30 minutes |
+| Mean tokens per episode | Haiku 53.6k in / 7.8k out, Luna 43.6k in / 7.7k out |
+| Stack | local (`pizzalab-sim local`), not the isolated compose stack |
+| Run commit | `9f2068c`, plans re-graded under scoring v2 |
+
+## Older numbers you may come across
+
+`bake_score` in `results/dev_scores.parquet` and `results/smoke_scores.parquet`
+is from **scoring v1**, recorded when the runs were made. That is where 65.9
+(Haiku) and 64.7 (Luna) for dev, and 53.5 and 67.9 for the five-episode smoke
+run, come from. Don't compare them with the scores above. Current scores are in
+`results/trace_audit.parquet`.
+
+## Reproduce
+
+None of this calls a model. The headline and family tables:
+
+```bash
+cd py && uv run python -m pizzalab.analysis.site_export
+```
+
+This rewrites `site/src/data/leaderboard.json`. The difficulty and component
+tables, also from `py/`, with the simulator built:
+
+```python
+import pandas as pd
+from pizzalab.simcli import SimEval
+
+df = pd.read_parquet("../results/trace_audit.parquet")
+df = df[~df.instance_id.isin(df[df.stale].instance_id)]
+with SimEval(["dev"]) as sim:
+    knobs = {i: sim.knobs(i) for i in df.instance_id.unique()}
+df["difficulty"] = [
+    "infeasible" if knobs[i]["infeasible"] else knobs[i]["difficulty"] for i in df.instance_id
+]
+plans = df[df.stage != "first_bake"]
+parts = ["timing", "fermentation", "colour", "bottom", "rise", "extensibility", "char"]
+print(plans.pivot_table(index="difficulty", columns="model", values="score").round(1).to_string())
+print(plans.groupby("model")[parts].mean().round(2).to_string())
+```
+
+To rebuild `trace_audit.parquet` itself you need the `.eval` transcripts, which
+are kept out of git: `python -m pizzalab.analysis.trace_audit <logs>`.

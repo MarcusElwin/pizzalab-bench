@@ -22,7 +22,7 @@ const families = [
     The agent gets three tools: <code>get_brief</code>, <code>run_test_bake</code> (observations only, never a score)
     and <code>submit_plan</code>. The brief describes the pizzeria, its house rules and a spec sheet for its flours,
     yeast, fridge and oven, some of which is wrong. Each test bake returns noisy measurements of rise, colour,
-    extensibility and char. After at most six bakes the agent submits a plan as JSON, or declares the brief
+    extensibility and char. After two to eight bakes, depending on the kitchen, the agent submits a plan as JSON, or declares the brief
     infeasible when no legal plan can meet it.
   </p>
 
