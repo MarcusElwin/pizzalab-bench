@@ -17,7 +17,7 @@ The same two models on the same split, now with Harbor and mini-swe-agent. All
 |---|---|---|---|---|---|---|---|
 | Claude Haiku 5.5 | **46.6** | 37.8 to 55.2 | +0.2 | 6 of 46 | 2 of 4 | 5.9 | $0.0052 |
 | *Spec-sheet plan* | *46.4* | | *0.0* | | | | |
-| GPT-6 Luna | **43.1** | 33.7 to 51.9 | −3.3 | 8 of 46 | 2 of 4 | 5.9 | $0.0047 |
+| GPT-6 Luna | **43.1** | 33.9 to 52.4 | −3.3 | 8 of 46 | 2 of 4 | 5.9 | $0.0047 |
 
 - **Same picture as before.** The models are tied (Haiku leads by 3.5, with a 95%
   interval of −5.4 to 12.6), and neither beats the spec-sheet plan on average.
@@ -28,7 +28,19 @@ The same two models on the same split, now with Harbor and mini-swe-agent. All
 - Setup: medium reasoning effort; limits of 80 model calls, 1M tokens and $0.10
   per episode. Mean tokens: Haiku 54.9k in / 7.0k out, Luna 40.1k in / 6.3k out.
 - Data: `results/harbor_dev_scores.parquet` and `results/harbor_dev_tokens.parquet`.
-  The website still shows the Inspect run.
+  `results/harbor_trace_audit.parquet` holds the offline re-grade, which matches
+  the Harbor verifier on all 100 plans and adds the first bakes and reference
+  plans. The website and the README show this run.
+
+By difficulty, the earlier pattern holds: both models beat the spec-sheet plan
+on hard kitchens and fall short of it on easy ones. The groups are small.
+
+| Difficulty | Kitchens | Spec-sheet plan | Haiku 5.5 | GPT-6 Luna |
+|---|---|---|---|---|
+| easy | 16 | 73.5 | 40.7 | 47.9 |
+| medium | 15 | 47.2 | 52.9 | 44.3 |
+| hard | 15 | 29.2 | 59.1 | 48.3 |
+| infeasible | 4 | 0.0 | 0.0 | 0.0 |
 
 ## Headline (Inspect run, 19 December)
 
@@ -119,13 +131,13 @@ run, come from. Don't compare them with the scores above. Current scores are in
 
 ## Reproduce
 
-None of this calls a model. The headline and family tables:
+None of this calls a model. The website numbers, from the Harbor run:
 
 ```bash
 cd py && uv run python -m pizzalab.analysis.site_export
 ```
 
-This rewrites `site/src/data/leaderboard.json`. The difficulty and component
+This rewrites `site/src/data/leaderboard.json`. The Inspect difficulty and component
 tables, also from `py/`, with the simulator built:
 
 ```python
@@ -146,4 +158,6 @@ print(plans.groupby("model")[parts].mean().round(2).to_string())
 ```
 
 To rebuild `trace_audit.parquet` itself you need the `.eval` transcripts, which
-are kept out of git: `python -m pizzalab.analysis.trace_audit <logs>`.
+are kept out of git: `python -m pizzalab.analysis.trace_audit <logs>`. For the
+Harbor audit, pass the job directories and
+`--out ../results/harbor_trace_audit.parquet`.

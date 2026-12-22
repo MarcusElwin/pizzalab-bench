@@ -11,6 +11,7 @@ interface Props { title: string; active?: string }
 const { title, active } = Astro.props;
 const nav = [
   { href: "/", label: "Leaderboard", id: "home" },
+  { href: "/runs/", label: "Runs", id: "runs" },
   { href: "/method/", label: "Method", id: "method" },
 ];
 ---

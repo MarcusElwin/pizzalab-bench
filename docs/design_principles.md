@@ -2,7 +2,7 @@
 
 What Pizza Lab is trying to measure, and the rules that keep the measurement
 honest. PLAN.md §1 has the full list of invariants, and
-[decisions.md](decisions.md) records each choice as it was made (D1–D16).
+[decisions.md](decisions.md) records each choice as it was made (D1–D20).
 
 ## 1. Test learning from experiments, not recall
 

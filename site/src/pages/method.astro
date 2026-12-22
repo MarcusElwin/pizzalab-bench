@@ -19,8 +19,9 @@ const families = [
 
   <h2>An episode</h2>
   <p>
-    The agent gets three tools: <code>get_brief</code>, <code>run_test_bake</code> (observations only, never a score)
-    and <code>submit_plan</code>. The brief describes the pizzeria, its house rules and a spec sheet for its flours,
+    The agent works in a sandboxed shell with Python and no internet, and reaches the kitchen through one command:{" "}
+    <code>kitchen brief</code>, <code>kitchen bake</code> (observations only, never a score) and{" "}
+    <code>kitchen submit</code>. The brief describes the pizzeria, its house rules and a spec sheet for its flours,
     yeast, fridge and oven, some of which is wrong. Each test bake returns noisy measurements of rise, colour,
     extensibility and char. After two to eight bakes, depending on the kitchen, the agent submits a plan as JSON, or declares the brief
     infeasible when no legal plan can meet it.

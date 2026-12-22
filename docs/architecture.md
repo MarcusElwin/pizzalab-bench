@@ -183,15 +183,16 @@ PLAN.md describes a violation cap of 40. Scoring v2 lowered it to 0 (D13 in
 
 ```mermaid
 flowchart LR
-  run["pizzalab.smoke"] --> logs[".eval transcripts<br/>(not in git)"]
-  run --> tokens["results/dev_scores.parquet<br/>tokens, bakes, honesty"]
-  logs --> audit["trace_audit"] --> pq["results/trace_audit.parquet<br/>scores"]
+  run["pizzalab.harbor_run"] --> logs["Harbor job folders<br/>(not in git)"]
+  run --> tokens["results/harbor_dev_scores.parquet<br/>tokens, bakes, honesty"]
+  logs --> audit["trace_audit"] --> pq["results/harbor_trace_audit.parquet<br/>scores"]
   pq --> export["site_export"]
   tokens --> export
   export --> json["site/src/data/leaderboard.json"] --> site["Astro site"]
 ```
 
-`pizzalab.smoke` always writes `results/smoke_*.parquet`, so rename the files
+The Inspect runs took the same path through `pizzalab.smoke` and now appear only
+in the site's run list. `pizzalab.smoke` always writes `results/smoke_*.parquet`, so rename the files
 after a larger run. The dev files here were made that way.
 
 ## Not built yet

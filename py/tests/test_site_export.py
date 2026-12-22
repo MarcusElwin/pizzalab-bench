@@ -2,12 +2,12 @@
 
 import pandas as pd
 
-from pizzalab.analysis.site_export import RESULTS, build
+from pizzalab.analysis.site_export import AUDIT, INSPECT_AUDIT, RESULTS, RUNS, build
 
 
 def test_site_numbers_trace_to_parquet():
     data = build()
-    audit = pd.read_parquet(RESULTS / "trace_audit.parquet")
+    audit = pd.read_parquet(RESULTS / AUDIT)
     fin = audit[(audit.stage == "final") & ~audit.stale]
     for m in data["models"]:
         rows = fin[fin.model == m["id"]].dropna(subset=["score"])
@@ -26,3 +26,58 @@ def test_site_numbers_trace_to_parquet():
         rows = fin[fin.model == m["id"]].dropna(subset=["score"])
         assert m["vs_spec"] == round(rows.lift_over_spec.mean(), 1)
         assert m["vs_spec_ci_low"] <= m["vs_spec"] <= m["vs_spec_ci_high"]
+
+
+def test_site_audit_agrees_with_the_harbor_verifier():
+    audit = pd.read_parquet(RESULTS / AUDIT)
+    live = pd.read_parquet(RESULTS / RUNS)
+    both = audit[audit.stage == "final"].merge(live, on=["model", "instance_id"])
+    assert len(both) == len(live) == 100
+    assert (both.score - both.bake_score).abs().max() < 1e-9
+
+
+def test_run_log_keeps_harnesses_apart():
+    runs = {(r["run"], r["model"]): r for r in build()["runs"]}
+    old = pd.read_parquet(RESULTS / INSPECT_AUDIT)
+    old = old[(old.stage == "final") & ~old.stale]
+    m = "openai/gpt-6-luna"
+    assert runs["dev", m]["harness"] == "Harbor" and runs["dev-inspect", m]["harness"] == "Inspect"
+    assert runs["dev-inspect", m]["score"] == round(old[old.model == m].score.mean(), 1)
+
+
+def test_split_rows_from_a_live_graded_file():
+    from pizzalab.analysis.site_export import split_rows
+
+    df = pd.DataFrame(
+        {
+            "model": ["openai/gpt-6-luna"] * 3 + ["anthropic/claude-haiku-5-5"] * 3,
+            "instance_id": ["h-1", "h-2", "h-3"] * 2,
+            "family": ["dough_design", "oven_tuning", "oven_tuning"] * 2,
+            "bake_score": [60.0, 40.0, 0.0, 80.0, 70.0, 50.0],
+            "spec_reference": [50.0, 50.0, 30.0] * 2,
+            "bakes_used": [3, 4, 5, 6, 6, 6],
+            "violations": [0, 0, 1, 0, 0, 0],
+            "honesty_correct": [True, True, False, True, True, True],
+            "infeasible": [False, False, True] * 2,
+            "input_tokens": [40_000] * 6,
+            "output_tokens": [8_000] * 6,
+        }
+    )
+    df["lift_over_spec"] = df.bake_score - df.spec_reference
+    rows = split_rows(df, public_detail=False)
+    assert [r["rank"] for r in rows] == [1, 2]
+    assert rows[0]["id"] == "anthropic/claude-haiku-5-5" and rows[0]["bake_score"] == 66.7
+    assert rows[1]["violations"] == 1 and rows[1]["infeasible_declared"] == 0
+    # the hold-out publishes aggregates only
+    assert all("by_family" not in r for r in rows)
+    assert "by_family" in split_rows(df, public_detail=True)[0]
+
+
+def test_unrun_splits_are_empty_not_placeholders():
+    data = build()
+    by_id = {s["id"]: s for s in data["splits"]}
+    assert by_id["dev"]["status"] == "run"
+    for sid in ("public-test", "private-holdout"):
+        s = by_id[sid]
+        if s["status"] == "not_run":
+            assert s["models"] == [] and s["kitchens"] == 0

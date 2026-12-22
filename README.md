@@ -15,13 +15,13 @@ schedule and bake plan as JSON, plus chef's notes.
 
 | Plan | Bake Score | 95% interval |
 | --- | --- | --- |
-| *CMA-ES oracle* | *91.1* | |
-| Claude Haiku 5.5 | **44.4** | 34.3 to 54.6 |
-| *Spec-sheet plan (no test bakes)* | *44.3* | |
-| GPT-6 Luna | **43.0** | 33.1 to 53.2 |
+| *CMA-ES oracle* | *92.0* | |
+| Claude Haiku 5.5 | **46.6** | 37.8 to 55.2 |
+| *Spec-sheet plan (no test bakes)* | *46.4* | |
+| GPT-6 Luna | **43.1** | 33.9 to 52.4 |
 | *Naive recipe* | *0.0* | |
 
-Means over 45 dev kitchens, one run each, scoring v2. The two models are tied,
+Means over the 50 dev kitchens, one run each on Harbor, scoring v2. The two models are tied,
 and on average neither beats trusting the spec sheet. Both beat it clearly on
 hard kitchens and fall well short of it on easy ones. The breakdown and caveats
 are in [docs/results.md](docs/results.md).
@@ -36,7 +36,7 @@ are in [docs/results.md](docs/results.md).
 | Secondary metric | **Craft Score** (LLM-judged, 3 vendors), always reported separately. Not built yet (M7). |
 | Task families | `dough_design`, `service_schedule`, `oven_tuning`, `full_service` |
 | Splits | `dev` (50, fully public incl. oracle plans). Planned: `public-test` (150, briefs only) and `private-holdout` (150, ids only, about 20% out of distribution). |
-| Agent tools | `get_brief`, `run_test_bake` (observations only, never a score), `submit_plan`; optional sandboxed `bash` |
+| Agent tools | On Harbor: a sandboxed shell with Python and the `kitchen` command (`brief`, `bake`, `submit`). On Inspect: the same three actions as tools. Test bakes return observations, never a score. |
 | Test bakes | 8, 6 or 4 by difficulty; 2 on out-of-distribution kitchens |
 | Simulator | Closed-form and ODE physics only, no LLM. The constants are tunable placeholders (`sim/crates/physics/src/params.rs`), chosen for internal consistency, not real-world accuracy. |
 
@@ -48,7 +48,7 @@ are in [docs/results.md](docs/results.md).
 | [Design principles](docs/design_principles.md) | What the benchmark measures and the rules that keep it honest |
 | [Results](docs/results.md) | Scores, breakdowns, run setup and how to reproduce the tables |
 | [Threat model](docs/threat_model.md) | Each security invariant, the attack it blocks and its proof |
-| [Decisions](docs/decisions.md) | The log of design choices, D1–D16 |
+| [Decisions](docs/decisions.md) | The log of design choices, D1–D20 |
 | [Status](docs/status.md) | What is built, milestone by milestone |
 | [Plan](PLAN.md) | The original build plan. Where it differs from the decisions log, the log wins. |
 

@@ -25,7 +25,7 @@ Each invariant from PLAN.md §1, the attack it blocks, and the test that proves 
 
 ## Harbor tasks
 
-The same invariants, as the Harbor tasks meet them (see [decisions.md](decisions.md) D16).
+The same invariants, as the Harbor tasks meet them (see [decisions.md](decisions.md) D18).
 `trial` is `py/tests/test_harbor.py::test_trial_is_isolated_and_graded`, which runs
 the probes from inside a real trial.
 

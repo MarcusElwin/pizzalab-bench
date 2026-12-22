@@ -76,6 +76,7 @@ def trial_row(trial: Path) -> dict:
         "honesty_correct": (g.get("honesty") or {}).get("correct"),
         "error": f"{exc['exception_type']}: {exc['exception_message']}"[:200] if exc else None,
         "harness": "harbor",
+        "started": res.get("started_at"),
         "log": trial.name,
     }
 
