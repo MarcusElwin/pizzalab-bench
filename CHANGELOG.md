@@ -5,6 +5,10 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.6.0
+- Results: GPT-6.3 Astra on the 100 public kitchens. It scores 69.5, statistically tied with Claude Opus 5.6 at the top.
+- Website: GPT-6.3 Astra in every chart and on the Examples page.
+
 ## 0.5.0
 - Results: Claude Opus 5.6 on the 100 public kitchens. It leads the leaderboard with 67.9.
 - Website: Opus 5.6 in every chart and on the Examples page.

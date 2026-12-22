@@ -64,7 +64,12 @@ def test_leaderboard_models_have_a_price():
     from pizzalab.harbor_agent import register_new_models
 
     register_new_models()
-    for name in ("anthropic/claude-sonnet-5-6", "anthropic/claude-opus-5-6", "openai/gpt-6.2-sol"):
+    for name in (
+        "anthropic/claude-sonnet-5-6",
+        "anthropic/claude-opus-5-6",
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6.3-astra",
+    ):
         cost = litellm.model_cost[name.split("/")[1]]
         listed = (cost["input_cost_per_token"] * 1e6, cost["output_cost_per_token"] * 1e6)
         assert listed == pytest.approx(PRICES[name])
