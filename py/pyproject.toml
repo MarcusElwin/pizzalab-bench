@@ -20,7 +20,8 @@ models = ["anthropic>=0.70", "openai>=2.0"]
 harbor = ["harbor==0.31.0", "mini-swe-agent==3.1.0"]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+# The Harbor packages are here too, so that CI runs the Harbor tests.
+dev = ["pytest>=8", "ruff>=0.6", "pizzalab[harbor]"]
 
 [build-system]
 requires = ["hatchling"]
