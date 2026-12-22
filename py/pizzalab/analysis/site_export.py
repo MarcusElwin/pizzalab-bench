@@ -149,6 +149,7 @@ def build() -> dict:
             }
         )
 
+    bakes = {(m, i): int(b) for m, i, b in zip(runs.model, runs.instance_id, runs.bakes_used, strict=True)}
     episodes = []
     for (model, iid), g in audit[audit.stage == "final"].groupby(["model", "instance_id"]):
         orc = audit[(audit.stage == "oracle") & (audit.instance_id == iid)].score
@@ -162,6 +163,8 @@ def build() -> dict:
                 "vs_spec": r1(g.lift_over_spec.iloc[0]),
                 "oracle": r1(orc.iloc[0]) if len(orc) else None,
                 "infeasible": iid in infeasible,
+                "violations": None if pd.isna(g.violations.iloc[0]) else int(g.violations.iloc[0]),
+                "bakes_used": bakes.get((model, iid)),
             }
         )
 
@@ -185,7 +188,159 @@ def build() -> dict:
         "models": rows,
         "references": refs,
         "episodes": episodes,
+        "splits": splits(len(kept), rows),
+        "runs": run_log(rows),
     }
+
+
+# Splits as PLAN.md §6 defines them. A split shows on the site once its
+# results file exists; until then the site says it has not been run.
+SPLITS = [
+    {
+        "id": "dev",
+        "name": "Dev",
+        "planned": 50,
+        "public_detail": True,
+        "about": "Everything public, including oracle plans. Used to build and check the benchmark.",
+    },
+    {
+        "id": "public-test",
+        "name": "Public test",
+        "planned": 150,
+        "public_detail": True,
+        "file": "public_test_scores.parquet",
+        "about": "Briefs public; the secret is released after v0.1. Same stratification as the hold-out.",
+    },
+    {
+        "id": "private-holdout",
+        "name": "Private hold-out",
+        "planned": 150,
+        "public_detail": False,
+        "file": "holdout_scores.parquet",
+        "about": "IDs only, about 20% out-of-distribution kitchens. The headline score. "
+        "Only aggregate scores are published: no kitchens, plans or transcripts.",
+    },
+]
+
+
+def split_rows(df: pd.DataFrame, public_detail: bool) -> list[dict]:
+    """Leaderboard rows from a live-graded split file (one row per episode, scoring v2).
+
+    Expected columns: model, instance_id, bake_score, spec_reference, lift_over_spec,
+    bakes_used, violations, honesty_correct, input_tokens, output_tokens; optional
+    infeasible and family. Hold-out rows keep aggregates only.
+    """
+    out = []
+    for model, g in df.dropna(subset=["bake_score"]).groupby("model"):
+        x = g.bake_score.to_numpy()
+        lo, hi = boot_ci(x)
+        llo, lhi = boot_ci(g.lift_over_spec.to_numpy())
+        pin, pout = PRICES.get(model, (float("nan"), float("nan")))
+        inf = g[g.infeasible] if "infeasible" in g else g.iloc[0:0]
+        row = {
+            "kind": "model",
+            "id": model,
+            "name": NAMES.get(model, model.split("/")[-1]),
+            "bake_score": r1(x.mean()),
+            "ci_low": r1(lo),
+            "ci_high": r1(hi),
+            "spec_reference": r1(g.spec_reference.mean()),
+            "vs_spec": r1(g.lift_over_spec.mean()),
+            "vs_spec_ci_low": r1(llo),
+            "vs_spec_ci_high": r1(lhi),
+            "beats_spec_pct": r1(100 * (g.lift_over_spec > 0).mean()),
+            "episodes": int(len(g)),
+            "bakes_used": round(float(g.bakes_used.mean()), 2),
+            "violations": int((g.violations > 0).sum()),
+            "infeasible_declared": int(inf.honesty_correct.sum()),
+            "infeasible_total": int(len(inf)),
+            "usd_per_episode": round(
+                float(((g.input_tokens * pin + g.output_tokens * pout) / 1e6).mean()), 4
+            ),
+        }
+        if public_detail and "family" in g:
+            row["by_family"] = {f: r1(gg.bake_score.mean()) for f, gg in g.groupby("family")}
+        out.append(row)
+    out.sort(key=lambda r: -r["bake_score"])
+    for i, r in enumerate(out, 1):
+        r["rank"] = i
+    return out
+
+
+def splits(dev_kitchens: int, dev_rows: list[dict]) -> list[dict]:
+    out = []
+    for sp in SPLITS:
+        entry = {k: v for k, v in sp.items() if k != "file"}
+        if sp["id"] == "dev":
+            entry |= {"status": "run", "kitchens": dev_kitchens, "models": dev_rows}
+        elif (RESULTS / sp["file"]).exists():
+            df = pd.read_parquet(RESULTS / sp["file"])
+            entry |= {
+                "status": "run",
+                "kitchens": int(df.instance_id.nunique()),
+                "models": split_rows(df, sp["public_detail"]),
+                "source": f"results/{sp['file']}",
+            }
+        else:
+            entry |= {"status": "not_run", "kitchens": 0, "models": [], "source": f"results/{sp['file']}"}
+        out.append(entry)
+    # Public − private gap per model, once both splits have run (PLAN.md M8).
+    pub, priv = (next(s for s in out if s["id"] == k) for k in ("public-test", "private-holdout"))
+    pub_by = {m["id"]: m for m in pub["models"]}
+    for m in priv["models"]:
+        if m["id"] in pub_by:
+            m["public_gap"] = r1(pub_by[m["id"]]["bake_score"] - m["bake_score"])
+    return out
+
+
+def _log_time(path: str) -> str | None:
+    m = re.search(r"(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})", str(path))
+    return f"{m.group(1)} {m.group(2)}:{m.group(3)} UTC" if m else None
+
+
+def run_log(dev_rows: list[dict]) -> list[dict]:
+    """Every model run recorded in results/: one entry per run file and model."""
+    dev_v2 = {r["id"]: r for r in dev_rows}
+    entries = []
+    sources = [
+        ("smoke", "Smoke run", "dev", "smoke_scores.parquet"),
+        ("dev", "Dev run", "dev", "dev_scores.parquet"),
+    ] + [(s["id"], s["name"] + " run", s["id"], s["file"]) for s in SPLITS if "file" in s]
+    for rid, name, split, f in sources:
+        if not (RESULTS / f).exists():
+            continue
+        df = pd.read_parquet(RESULTS / f)
+        for model, g in df.groupby("model"):
+            pin, pout = PRICES.get(model, (float("nan"), float("nan")))
+            e = {
+                "run": rid,
+                "name": name,
+                "split": split,
+                "model": model,
+                "model_name": NAMES.get(model, model),
+                "started": _log_time(g.log.iloc[0]) if "log" in g else None,
+                "episodes": int(len(g)),
+                "tokens_per_episode": int((g.input_tokens + g.output_tokens).mean()),
+                "usd_total": round(float(((g.input_tokens * pin + g.output_tokens * pout) / 1e6).sum()), 2),
+                "source": f"results/{f}",
+            }
+            if rid == "dev" and model in dev_v2:
+                e |= {
+                    "score": dev_v2[model]["bake_score"],
+                    "scored": dev_v2[model]["episodes"],
+                    "scoring": "v2",
+                }
+            elif rid == "smoke":
+                # Smoke plans were graded live under scoring v1 and never re-graded.
+                e |= {"score": r1(g.bake_score.mean()), "scored": int(len(g)), "scoring": "v1"}
+            elif "bake_score" in g:
+                e |= {
+                    "score": r1(g.bake_score.mean()),
+                    "scored": int(g.bake_score.notna().sum()),
+                    "scoring": "v2",
+                }
+            entries.append(e)
+    return entries
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import data from "../data/leaderboard.json";
+import SplitBoard from "../components/SplitBoard.astro";
 
 const fmt = (v: number | null, d = 1) => (v == null ? "—" : v.toFixed(d));
 const signed = (v: number | null) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(1));
@@ -50,6 +51,19 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   </div>
 
   <h2>Leaderboard</h2>
+  <div class="switch tabs" role="tablist" aria-label="Split">
+    {data.splits.map((sp) => (
+      <button type="button" role="tab" data-set-split={sp.id} aria-selected={sp.id === "dev" ? "true" : "false"}>
+        {sp.name}<span class="tab-sub">{sp.status === "run" ? `${sp.kitchens} kitchens` : "not run yet"}</span>
+      </button>
+    ))}
+  </div>
+  {data.splits.filter((sp) => sp.id !== "dev").map((sp) => (
+    <div data-split-panel={sp.id} hidden>
+      <SplitBoard split={sp} />
+    </div>
+  ))}
+  <div data-split-panel="dev">
   <div class="scale-row">
     <div class="switch" role="group" aria-label="Score scale">
       <button type="button" data-set-scale="raw" aria-pressed="true">Raw 0–100</button>
@@ -131,16 +145,17 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   <p class="note">
     Real dev-split runs, not placeholder data: these are preview numbers until the leaderboard proper runs on the
     private hold-out. Kitchens{" "}{data.excluded.join(", ")} were regenerated after these runs and are left out for
-    every row. Craft Score (LLM-judged) is not built yet.
+    every row. Craft Score (LLM-judged) is not built yet. <a href="/runs/">See every run and episode →</a>
   </p>
+  </div>
 
-  <h2>Where the scores sit</h2>
+  <h2>Where the scores sit <span class="h-tag">dev split</span></h2>
   <figure class="chart">
     <div id="chart-board"></div>
     <figcaption>Mean score with 95% bootstrap interval. Dashed line: spec-sheet plan.</figcaption>
   </figure>
 
-  <h2>Score vs cost</h2>
+  <h2>Score vs cost <span class="h-tag">dev split</span></h2>
   <p class="note">
     The Pareto frontier: a model is on it if no other model scores at least as well for less. Cost is the estimated
     dollars per episode from measured tokens at list prices.
@@ -269,7 +284,18 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
 
   function setScale(scale: Scale) {
     document.body.dataset.scale = scale;
-    document.querySelectorAll<HTMLButtonElement>("[data-set-scale]").forEach((b) =>
+    function setSplit(id: string) {
+    document.querySelectorAll<HTMLButtonElement>("[data-set-split]").forEach((b) =>
+      b.setAttribute("aria-selected", String(b.dataset.setSplit === id)),
+    );
+    document.querySelectorAll<HTMLElement>("[data-split-panel]").forEach((p) => (p.hidden = p.dataset.splitPanel !== id));
+  }
+  document.querySelectorAll<HTMLButtonElement>("[data-set-split]").forEach((b) =>
+    b.addEventListener("click", () => setSplit(b.dataset.setSplit!)),
+  );
+  const wanted = new URLSearchParams(location.search).get("split");
+  if (wanted && data.splits.some((s) => s.id === wanted)) setSplit(wanted);
+  document.querySelectorAll<HTMLButtonElement>("[data-set-scale]").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.setScale === scale)),
     );
     history.replaceState(null, "", scale === "raw" ? location.pathname : "?scale=spec");

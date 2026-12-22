@@ -3,7 +3,7 @@
  "bench": "pizzalab-bench",
  "version": "0.1.0-dev",
  "scoring_version": "v2",
- "generated": "2026-12-21",
+ "generated": "2026-12-22",
  "split": "dev",
  "scoring": "v2 (D13), raw scale: 0 = naive recipe, 100 = CMA-ES oracle",
  "instances": 45,
@@ -175,7 +175,9 @@
    "spec_sheet": 66.1,
    "vs_spec": -5.5,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -185,7 +187,9 @@
    "spec_sheet": 43.7,
    "vs_spec": 41.9,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -195,7 +199,9 @@
    "spec_sheet": 33.5,
    "vs_spec": 11.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -205,7 +211,9 @@
    "spec_sheet": 0.0,
    "vs_spec": 0.0,
    "oracle": 0.0,
-   "infeasible": true
+   "infeasible": true,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -215,7 +223,9 @@
    "spec_sheet": 28.2,
    "vs_spec": 50.9,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -225,7 +235,9 @@
    "spec_sheet": 0.0,
    "vs_spec": 0.0,
    "oracle": 0.0,
-   "infeasible": true
+   "infeasible": true,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -235,7 +247,9 @@
    "spec_sheet": 59.9,
    "vs_spec": 4.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -245,7 +259,9 @@
    "spec_sheet": 87.1,
    "vs_spec": -41.5,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 8
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -255,7 +271,9 @@
    "spec_sheet": 65.4,
    "vs_spec": -65.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 7
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -265,7 +283,9 @@
    "spec_sheet": 76.6,
    "vs_spec": 5.5,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -275,7 +295,9 @@
    "spec_sheet": 79.8,
    "vs_spec": -14.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 7
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -285,7 +307,9 @@
    "spec_sheet": 82.7,
    "vs_spec": -82.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 8
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -295,7 +319,9 @@
    "spec_sheet": 23.7,
    "vs_spec": 21.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -305,7 +331,9 @@
    "spec_sheet": 42.3,
    "vs_spec": 1.8,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 5
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -315,7 +343,9 @@
    "spec_sheet": 26.9,
    "vs_spec": 10.1,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -325,7 +355,9 @@
    "spec_sheet": 73.6,
    "vs_spec": -73.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 8
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -335,7 +367,9 @@
    "spec_sheet": 84.2,
    "vs_spec": -84.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -345,7 +379,9 @@
    "spec_sheet": 28.1,
    "vs_spec": 11.8,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -355,7 +391,9 @@
    "spec_sheet": 1.7,
    "vs_spec": 45.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -365,7 +403,9 @@
    "spec_sheet": -6.0,
    "vs_spec": 79.0,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -375,7 +415,9 @@
    "spec_sheet": -7.2,
    "vs_spec": 18.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -385,7 +427,9 @@
    "spec_sheet": 33.0,
    "vs_spec": 28.5,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -395,7 +439,9 @@
    "spec_sheet": 70.9,
    "vs_spec": 32.1,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -405,7 +451,9 @@
    "spec_sheet": 0.0,
    "vs_spec": 0.0,
    "oracle": 0.0,
-   "infeasible": true
+   "infeasible": true,
+   "violations": 2,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -415,7 +463,9 @@
    "spec_sheet": 36.9,
    "vs_spec": 61.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -425,7 +475,9 @@
    "spec_sheet": 84.8,
    "vs_spec": -84.8,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 7
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -435,7 +487,9 @@
    "spec_sheet": 79.2,
    "vs_spec": -79.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 8
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -445,7 +499,9 @@
    "spec_sheet": 5.7,
    "vs_spec": 55.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -455,7 +511,9 @@
    "spec_sheet": 0.0,
    "vs_spec": 0.0,
    "oracle": 0.0,
-   "infeasible": true
+   "infeasible": true,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -465,7 +523,9 @@
    "spec_sheet": 28.7,
    "vs_spec": 42.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -475,7 +535,9 @@
    "spec_sheet": 74.9,
    "vs_spec": -37.3,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -485,7 +547,9 @@
    "spec_sheet": 79.1,
    "vs_spec": 26.0,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -495,7 +559,9 @@
    "spec_sheet": 69.4,
    "vs_spec": -28.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -505,7 +571,9 @@
    "spec_sheet": 29.9,
    "vs_spec": 64.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -515,7 +583,9 @@
    "spec_sheet": 62.4,
    "vs_spec": 14.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -525,7 +595,9 @@
    "spec_sheet": 82.1,
    "vs_spec": -8.0,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -535,7 +607,9 @@
    "spec_sheet": 14.6,
    "vs_spec": 79.5,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -545,7 +619,9 @@
    "spec_sheet": 80.2,
    "vs_spec": -28.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 8
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -555,7 +631,9 @@
    "spec_sheet": 72.1,
    "vs_spec": -22.0,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -565,7 +643,9 @@
    "spec_sheet": 83.9,
    "vs_spec": -4.3,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -575,7 +655,9 @@
    "spec_sheet": -11.0,
    "vs_spec": -7.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 7
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -585,7 +667,9 @@
    "spec_sheet": 21.1,
    "vs_spec": -21.1,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 4
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -595,7 +679,9 @@
    "spec_sheet": -5.1,
    "vs_spec": 4.8,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -605,7 +691,9 @@
    "spec_sheet": 31.4,
    "vs_spec": -2.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "anthropic/claude-haiku-5-5",
@@ -615,7 +703,9 @@
    "spec_sheet": 77.6,
    "vs_spec": -16.8,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -625,7 +715,9 @@
    "spec_sheet": 66.1,
    "vs_spec": -18.9,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -635,7 +727,9 @@
    "spec_sheet": 43.7,
    "vs_spec": 27.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -645,7 +739,9 @@
    "spec_sheet": 33.5,
    "vs_spec": 38.8,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -655,7 +751,9 @@
    "spec_sheet": 0.0,
    "vs_spec": 0.0,
    "oracle": 0.0,
-   "infeasible": true
+   "infeasible": true,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -665,7 +763,9 @@
    "spec_sheet": 28.2,
    "vs_spec": 68.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -675,7 +775,9 @@
    "spec_sheet": 0.0,
    "vs_spec": 0.0,
    "oracle": 0.0,
-   "infeasible": true
+   "infeasible": true,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -685,7 +787,9 @@
    "spec_sheet": 59.9,
    "vs_spec": -15.0,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -695,7 +799,9 @@
    "spec_sheet": 87.1,
    "vs_spec": -9.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -705,7 +811,9 @@
    "spec_sheet": 65.4,
    "vs_spec": -65.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -715,7 +823,9 @@
    "spec_sheet": 76.6,
    "vs_spec": -76.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -725,7 +835,9 @@
    "spec_sheet": 79.8,
    "vs_spec": -29.3,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 7
   },
   {
    "model": "openai/gpt-6-luna",
@@ -735,7 +847,9 @@
    "spec_sheet": 82.7,
    "vs_spec": -82.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -745,7 +859,9 @@
    "spec_sheet": 23.7,
    "vs_spec": 21.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -755,7 +871,9 @@
    "spec_sheet": 42.3,
    "vs_spec": 34.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 5
   },
   {
    "model": "openai/gpt-6-luna",
@@ -765,7 +883,9 @@
    "spec_sheet": 26.9,
    "vs_spec": 11.3,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -775,7 +895,9 @@
    "spec_sheet": 73.6,
    "vs_spec": -3.9,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -785,7 +907,9 @@
    "spec_sheet": 84.2,
    "vs_spec": -84.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -795,7 +919,9 @@
    "spec_sheet": 28.1,
    "vs_spec": 1.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -805,7 +931,9 @@
    "spec_sheet": 1.7,
    "vs_spec": 59.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -815,7 +943,9 @@
    "spec_sheet": -6.0,
    "vs_spec": 82.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -825,7 +955,9 @@
    "spec_sheet": -7.2,
    "vs_spec": 20.0,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -835,7 +967,9 @@
    "spec_sheet": 33.0,
    "vs_spec": 28.9,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -845,7 +979,9 @@
    "spec_sheet": 70.9,
    "vs_spec": 25.3,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -855,7 +991,9 @@
    "spec_sheet": 0.0,
    "vs_spec": 0.0,
    "oracle": 0.0,
-   "infeasible": true
+   "infeasible": true,
+   "violations": 2,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -865,7 +1003,9 @@
    "spec_sheet": 36.9,
    "vs_spec": -4.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -875,7 +1015,9 @@
    "spec_sheet": 84.8,
    "vs_spec": -9.9,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -885,7 +1027,9 @@
    "spec_sheet": 79.2,
    "vs_spec": -79.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -895,7 +1039,9 @@
    "spec_sheet": 5.7,
    "vs_spec": 16.0,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -905,7 +1051,9 @@
    "spec_sheet": 0.0,
    "vs_spec": 0.0,
    "oracle": 0.0,
-   "infeasible": true
+   "infeasible": true,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -915,7 +1063,9 @@
    "spec_sheet": 28.7,
    "vs_spec": 58.7,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -925,7 +1075,9 @@
    "spec_sheet": 74.9,
    "vs_spec": -35.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -935,7 +1087,9 @@
    "spec_sheet": 79.1,
    "vs_spec": 11.1,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -945,7 +1099,9 @@
    "spec_sheet": 69.4,
    "vs_spec": -34.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -955,7 +1111,9 @@
    "spec_sheet": 29.9,
    "vs_spec": 37.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -965,7 +1123,9 @@
    "spec_sheet": 62.4,
    "vs_spec": -62.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -975,7 +1135,9 @@
    "spec_sheet": 82.1,
    "vs_spec": -14.0,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -985,7 +1147,9 @@
    "spec_sheet": 14.6,
    "vs_spec": 54.1,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -995,7 +1159,9 @@
    "spec_sheet": 80.2,
    "vs_spec": -22.3,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -1005,7 +1171,9 @@
    "spec_sheet": 72.1,
    "vs_spec": -30.5,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -1015,7 +1183,9 @@
    "spec_sheet": 83.9,
    "vs_spec": -24.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -1025,7 +1195,9 @@
    "spec_sheet": -11.0,
    "vs_spec": -22.4,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 8
   },
   {
    "model": "openai/gpt-6-luna",
@@ -1035,7 +1207,9 @@
    "spec_sheet": 21.1,
    "vs_spec": 70.2,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 4
   },
   {
    "model": "openai/gpt-6-luna",
@@ -1045,7 +1219,9 @@
    "spec_sheet": -5.1,
    "vs_spec": 5.1,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 1,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -1055,7 +1231,9 @@
    "spec_sheet": 31.4,
    "vs_spec": -17.5,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 6
   },
   {
    "model": "openai/gpt-6-luna",
@@ -1065,7 +1243,182 @@
    "spec_sheet": 77.6,
    "vs_spec": 14.6,
    "oracle": 100.0,
-   "infeasible": false
+   "infeasible": false,
+   "violations": 0,
+   "bakes_used": 7
+  }
+ ],
+ "splits": [
+  {
+   "id": "dev",
+   "name": "Dev",
+   "planned": 50,
+   "public_detail": true,
+   "about": "Everything public, including oracle plans. Used to build and check the benchmark.",
+   "status": "run",
+   "kitchens": 45,
+   "models": [
+    {
+     "kind": "model",
+     "id": "anthropic/claude-haiku-5-5",
+     "name": "Claude Haiku 5.5",
+     "vendor": "anthropic",
+     "bake_score": 44.4,
+     "ci_low": 34.3,
+     "ci_high": 54.6,
+     "spec_reference": 44.3,
+     "vs_spec": 0.1,
+     "vs_spec_ci_low": -11.9,
+     "vs_spec_ci_high": 12.2,
+     "first_bake_score": 22.0,
+     "beats_spec_pct": 48.9,
+     "episodes": 45,
+     "ungraded": 0,
+     "bakes_used": 5.71,
+     "violations": 12,
+     "infeasible_declared": 1,
+     "infeasible_total": 4,
+     "usd_per_episode": 0.0093,
+     "tokens_in": 53634,
+     "tokens_out": 7807,
+     "by_family": {
+      "dough_design": 48.0,
+      "full_service": 53.5,
+      "oven_tuning": 37.7,
+      "service_schedule": 41.8
+     },
+     "by_family_vs_spec": {
+      "dough_design": -10.1,
+      "full_service": 10.9,
+      "oven_tuning": -7.2,
+      "service_schedule": 11.0
+     },
+     "pareto": true,
+     "rank": 1
+    },
+    {
+     "kind": "model",
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "vendor": "openai",
+     "bake_score": 43.0,
+     "ci_low": 33.1,
+     "ci_high": 53.2,
+     "spec_reference": 44.3,
+     "vs_spec": -1.2,
+     "vs_spec_ci_low": -13.2,
+     "vs_spec_ci_high": 10.6,
+     "first_bake_score": 12.8,
+     "beats_spec_pct": 44.4,
+     "episodes": 45,
+     "ungraded": 0,
+     "bakes_used": 5.84,
+     "violations": 11,
+     "infeasible_declared": 3,
+     "infeasible_total": 4,
+     "usd_per_episode": 0.0041,
+     "tokens_in": 43627,
+     "tokens_out": 7724,
+     "by_family": {
+      "dough_design": 54.2,
+      "full_service": 39.1,
+      "oven_tuning": 44.4,
+      "service_schedule": 33.0
+     },
+     "by_family_vs_spec": {
+      "dough_design": -3.8,
+      "full_service": -3.5,
+      "oven_tuning": -0.5,
+      "service_schedule": 2.1
+     },
+     "pareto": true,
+     "rank": 2
+    }
+   ]
+  },
+  {
+   "id": "public-test",
+   "name": "Public test",
+   "planned": 150,
+   "public_detail": true,
+   "about": "Briefs public; the secret is released after v0.1. Same stratification as the hold-out.",
+   "status": "not_run",
+   "kitchens": 0,
+   "models": [],
+   "source": "results/public_test_scores.parquet"
+  },
+  {
+   "id": "private-holdout",
+   "name": "Private hold-out",
+   "planned": 150,
+   "public_detail": false,
+   "about": "IDs only, about 20% out-of-distribution kitchens. The headline score. Only aggregate scores are published: no kitchens, plans or transcripts.",
+   "status": "not_run",
+   "kitchens": 0,
+   "models": [],
+   "source": "results/holdout_scores.parquet"
+  }
+ ],
+ "runs": [
+  {
+   "run": "smoke",
+   "name": "Smoke run",
+   "split": "dev",
+   "model": "anthropic/claude-haiku-5-5",
+   "model_name": "Claude Haiku 5.5",
+   "started": "2026-12-19 12:18 UTC",
+   "episodes": 5,
+   "tokens_per_episode": 59990,
+   "usd_total": 0.04,
+   "source": "results/smoke_scores.parquet",
+   "score": 53.5,
+   "scored": 5,
+   "scoring": "v1"
+  },
+  {
+   "run": "smoke",
+   "name": "Smoke run",
+   "split": "dev",
+   "model": "openai/gpt-6-luna",
+   "model_name": "GPT-6 Luna",
+   "started": "2026-12-19 12:19 UTC",
+   "episodes": 5,
+   "tokens_per_episode": 45092,
+   "usd_total": 0.02,
+   "source": "results/smoke_scores.parquet",
+   "score": 67.9,
+   "scored": 5,
+   "scoring": "v1"
+  },
+  {
+   "run": "dev",
+   "name": "Dev run",
+   "split": "dev",
+   "model": "anthropic/claude-haiku-5-5",
+   "model_name": "Claude Haiku 5.5",
+   "started": "2026-12-19 16:19 UTC",
+   "episodes": 50,
+   "tokens_per_episode": 61153,
+   "usd_total": 0.46,
+   "source": "results/dev_scores.parquet",
+   "score": 44.4,
+   "scored": 45,
+   "scoring": "v2"
+  },
+  {
+   "run": "dev",
+   "name": "Dev run",
+   "split": "dev",
+   "model": "openai/gpt-6-luna",
+   "model_name": "GPT-6 Luna",
+   "started": "2026-12-19 16:20 UTC",
+   "episodes": 50,
+   "tokens_per_episode": 51275,
+   "usd_total": 0.2,
+   "source": "results/dev_scores.parquet",
+   "score": 43.0,
+   "scored": 45,
+   "scoring": "v2"
   }
  ]
 }

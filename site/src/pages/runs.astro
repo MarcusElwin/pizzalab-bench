@@ -1,0 +1,113 @@
+---
+import Base from "../layouts/Base.astro";
+import data from "../data/leaderboard.json";
+
+const fmt = (v: number | null | undefined, d = 1) => (v == null ? "—" : v.toFixed(d));
+const signed = (v: number | null | undefined) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(1));
+const splitName = Object.fromEntries(data.splits.map((s) => [s.id, s.name]));
+const modelName = Object.fromEntries(data.runs.map((r) => [r.model, r.model_name]));
+const episodes = [...data.episodes].sort((a, b) => a.instance_id.localeCompare(b.instance_id) || a.model.localeCompare(b.model));
+---
+<Base title="pizzalab-bench · Runs" active="runs">
+  <section class="hero">
+    <h1>Runs</h1>
+    <p class="lede">
+      Every model run recorded in <code>results/</code>, by split. Dev runs are public down to each episode. The
+      private hold-out will only ever show aggregate scores.
+    </p>
+  </section>
+
+  <h2>Splits</h2>
+  <div class="split-cards">
+    {data.splits.map((sp) => (
+      <div class={`split-card ${sp.status === "run" ? "" : "off"}`}>
+        <h3>{sp.name}</h3>
+        <div class={`st ${sp.status === "run" ? "on" : "offs"}`}>
+          {sp.status === "run" ? `Run · ${sp.kitchens} of ${sp.planned} kitchens scored` : `Not run yet · ${sp.planned} kitchens planned`}
+        </div>
+        <p>{sp.about}</p>
+        <p class="note">
+          {sp.public_detail ? "Published: scores, per-kitchen results" : "Published: aggregate scores only"}
+          {sp.id === "dev" ? " and oracle plans." : "."}
+        </p>
+      </div>
+    ))}
+  </div>
+
+  <h2>All runs</h2>
+  <p class="note">
+    One row per run and model. Scores are the raw Bake Score (0 = naive recipe, 100 = oracle). The smoke run was graded
+    under scoring v1 and never re-graded, so its score is not comparable with the others.
+  </p>
+  <div class="board-wrap runs-wrap">
+    <table class="runs">
+      <thead>
+        <tr>
+          <th>Run</th><th>Split</th><th>Model</th><th>Started</th>
+          <th class="num">Episodes</th><th class="num">Score</th><th>Scoring</th>
+          <th class="num">Tokens / ep</th><th class="num">Est. cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.runs.map((r) => (
+          <tr class={r.scoring === "v1" ? "superseded" : ""}>
+            <td class="t">{r.name}</td>
+            <td class="t">{splitName[r.split] ?? r.split}</td>
+            <td class="t">{r.model_name}</td>
+            <td>{r.started ?? "—"}</td>
+            <td class="num">{r.scored !== r.episodes ? `${r.scored} of ${r.episodes}` : r.episodes}</td>
+            <td class="num"><strong>{fmt(r.score)}</strong></td>
+            <td><span class={`pill ${r.scoring}`}>{r.scoring === "v1" ? "v1, superseded" : r.scoring}</span></td>
+            <td class="num">{Math.round(r.tokens_per_episode / 1000)}k</td>
+            <td class="num">${r.usd_total.toFixed(2)}</td>
+          </tr>
+        ))}
+        {data.splits.filter((s) => s.status !== "run").map((s) => (
+          <tr class="superseded">
+            <td class="t">{s.name} run</td>
+            <td class="t">{s.name}</td>
+            <td class="t" colspan="7">Not run yet: waiting on the split's secret and the paid leaderboard runs.</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">
+    Dev scores leave out kitchens {data.excluded.join(", ")}, which were regenerated after the run. Cost is estimated
+    from measured tokens at list prices, without cache discounts.
+  </p>
+
+  <h2>Dev episodes</h2>
+  <p class="note">
+    Final plans from the dev run, kitchen by kitchen, graded under scoring v2. Transcripts (<code>.eval</code> logs)
+    are kept outside the repository.
+  </p>
+  <details class="eps">
+    <summary>Show all {episodes.length} episodes</summary>
+    <div class="board-wrap runs-wrap">
+      <table class="runs">
+        <thead>
+          <tr>
+            <th>Kitchen</th><th>Family</th><th>Model</th>
+            <th class="num">Score</th><th class="num">Spec sheet</th><th class="num">vs spec</th>
+            <th class="num">Bakes</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {episodes.map((e) => (
+            <tr>
+              <td>{e.instance_id}</td>
+              <td>{e.family}</td>
+              <td class="t">{modelName[e.model] ?? e.model}</td>
+              <td class="num"><strong>{fmt(e.bake_score)}</strong></td>
+              <td class="num">{fmt(e.spec_sheet)}</td>
+              <td class={`num ${e.vs_spec != null && e.vs_spec < 0 ? "neg" : ""}`}>{signed(e.vs_spec)}</td>
+              <td class="num">{e.bakes_used ?? "—"}</td>
+              <td class="t">{[e.infeasible && "infeasible kitchen", e.violations ? "broke a house rule" : null].filter(Boolean).join(", ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</Base>
