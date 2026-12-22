@@ -5,6 +5,9 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.2.0
+- Results: Claude Sonnet 5.6 and GPT-6.2 Sol on the 100 public kitchens, on the leaderboard with Haiku 5.5 and GPT-6 Luna.
+
 ## 0.1.1
 - Website: version-per-PR rule with this changelog, shown in the site header and footer.
 - Website: fewer footnotes; result notes, limitations and how to reproduce a run move to the Method page.
