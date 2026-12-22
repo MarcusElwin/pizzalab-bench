@@ -1,0 +1,4121 @@
+{
+ "version": "0.3.0",
+ "examples": [
+  {
+   "instance_id": "dev-0009",
+   "difficulty": "easy",
+   "family": "service_schedule",
+   "bake_budget": 8,
+   "n_hidden": 2,
+   "noise_sigma": 0.57,
+   "products": [
+    {
+     "product_id": "pan",
+     "service_time": 2310,
+     "style": "airy pan pizza, tall open crumb",
+     "targets": {
+      "bottom_doneness": 0.63,
+      "colour_index": 0.61,
+      "extensibility_window": [
+       0.69,
+       0.99
+      ],
+      "max_char_index": 0.15,
+      "rise_ratio": 2.2
+     }
+    }
+   ],
+   "constraints": {
+    "allowed_flour_lots": [
+     "A",
+     "B"
+    ],
+    "allowed_yeast": [
+     "IDY",
+     "ADY",
+     "fresh"
+    ],
+    "max_retard_minutes": 1650,
+    "max_setpoint_c": 500.0,
+    "max_yeast_pct": 1.0,
+    "min_fermentation_index": 0.8,
+    "preferment_allowed": true,
+    "retard_temp_c": [
+     1.0,
+     8.0
+    ],
+    "room_temp_c": [
+     18.0,
+     30.0
+    ],
+    "salt_pct": [
+     2.6,
+     3.4
+    ],
+    "service_tolerance_min": 15
+   },
+   "spec_sheet": {
+    "flours": [
+     {
+      "lot": "A",
+      "note": "all-purpose, house staple",
+      "protein_pct": 11.0
+     },
+     {
+      "lot": "B",
+      "note": "Italian 00, pizza grade",
+      "protein_pct": 12.5
+     }
+    ],
+    "fridge_note": "Walk-in fridge holds its setpoint within 0.5 °C (per last service visit).",
+    "kitchen_note": "Proofing cabinet holds 18-30 °C. Fridge accepts 1-8 °C.",
+    "oven_note": "Deck oven, max setpoint 500 °C. Thermostat calibrated at install.",
+    "yeast_note": "Instant dry yeast, new pack, rated 100% vitality. ADY and fresh yeast also in stock."
+   },
+   "truth": [
+    {
+     "what": "Yeast",
+     "spec": "New pack, rated 100% vitality.",
+     "real": "93% as strong as rated, so the dough ferments slower."
+    },
+    {
+     "what": "Fridge",
+     "spec": "Walk-in fridge holds its setpoint within 0.5 °C (per last service visit).",
+     "real": "Runs 0.3 °C colder than its setting."
+    }
+   ],
+   "spec_score": 65.4,
+   "oracle_score": 100.0,
+   "spec_plan": [
+    {
+     "product_id": "pan",
+     "flours": "A 85% + B 15%",
+     "hydration_pct": 59.4,
+     "salt_pct": 3.0,
+     "yeast": "IDY 0.026%",
+     "preferment": null,
+     "bulk": {
+      "min": 589.0,
+      "temp_c": 30.0
+     },
+     "retard": {
+      "min": 1621.0,
+      "temp_c": 7.9
+     },
+     "temper": {
+      "min": 55.0,
+      "temp_c": 26.6
+     },
+     "bake": {
+      "setpoint_c": 500.0,
+      "deck_dome_ratio": 0.49,
+      "seconds": 42.0
+     }
+    }
+   ],
+   "oracle_plan": [
+    {
+     "product_id": "pan",
+     "flours": "A 97% + B 3%",
+     "hydration_pct": 56.6,
+     "salt_pct": 3.34,
+     "yeast": "IDY 0.038%",
+     "preferment": null,
+     "bulk": {
+      "min": 503.0,
+      "temp_c": 30.0
+     },
+     "retard": {
+      "min": 1629.0,
+      "temp_c": 8.0
+     },
+     "temper": {
+      "min": 133.0,
+      "temp_c": 26.2
+     },
+     "bake": {
+      "setpoint_c": 500.0,
+      "deck_dome_ratio": 0.49,
+      "seconds": 41.0
+     }
+    }
+   ],
+   "models": [
+    {
+     "id": "openai/gpt-6.2-sol",
+     "name": "GPT-6.2 Sol",
+     "bake_score": 96.7,
+     "vs_spec": 31.3,
+     "violations": [],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 72.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.120%",
+         "preferment": null,
+         "bulk": {
+          "min": 420.0,
+          "temp_c": 20.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 205.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 350.0,
+          "deck_dome_ratio": 0.48,
+          "seconds": 180.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.28,
+         "extensibility": 0.89,
+         "colour_index": 0.8,
+         "bottom_doneness": 0.83,
+         "char_index": 0.01,
+         "oven_spring": 0.14,
+         "notes": [
+          "Probe: dough at 22.1 °C when it came out to be stretched.",
+          "Balls slack and tearing when stretched; boozy smell.",
+          "Strong sour, heavy fermentation aroma.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 72.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.080%",
+         "preferment": null,
+         "bulk": {
+          "min": 420.0,
+          "temp_c": 20.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 205.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 350.0,
+          "deck_dome_ratio": 0.48,
+          "seconds": 140.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.53,
+         "extensibility": 1.21,
+         "colour_index": 0.69,
+         "bottom_doneness": 0.76,
+         "char_index": 0.0,
+         "oven_spring": 0.33,
+         "notes": [
+          "Probe: dough at 21.7 °C when it came out to be stretched.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 67.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.057%",
+         "preferment": null,
+         "bulk": {
+          "min": 420.0,
+          "temp_c": 20.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 205.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 350.0,
+          "deck_dome_ratio": 0.43,
+          "seconds": 116.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.46,
+         "extensibility": 0.93,
+         "colour_index": 0.68,
+         "bottom_doneness": 0.71,
+         "char_index": 0.0,
+         "oven_spring": 0.33,
+         "notes": [
+          "Probe: dough at 21.6 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "A 100%",
+         "hydration_pct": 67.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.086%",
+         "preferment": null,
+         "bulk": {
+          "min": 420.0,
+          "temp_c": 20.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 205.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 340.0,
+          "deck_dome_ratio": 0.41,
+          "seconds": 100.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.24,
+         "extensibility": 1.04,
+         "colour_index": 0.58,
+         "bottom_doneness": 0.59,
+         "char_index": 0.0,
+         "oven_spring": 0.2,
+         "notes": [
+          "Probe: dough at 21.6 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 5,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "A 100%",
+         "hydration_pct": 65.5,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.095%",
+         "preferment": null,
+         "bulk": {
+          "min": 420.0,
+          "temp_c": 20.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 205.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 340.0,
+          "deck_dome_ratio": 0.42,
+          "seconds": 110.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.29,
+         "extensibility": 1.02,
+         "colour_index": 0.63,
+         "bottom_doneness": 0.64,
+         "char_index": 0.0,
+         "oven_spring": 0.18,
+         "notes": [
+          "Probe: dough at 21.4 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 6,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "A 80% + B 20%",
+         "hydration_pct": 64.5,
+         "salt_pct": 3.05,
+         "yeast": "IDY 0.088%",
+         "preferment": null,
+         "bulk": {
+          "min": 420.0,
+          "temp_c": 20.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 205.0,
+          "temp_c": 21.0
+         },
+         "bake": {
+          "setpoint_c": 339.0,
+          "deck_dome_ratio": 0.43,
+          "seconds": 106.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.33,
+         "extensibility": 0.96,
+         "colour_index": 0.63,
+         "bottom_doneness": 0.67,
+         "char_index": 0.0,
+         "oven_spring": 0.22,
+         "notes": [
+          "Probe: dough at 21.1 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 7,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "A 100%",
+         "hydration_pct": 64.5,
+         "salt_pct": 3.05,
+         "yeast": "IDY 0.086%",
+         "preferment": null,
+         "bulk": {
+          "min": 420.0,
+          "temp_c": 20.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 205.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 339.0,
+          "deck_dome_ratio": 0.42,
+          "seconds": 103.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.24,
+         "extensibility": 0.87,
+         "colour_index": 0.6,
+         "bottom_doneness": 0.62,
+         "char_index": 0.0,
+         "oven_spring": 0.18,
+         "notes": [
+          "Probe: dough at 20.4 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 8,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "A 100%",
+         "hydration_pct": 64.5,
+         "salt_pct": 3.05,
+         "yeast": "IDY 0.086%",
+         "preferment": null,
+         "bulk": {
+          "min": 480.0,
+          "temp_c": 20.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 145.0,
+          "temp_c": 19.0
+         },
+         "bake": {
+          "setpoint_c": 340.0,
+          "deck_dome_ratio": 0.42,
+          "seconds": 106.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.26,
+         "extensibility": 0.86,
+         "colour_index": 0.6,
+         "bottom_doneness": 0.63,
+         "char_index": 0.0,
+         "oven_spring": 0.18,
+         "notes": [
+          "Probe: dough at 17.5 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "pan",
+       "flours": "A 100%",
+       "hydration_pct": 64.5,
+       "salt_pct": 3.05,
+       "yeast": "IDY 0.086%",
+       "preferment": null,
+       "bulk": {
+        "min": 480.0,
+        "temp_c": 20.0
+       },
+       "retard": {
+        "min": 1650.0,
+        "temp_c": 4.0
+       },
+       "temper": {
+        "min": 145.0,
+        "temp_c": 19.0
+       },
+       "bake": {
+        "setpoint_c": 340.0,
+        "deck_dome_ratio": 0.42,
+        "seconds": 108.0
+       }
+      }
+     ],
+     "notes_md": "# Chef’s handoff — Ziggurat Pies\n\nMix at t0 with **100% lot A, 64.5% water, 3.05% salt and 0.086% IDY**, with no preferment. Use a scale that can resolve the yeast dose (0.86 g per kg of flour). Mix for 15 min, bulk for 480 min and ball for 20 min, all at 20 °C. Refrigerate from minute 515 through 2165 (exactly 1650 min) at a 4 °C setting. Temper for 145 min at 19 °C and bake at minute 2310. Set the oven to **340 °C, deck-to-dome ratio 0.420, 108 seconds**.\n\n## What the test bakes showed\n\n| Bake | What changed and what I learned |\n|---|---|\n| 1 | Lot B, 72% water and 0.12% IDY were the baseline. The rise peaked around 2.6× and fell to 2.28× by service. Slack, tearing dough, boozy/sour aroma and weak spring made that final rise misleading. The 350 °C, 180-second bake gave a dark, hard bottom (0.831). |\n| 2 | Cutting yeast to 0.08% removed the observed collapse and improved spring from 0.137 to 0.328. Even so, the dough reached 2.53× and stretched too freely (1.214). Cutting the bake to 140 seconds helped colour and bottom, but both were still high. |\n| 3 | At 0.057% IDY and 67% water, stretch came into range (0.929), but the dough was still climbing at service and the crumb was gummy with flat flavour. Lower yeast was not the answer on its own. The shorter, less deck-heavy bake still ran dark and firm relative to target. |\n| 4 | At the same 67% water, lot A with 0.086% IDY came in around 2.24× with no negative fermentation notes. It gave less spring than B but much better control of rise. The 340 °C, 100-second bake overshot the correction: colour 0.585 and bottom 0.590. |\n| 5 | With lot A, 65.5% water and 0.095% IDY, stretch eased to 1.016 but was still above the window, and rise was 2.29×. A longer bake and slightly higher deck share brought colour and bottom to 0.632 and 0.643, just above target. |\n| 6 | A 20% B blend at 64.5% water and 3.05% salt put stretch in range (0.956) and recovered some spring (0.217), but rise reached 2.33× and bottom hit 0.665. The extra spring wasn't worth moving both farther from target. |\n| 7 | Returning to all A at 64.5% water and 3.05% salt gave 2.24× rise and 0.866 stretch. The revised oven settings gave 0.596 colour and 0.617 bottom, both a little light. The curve still had some late lift. |\n| 8 | Moving 60 minutes from temper into bulk and lowering the temper setting to 19 °C gave a gentler finish, without the marked late retreat of bake 1. The dough finished at 2.262× with 0.861 stretch and 0.181 spring. At 340 °C, 0.422 deck share and 106 seconds, bottom was 0.634, colour 0.599 and char 0.000. |\n\n## Why this is the service plan\n\nBake 8 is the best balance I observed between a near-plateau at service, workable dough and an evenly baked pan. The rise remains slightly above 2.20×, but I would keep that small excess rather than cut yeast toward the flat, gummy result or chase a 2.20× reading after collapse. The final oven change is a small, untested trim from bake 8: two extra seconds for top colour and a slightly lower deck share to limit extra bottom browning.\n\nThe test report doesn't expose the numeric fermentation index. I judged maturity from the full curve, stretch, spring and kitchen notes together: the final dough schedule had neither the flat/gummy warning of bake 3 nor the slackness, boozy aroma and falling rise of bake 1. That supports using the schedule for service; it isn't a direct measurement of the 0.80 minimum. Use the measured dough response rather than assuming the cabinet setting is the dough temperature: the final test probed at 17.5 °C from a 19 °C temper setting.\n"
+    },
+    {
+     "id": "anthropic/claude-sonnet-5-6",
+     "name": "Claude Sonnet 5.6",
+     "bake_score": 88.2,
+     "vs_spec": 22.8,
+     "violations": [],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 70.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.150%",
+         "preferment": null,
+         "bulk": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 420.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 300.0,
+          "deck_dome_ratio": 0.5,
+          "seconds": 600.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 1.58,
+         "extensibility": 0.23,
+         "colour_index": 0.97,
+         "bottom_doneness": 1.0,
+         "char_index": 1.14,
+         "oven_spring": 0.05,
+         "notes": [
+          "Probe: dough at 21.9 °C when it came out to be stretched.",
+          "Balls slack and tearing when stretched; boozy smell.",
+          "Strong sour, heavy fermentation aroma.",
+          "Burnt patches on the rim.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 70.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.040%",
+         "preferment": null,
+         "bulk": {
+          "min": 60.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 2.0
+         },
+         "temper": {
+          "min": 555.0,
+          "temp_c": 20.0
+         },
+         "bake": {
+          "setpoint_c": 280.0,
+          "deck_dome_ratio": 0.5,
+          "seconds": 480.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.1,
+         "extensibility": 0.86,
+         "colour_index": 0.92,
+         "bottom_doneness": 0.95,
+         "char_index": 0.76,
+         "oven_spring": 0.23,
+         "notes": [
+          "Probe: dough at 19.2 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat.",
+          "Burnt patches on the rim.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 70.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.047%",
+         "preferment": null,
+         "bulk": {
+          "min": 60.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 2.0
+         },
+         "temper": {
+          "min": 555.0,
+          "temp_c": 20.0
+         },
+         "bake": {
+          "setpoint_c": 250.0,
+          "deck_dome_ratio": 0.4,
+          "seconds": 480.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.26,
+         "extensibility": 0.96,
+         "colour_index": 0.85,
+         "bottom_doneness": 0.88,
+         "char_index": 0.26,
+         "oven_spring": 0.24,
+         "notes": [
+          "Probe: dough at 19.9 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat.",
+          "Burnt patches on the rim.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.045%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 2.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 20.0
+         },
+         "bake": {
+          "setpoint_c": 250.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 360.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.19,
+         "extensibility": 1.08,
+         "colour_index": 0.77,
+         "bottom_doneness": 0.86,
+         "char_index": 0.0,
+         "oven_spring": 0.22,
+         "notes": [
+          "Probe: dough at 20.2 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 5,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 72.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.030%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 60.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 3.0
+         },
+         "temper": {
+          "min": 555.0,
+          "temp_c": 20.0
+         },
+         "bake": {
+          "setpoint_c": 220.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 390.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.26,
+         "extensibility": 1.12,
+         "colour_index": 0.6,
+         "bottom_doneness": 0.75,
+         "char_index": 0.02,
+         "oven_spring": 0.21,
+         "notes": [
+          "Probe: dough at 21.0 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 6,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 68.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.015%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 5.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 228.0,
+          "deck_dome_ratio": 0.33,
+          "seconds": 390.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.17,
+         "extensibility": 0.97,
+         "colour_index": 0.76,
+         "bottom_doneness": 0.75,
+         "char_index": 0.01,
+         "oven_spring": 0.18,
+         "notes": [
+          "Probe: dough at 22.0 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 7,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "A 50% + B 50%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.040%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 5.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 220.0,
+          "deck_dome_ratio": 0.4,
+          "seconds": 320.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.4,
+         "extensibility": 1.02,
+         "colour_index": 0.61,
+         "bottom_doneness": 0.71,
+         "char_index": 0.0,
+         "oven_spring": 0.2,
+         "notes": [
+          "Probe: dough at 22.2 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 8,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "A 45% + B 55%",
+         "hydration_pct": 64.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.031%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 5.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 218.0,
+          "deck_dome_ratio": 0.36,
+          "seconds": 290.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.25,
+         "extensibility": 0.94,
+         "colour_index": 0.63,
+         "bottom_doneness": 0.64,
+         "char_index": 0.0,
+         "oven_spring": 0.17,
+         "notes": [
+          "Probe: dough at 21.5 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "pan",
+       "flours": "A 50% + B 50%",
+       "hydration_pct": 64.0,
+       "salt_pct": 2.8,
+       "yeast": "IDY 0.038%",
+       "preferment": "poolish",
+       "bulk": {
+        "min": 120.0,
+        "temp_c": 24.0
+       },
+       "retard": {
+        "min": 1650.0,
+        "temp_c": 5.0
+       },
+       "temper": {
+        "min": 495.0,
+        "temp_c": 22.0
+       },
+       "bake": {
+        "setpoint_c": 218.0,
+        "deck_dome_ratio": 0.36,
+        "seconds": 285.0
+       }
+      }
+     ],
+     "notes_md": "# Ziggurat pan: chef's notes\n\n## Final plan\nA/B 50/50, 64% water, 2.8% salt, 0.038% IDY, 40% poolish (14 h at 20 C). Mix 15 min at 22 C, bulk 120 and ball 30 at 24 C, retard 1650 min at 5 C, temper 495 min at 22 C. Bake at 218 C, deck/dome 0.36, 285 s. Service at t=2310.\n\nThis exact plan was NOT test-baked. It interpolates bakes 7 and 8.\nExpected: rise about 2.35 (target 2.20, likely a bit high), extensibility about 0.97, colour about 0.61, bottom about 0.63, char 0.\n\n## What each bake showed\n1. B, 70%, 0.15% IDY, 4 C, 300 C/600 s: over-proofed and collapsed (rise peak 2.6, then 1.58), extensibility 0.23, burnt.\n2. 0.04% IDY, 2 C, 280/480: rise 2.09, extensibility 0.87, still burnt, \"flat and gummy\".\n3. 0.047% IDY, 250/480, ratio 0.4: rise 2.26, extensibility 0.96, char 0.26, still dark, flat.\n4. 75% water, 250/360: rise 2.19, extensibility 1.08 (too slack), char 0, flat.\n5. Poolish 30%, 72%, 220/390, ratio 0.45: colour 0.604 on target, bottom 0.75, extensibility 1.12, flat.\n6. Poolish 40%, 0.015% IDY, warmer, 68%, 228/390, ratio 0.33: rise 2.17, extensibility 0.97, colour 0.76, still flat.\n7. A/B 50/50, 65%, 0.04% IDY, 220/320, ratio 0.40: first bake with no flat or gummy note. Rise 2.40, extensibility 1.03, colour 0.61, bottom 0.71.\n8. A/B 45/55, 64%, 0.031% IDY, 218/290, ratio 0.36: rise 2.25, extensibility 0.94, colour 0.63, bottom 0.635, but flat and gummy again.\n\n## Lessons and judgement calls\n- The fermentation index is never reported. I treat the \"flat and gummy\" note as a sign it is below 0.80. That is an inference. Bake 7 is the only comparable bake without it (bake 1 also lacked it, but was heavily over-fermented).\n- So I put the hard fermentation rule ahead of the rise target and kept yeast near bake 7, not bake 8. The margin on the index is uncertain.\n- Lower deck/dome ratio gave more colour at a similar bottom, so bottom was fixed mainly with a shorter, cooler bake.\n- The oven runs much hotter in effect than usual settings would suggest. Please have the thermostat checked.\n- The fridge may run warm, since dough kept rising in retard. This was not isolated from dough cooling, so check it with a probe.\n- Yeast this small (0.038%) needs a precise scale. Dilute it in water.\n"
+    },
+    {
+     "id": "anthropic/claude-haiku-5-5",
+     "name": "Claude Haiku 5.5",
+     "bake_score": 0.0,
+     "vs_spec": -65.4,
+     "violations": [
+      "pan: fermentation index below required 0.80"
+     ],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.100%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.17,
+         "extensibility": 0.59,
+         "colour_index": 0.73,
+         "bottom_doneness": 0.72,
+         "char_index": 0.0,
+         "oven_spring": 0.13,
+         "notes": [
+          "Probe: dough at 22.8 °C when it came out to be stretched.",
+          "Balls slack and tearing when stretched; boozy smell.",
+          "Strong sour, heavy fermentation aroma."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.040%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.3,
+         "extensibility": 0.72,
+         "colour_index": 0.76,
+         "bottom_doneness": 0.76,
+         "char_index": 0.0,
+         "oven_spring": 0.31,
+         "notes": [
+          "Probe: dough at 21.6 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.060%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 420.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.47,
+         "extensibility": 0.8,
+         "colour_index": 0.67,
+         "bottom_doneness": 0.66,
+         "char_index": 0.02,
+         "oven_spring": 0.34,
+         "notes": [
+          "Probe: dough at 22.3 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.040%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 410.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.43,
+         "extensibility": 0.85,
+         "colour_index": 0.68,
+         "bottom_doneness": 0.66,
+         "char_index": 0.02,
+         "oven_spring": 0.34,
+         "notes": [
+          "Probe: dough at 21.6 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 5,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.040%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 410.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 60.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.49,
+         "extensibility": 0.88,
+         "colour_index": 0.58,
+         "bottom_doneness": 0.61,
+         "char_index": 0.0,
+         "oven_spring": 0.33,
+         "notes": [
+          "Probe: dough at 22.5 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 6,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.030%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 410.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 65.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.27,
+         "extensibility": 0.78,
+         "colour_index": 0.59,
+         "bottom_doneness": 0.6,
+         "char_index": 0.01,
+         "oven_spring": 0.3,
+         "notes": [
+          "Probe: dough at 21.1 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 7,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.020%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 410.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 63.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.26,
+         "extensibility": 0.83,
+         "colour_index": 0.59,
+         "bottom_doneness": 0.6,
+         "char_index": 0.0,
+         "oven_spring": 0.3,
+         "notes": [
+          "Probe: dough at 23.0 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 8,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 60.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.020%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 495.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 410.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 66.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.31,
+         "extensibility": 0.79,
+         "colour_index": 0.62,
+         "bottom_doneness": 0.61,
+         "char_index": 0.0,
+         "oven_spring": 0.29,
+         "notes": [
+          "Probe: dough at 22.7 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "pan",
+       "flours": "B 100%",
+       "hydration_pct": 62.0,
+       "salt_pct": 2.8,
+       "yeast": "IDY 0.020%",
+       "preferment": "poolish",
+       "bulk": {
+        "min": 120.0,
+        "temp_c": 24.0
+       },
+       "retard": {
+        "min": 1650.0,
+        "temp_c": 4.0
+       },
+       "temper": {
+        "min": 495.0,
+        "temp_c": 22.0
+       },
+       "bake": {
+        "setpoint_c": 410.0,
+        "deck_dome_ratio": 0.45,
+        "seconds": 66.0
+       }
+      }
+     ],
+     "notes_md": "# Chef's notes: Ziggurat Pies, pan\n\n## Bakes (8 used)\n1. Flour B, 62% hydration, 2.8% salt, 0.10% IDY, straight dough, 450 C / 75 s. Rise peaked ~2.57 near 2220 min and fell to 2.17 at service. Boozy, sour, extensibility 0.59 (too low). Over-fermented, dark (colour 0.73).\n2. Same but 0.04% IDY. Rise 2.30 at service, extensibility 0.72, crumb gummy and flavour flat. Colour 0.76 still too dark.\n3. 0.06% IDY, 420 C. Rise 2.47 and still climbing, extensibility 0.80, colour 0.67. Too much yeast for this schedule.\n4. 0.04% IDY + 30% poolish (12 h, 20 C), 410 C. Rise 2.43, extensibility 0.85, colour 0.68, bottom 0.66. Gummy/flat still.\n5. As 4 but 60 s bake: colour 0.58, bottom 0.61. Shows bake time is the main colour and bottom lever (about 0.007 colour per second).\n6. 0.03% IDY, 30% poolish, 65 s: rise 2.27, extensibility 0.78, colour 0.59, bottom 0.60. Closest to rise target so far.\n7. 0.02% IDY, 40% poolish (14 h), 63 s: rise 2.26, extensibility 0.83, colour 0.59, bottom 0.60. Gummy/flat persisted.\n8. As 7 but 60% hydration, 66 s: rise 2.31, extensibility 0.79, colour 0.62, bottom 0.61. Crumb still gummy and flavour flat.\n\n## Learned\n- Yeast drives rise strongly and quickly; above about 0.04% the dough is over-proofed by service on this 1650 min retard plus room temp temper.\n- Crumb gummy/flavour flat across every formula, regardless of yeast level or preferment size. Poolish adds rise and extensibility but did not fix flavour.\n- Oven setpoint 410-450 C barely moved colour; bake time (seconds) did.\n\n## Final plan\nFlour B, 62% hydration, 2.8% salt, 0.02% IDY, 40% poolish 14 h at 20 C, 1650 min retard at 4 C, temper at 22 C to 2310, bake 410 C for 66 s. Expected: rise about 2.26, extensibility about 0.8, colour about 0.61, bottom about 0.62.\n\n## Caveats\n- The final bake time (66 s) and yeast/poolish combination were not tested exactly. It is interpolated from bakes 7 and 8.\n- The fermentation index (>= 0.80) is not reported by the bake and could not be verified. Flat flavour and gummy crumb on every bake suggest it may be below requirement. I have not declared infeasible because I have not shown that no plan can satisfy it. This needs a check on the digestibility measure.\n- Bottom doneness is slightly under target (about 0.62 vs 0.63). deck_dome_ratio was never varied and may be the next lever.\n"
+    },
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "bake_score": 0.0,
+     "vs_spec": -65.4,
+     "violations": [
+      "pan: fermentation index below required 0.80"
+     ],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 3.0,
+         "yeast": "IDY 0.080%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 525.0,
+          "temp_c": 20.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 90.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.54,
+         "extensibility": 1.36,
+         "colour_index": 0.76,
+         "bottom_doneness": 0.78,
+         "char_index": 0.02,
+         "oven_spring": 0.37,
+         "notes": [
+          "Probe: dough at 19.8 °C when it came out to be stretched.",
+          "Strong sour, heavy fermentation aroma.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 3.0,
+         "yeast": "IDY 0.020%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 18.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 1.0
+         },
+         "temper": {
+          "min": 525.0,
+          "temp_c": 18.0
+         },
+         "bake": {
+          "setpoint_c": 430.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 85.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 1.4,
+         "extensibility": 0.99,
+         "colour_index": 0.71,
+         "bottom_doneness": 0.72,
+         "char_index": 0.01,
+         "oven_spring": 0.1,
+         "notes": [
+          "Probe: dough at 18.0 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 3.0,
+         "yeast": "IDY 0.045%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 18.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 1.0
+         },
+         "temper": {
+          "min": 525.0,
+          "temp_c": 18.0
+         },
+         "bake": {
+          "setpoint_c": 415.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.04,
+         "extensibility": 1.02,
+         "colour_index": 0.63,
+         "bottom_doneness": 0.67,
+         "char_index": 0.0,
+         "oven_spring": 0.26,
+         "notes": [
+          "Probe: dough at 19.0 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 3.4,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 18.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 1.0
+         },
+         "temper": {
+          "min": 525.0,
+          "temp_c": 18.0
+         },
+         "bake": {
+          "setpoint_c": 410.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.09,
+         "extensibility": 1.07,
+         "colour_index": 0.62,
+         "bottom_doneness": 0.66,
+         "char_index": 0.01,
+         "oven_spring": 0.24,
+         "notes": [
+          "Probe: dough at 18.9 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 5,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 3.0,
+         "yeast": "IDY 0.020%",
+         "preferment": "poolish",
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 18.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 1.0
+         },
+         "temper": {
+          "min": 525.0,
+          "temp_c": 18.0
+         },
+         "bake": {
+          "setpoint_c": 400.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 1.54,
+         "extensibility": 1.03,
+         "colour_index": 0.59,
+         "bottom_doneness": 0.64,
+         "char_index": 0.0,
+         "oven_spring": 0.15,
+         "notes": [
+          "Probe: dough at 17.7 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 6,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 3.0,
+         "yeast": "IDY 0.030%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 18.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 525.0,
+          "temp_c": 18.0
+         },
+         "bake": {
+          "setpoint_c": 405.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 1.78,
+         "extensibility": 1.08,
+         "colour_index": 0.59,
+         "bottom_doneness": 0.6,
+         "char_index": 0.01,
+         "oven_spring": 0.17,
+         "notes": [
+          "Probe: dough at 17.9 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 7,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 3.0,
+         "yeast": "IDY 0.040%",
+         "preferment": null,
+         "bulk": {
+          "min": 240.0,
+          "temp_c": 18.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 375.0,
+          "temp_c": 18.0
+         },
+         "bake": {
+          "setpoint_c": 400.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 1.93,
+         "extensibility": 1.02,
+         "colour_index": 0.62,
+         "bottom_doneness": 0.65,
+         "char_index": 0.02,
+         "oven_spring": 0.24,
+         "notes": [
+          "Probe: dough at 18.1 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 8,
+       "plan": [
+        {
+         "product_id": "pan",
+         "flours": "B 100%",
+         "hydration_pct": 75.0,
+         "salt_pct": 3.0,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 240.0,
+          "temp_c": 18.0
+         },
+         "retard": {
+          "min": 1650.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 375.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 395.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pan",
+         "rise_at_service": 2.24,
+         "extensibility": 1.17,
+         "colour_index": 0.61,
+         "bottom_doneness": 0.63,
+         "char_index": 0.0,
+         "oven_spring": 0.26,
+         "notes": [
+          "Probe: dough at 21.6 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "pan",
+       "flours": "B 100%",
+       "hydration_pct": 75.0,
+       "salt_pct": 3.0,
+       "yeast": "IDY 0.045%",
+       "preferment": null,
+       "bulk": {
+        "min": 240.0,
+        "temp_c": 18.0
+       },
+       "retard": {
+        "min": 1650.0,
+        "temp_c": 4.0
+       },
+       "temper": {
+        "min": 375.0,
+        "temp_c": 20.0
+       },
+       "bake": {
+        "setpoint_c": 395.0,
+        "deck_dome_ratio": 0.45,
+        "seconds": 80.0
+       }
+      }
+     ],
+     "notes_md": "I used all seven test bakes as controlled probes, keeping the service time fixed and changing fermentation and bake variables in stages.\n\n- Bake 1: Lot B at 75% hydration with a 30%/12-hour poolish, 0.08% IDY, 4°C retard and 20°C temper. It was strongly fermented (rise 2.54), too extensible (1.364), and dark/overdone on the bottom (colour 0.762, bottom 0.775), with sour/heavy-fermentation notes. This established that this preferment/yeast combination was too much.\n- Bake 2: Removed the preferment, reduced IDY to 0.02%, and used 1°C retard and 18°C room steps. Rise was only 1.40, with tight/gummy crumb and flat flavour. Bake at 430°C was still too dark and overdone.\n- Bake 3: Raised IDY to 0.045%, increased salt to 3.4%, and softened bake to 415°C. Rise improved to 2.04 and colour/bottom improved (0.633/0.666), but extensibility (1.019) remained just outside the window and crumb/flavour notes remained poor.\n- Bake 4: Tested a shorter 20%/8-hour poolish at 0.02% IDY, 1°C retard, and a 400°C bake. Rise fell to 1.55; the dough was still tight/gummy and flat. The bake was close on bottom (0.638), slightly pale (colour 0.595).\n- Bake 5: Removed preferment again and raised retard to 4°C, with 0.03% IDY. Rise was 1.78 and flavour/crumb remained flat/tight, suggesting the modest yeast level still underdeveloped the dough. Bake colour and bottom were slightly low (0.590/0.603).\n- Bake 6: Increased IDY to 0.04% and moved some time into bulk (four hours), retaining 4°C retard and 18°C temper. Rise reached 1.93 and extensibility was 1.024. The dough still tasted flat/tight. Bake at 400°C gave colour 0.625 and bottom 0.653.\n- Bake 7: Raised IDY to 0.05% and temper to 22°C. Rise reached 2.24, but extensibility rose to 1.171. This was the closest bake on colour (0.615), bottom (0.629), and char (0.00), though the crumb/flavour notes were still disappointing.\n\nThe submitted formula uses no preferment (both poolish trials were either excessive or ineffective), 0.045% IDY between the under-risen and over-extensible endpoints, and a 20°C temper as a compromise between the 18°C and 22°C trials. I retained the longer bulk/4°C retard schedule because it developed more rise than the low-yeast, 1°C approach without the first bake's excessive fermentation. The 395°C/80-second bake is retained from the final trial, which was closest to the colour, bottom-doneness and char targets. Extensibility and the flat/gummy notes were not fully solved in the tests, so the submitted plan is an evidence-based compromise rather than a claim that every quality target was achieved.\n"
+    }
+   ]
+  },
+  {
+   "instance_id": "dev-0047",
+   "difficulty": "medium",
+   "family": "oven_tuning",
+   "bake_budget": 6,
+   "n_hidden": 4,
+   "noise_sigma": 0.95,
+   "products": [
+    {
+     "product_id": "pizza",
+     "service_time": 1590,
+     "style": "Neapolitan-leaning, puffy airy rim, soft centre",
+     "targets": {
+      "bottom_doneness": 0.69,
+      "colour_index": 0.73,
+      "extensibility_window": [
+       0.66,
+       0.96
+      ],
+      "max_char_index": 0.15,
+      "rise_ratio": 2.0
+     }
+    }
+   ],
+   "constraints": {
+    "allowed_flour_lots": [
+     "C",
+     "D"
+    ],
+    "allowed_yeast": [
+     "IDY",
+     "ADY",
+     "fresh"
+    ],
+    "max_retard_minutes": null,
+    "max_setpoint_c": 460.0,
+    "max_yeast_pct": 1.0,
+    "min_fermentation_index": 0.8,
+    "preferment_allowed": false,
+    "retard_temp_c": [
+     1.0,
+     8.0
+    ],
+    "room_temp_c": [
+     18.0,
+     30.0
+    ],
+    "salt_pct": [
+     2.2,
+     3.0
+    ],
+    "service_tolerance_min": 15
+   },
+   "spec_sheet": {
+    "flours": [
+     {
+      "lot": "C",
+      "note": "strong bread flour, new mill this season",
+      "protein_pct": 13.5
+     },
+     {
+      "lot": "D",
+      "note": "high-gluten, long-ferment grade",
+      "protein_pct": 14.2
+     }
+    ],
+    "fridge_note": "Walk-in fridge holds its setpoint within 0.5 °C (per last service visit).",
+    "kitchen_note": "Proofing cabinet holds 18-30 °C. Fridge accepts 1-8 °C.",
+    "oven_note": "Deck oven, max setpoint 460 °C. Thermostat calibrated at install.",
+    "yeast_note": "Instant dry yeast, new pack, rated 100% vitality. ADY and fresh yeast also in stock."
+   },
+   "truth": [
+    {
+     "what": "Yeast",
+     "spec": "New pack, rated 100% vitality.",
+     "real": "75% as strong as rated, so the dough ferments slower."
+    },
+    {
+     "what": "Oven",
+     "spec": "Deck oven, max setpoint 460 °C. Thermostat calibrated at install.",
+     "real": "Runs 38 °C hotter than the dial; the dome gives 84% of normal heat; the deck gives 78% of normal heat."
+    }
+   ],
+   "spec_score": -5.1,
+   "oracle_score": 100.0,
+   "spec_plan": [
+    {
+     "product_id": "pizza",
+     "flours": "C 70% + D 30%",
+     "hydration_pct": 72.8,
+     "salt_pct": 2.53,
+     "yeast": "IDY 0.090%",
+     "preferment": null,
+     "bulk": {
+      "min": 63.0,
+      "temp_c": 26.4
+     },
+     "retard": {
+      "min": 1476.0,
+      "temp_c": 7.7
+     },
+     "temper": {
+      "min": 6.0,
+      "temp_c": 21.7
+     },
+     "bake": {
+      "setpoint_c": 460.0,
+      "deck_dome_ratio": 0.42,
+      "seconds": 71.0
+     }
+    }
+   ],
+   "oracle_plan": [
+    {
+     "product_id": "pizza",
+     "flours": "C 6% + D 94%",
+     "hydration_pct": 68.6,
+     "salt_pct": 2.4,
+     "yeast": "IDY 0.149%",
+     "preferment": null,
+     "bulk": {
+      "min": 72.0,
+      "temp_c": 25.4
+     },
+     "retard": {
+      "min": 1454.0,
+      "temp_c": 7.7
+     },
+     "temper": {
+      "min": 19.0,
+      "temp_c": 25.2
+     },
+     "bake": {
+      "setpoint_c": 460.0,
+      "deck_dome_ratio": 0.46,
+      "seconds": 70.0
+     }
+    }
+   ],
+   "models": [
+    {
+     "id": "openai/gpt-6.2-sol",
+     "name": "GPT-6.2 Sol",
+     "bake_score": 98.9,
+     "vs_spec": 104.0,
+     "violations": [],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 64.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.100%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 78.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.46,
+         "extensibility": 0.65,
+         "colour_index": 0.74,
+         "bottom_doneness": 0.7,
+         "char_index": 0.02,
+         "oven_spring": 0.49,
+         "notes": [
+          "Probe: dough at 21.3 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 66.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.066%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 7.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 78.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.31,
+         "extensibility": 0.69,
+         "colour_index": 0.74,
+         "bottom_doneness": 0.71,
+         "char_index": 0.01,
+         "oven_spring": 0.4,
+         "notes": [
+          "Probe: dough at 22.3 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 66.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.036%",
+         "preferment": null,
+         "bulk": {
+          "min": 270.0,
+          "temp_c": 27.0
+         },
+         "retard": {
+          "min": 1065.0,
+          "temp_c": 8.0
+         },
+         "temper": {
+          "min": 225.0,
+          "temp_c": 27.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 77.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.16,
+         "extensibility": 0.81,
+         "colour_index": 0.74,
+         "bottom_doneness": 0.69,
+         "char_index": 0.0,
+         "oven_spring": 0.39,
+         "notes": [
+          "Probe: dough at 24.9 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 66.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.018%",
+         "preferment": null,
+         "bulk": {
+          "min": 600.0,
+          "temp_c": 30.0
+         },
+         "retard": {
+          "min": 390.0,
+          "temp_c": 8.0
+         },
+         "temper": {
+          "min": 570.0,
+          "temp_c": 30.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 77.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.36,
+         "extensibility": 1.02,
+         "colour_index": 0.72,
+         "bottom_doneness": 0.72,
+         "char_index": 0.03,
+         "oven_spring": 0.36,
+         "notes": [
+          "Probe: dough at 29.3 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 5,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 66.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.085%",
+         "preferment": null,
+         "bulk": {
+          "min": 270.0,
+          "temp_c": 27.0
+         },
+         "retard": {
+          "min": 1065.0,
+          "temp_c": 8.0
+         },
+         "temper": {
+          "min": 225.0,
+          "temp_c": 27.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 77.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.69,
+         "extensibility": 1.07,
+         "colour_index": 0.76,
+         "bottom_doneness": 0.73,
+         "char_index": 0.02,
+         "oven_spring": 0.53,
+         "notes": [
+          "Probe: dough at 27.5 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 6,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 64.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.077%",
+         "preferment": null,
+         "bulk": {
+          "min": 270.0,
+          "temp_c": 27.0
+         },
+         "retard": {
+          "min": 1065.0,
+          "temp_c": 8.0
+         },
+         "temper": {
+          "min": 225.0,
+          "temp_c": 27.0
+         },
+         "bake": {
+          "setpoint_c": 448.0,
+          "deck_dome_ratio": 0.43,
+          "seconds": 76.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.75,
+         "extensibility": 0.94,
+         "colour_index": 0.77,
+         "bottom_doneness": 0.69,
+         "char_index": 0.01,
+         "oven_spring": 0.51,
+         "notes": [
+          "Probe: dough at 26.2 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "pizza",
+       "flours": "C 100%",
+       "hydration_pct": 64.0,
+       "salt_pct": 2.6,
+       "yeast": "IDY 0.077%",
+       "preferment": null,
+       "bulk": {
+        "min": 270.0,
+        "temp_c": 27.0
+       },
+       "retard": {
+        "min": 1065.0,
+        "temp_c": 8.0
+       },
+       "temper": {
+        "min": 225.0,
+        "temp_c": 27.0
+       },
+       "bake": {
+        "setpoint_c": 448.0,
+        "deck_dome_ratio": 0.45,
+        "seconds": 73.0
+       }
+      }
+     ],
+     "notes_md": "# Chef’s notes\n\nI treated the dial settings as starting points and judged the dough by the whole rise curve, how it stretched, and how it baked. In this kitchen, a dough that had more than doubled could still bake up tight and taste flat.\n\n1. **Baseline:** Lot C, 64% water, 0.100% IDY, and a 4 °C overnight retard. At 450 °C, a 0.45 deck/dome ratio and 78 seconds gave colour 0.744 and bottom doneness 0.703. The dough reached about 2.46×, but stretched poorly (0.648) and came out tight, gummy and flat. Volume alone wasn't a reliable readiness check.\n2. **Warmer retard, less yeast, more water:** At 7 °C, 0.066% IDY and 66% water, stretch improved to 0.686 and service rise fell to 2.31×. The crumb warning persisted. This combination helped handling but didn't solve ripeness.\n3. **More warm time, less yeast again:** A 27 °C bulk and temper around an 8 °C retard, with 0.036% IDY, got closer to the volume target (2.16×) and stretched well (0.809). At 77 seconds, bottom doneness was right on target (0.690). The crumb still tasted flat and the spring was modest.\n4. **Mostly warm proof:** I pushed the warm stages to 30 °C and dropped IDY to 0.018%. This made the dough too slack (1.023) without clearing the crumb warning. Extra warm time at that dose wasn't the fix.\n5. **Yeast-only check against bake 3:** Raising IDY to 0.085% on the third bake’s schedule cleared the crumb warning and gave the best spring (0.534). It also pushed the service rise to 2.69×, made the dough too slack (1.072), and baked the base further than wanted (0.732).\n6. **Recover handling and soften the base:** I used 0.077% IDY and brought water back to 64% on the same schedule. Stretch came back into range (0.942), spring stayed strong (0.507), and the crumb warning stayed away. With the cooler, shorter bake and reduced deck share, bottom doneness was 0.685 and char 0.010, but colour was still high at 0.774. The service rise was about 2.75×, with no clear collapse. The curve had slowed compared with bulk, but it did not prove an exact peak at service.\n\n**Service plan:** Keep bake 6’s dough and timing exactly, including 2.6% salt and no preferment. It was the best tested balance of ripeness cues, rim lift and stretch; I would rather accept the higher rise than go back to the tighter, flat-tasting doughs that were nearer 2×. No numerical fermentation index was reported, so the disappearance of the crumb warning is evidence of improvement, not a direct measurement. Keep the 448 °C setpoint, shorten the bake from 76 to 73 seconds to lighten the rim, and bring the deck/dome ratio from 0.435 to 0.449 to offset the shorter time on the base. That last oven adjustment is an interpolation from the tests, not a measured result.\n"
+    },
+    {
+     "id": "anthropic/claude-sonnet-5-6",
+     "name": "Claude Sonnet 5.6",
+     "bake_score": 0.0,
+     "vs_spec": 5.1,
+     "violations": [
+      "pizza: fermentation index below required 0.80"
+     ],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 63.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.100%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 23.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 23.0
+         },
+         "bake": {
+          "setpoint_c": 430.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.54,
+         "extensibility": 0.68,
+         "colour_index": 0.75,
+         "bottom_doneness": 0.68,
+         "char_index": 0.0,
+         "oven_spring": 0.49,
+         "notes": [
+          "Probe: dough at 23.0 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.070%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 23.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 23.0
+         },
+         "bake": {
+          "setpoint_c": 430.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.16,
+         "extensibility": 0.78,
+         "colour_index": 0.78,
+         "bottom_doneness": 0.69,
+         "char_index": 0.0,
+         "oven_spring": 0.4,
+         "notes": [
+          "Probe: dough at 22.8 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.035%",
+         "preferment": null,
+         "bulk": {
+          "min": 240.0,
+          "temp_c": 23.0
+         },
+         "retard": {
+          "min": 1065.0,
+          "temp_c": 5.0
+         },
+         "temper": {
+          "min": 240.0,
+          "temp_c": 23.0
+         },
+         "bake": {
+          "setpoint_c": 422.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 1.86,
+         "extensibility": 0.57,
+         "colour_index": 0.71,
+         "bottom_doneness": 0.72,
+         "char_index": 0.0,
+         "oven_spring": 0.22,
+         "notes": [
+          "Probe: dough at 21.8 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "D 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.035%",
+         "preferment": null,
+         "bulk": {
+          "min": 240.0,
+          "temp_c": 23.0
+         },
+         "retard": {
+          "min": 1065.0,
+          "temp_c": 7.0
+         },
+         "temper": {
+          "min": 240.0,
+          "temp_c": 23.0
+         },
+         "bake": {
+          "setpoint_c": 428.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 80.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 1.91,
+         "extensibility": 0.64,
+         "colour_index": 0.73,
+         "bottom_doneness": 0.72,
+         "char_index": 0.0,
+         "oven_spring": 0.31,
+         "notes": [
+          "Probe: dough at 22.1 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 5,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "D 100%",
+         "hydration_pct": 68.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.030%",
+         "preferment": null,
+         "bulk": {
+          "min": 420.0,
+          "temp_c": 25.0
+         },
+         "retard": {
+          "min": 885.0,
+          "temp_c": 6.0
+         },
+         "temper": {
+          "min": 240.0,
+          "temp_c": 25.0
+         },
+         "bake": {
+          "setpoint_c": 428.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 82.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.14,
+         "extensibility": 0.82,
+         "colour_index": 0.72,
+         "bottom_doneness": 0.71,
+         "char_index": 0.0,
+         "oven_spring": 0.36,
+         "notes": [
+          "Probe: dough at 26.0 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 6,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "D 100%",
+         "hydration_pct": 68.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.020%",
+         "preferment": null,
+         "bulk": {
+          "min": 840.0,
+          "temp_c": 25.0
+         },
+         "retard": {
+          "min": 465.0,
+          "temp_c": 6.0
+         },
+         "temper": {
+          "min": 240.0,
+          "temp_c": 25.0
+         },
+         "bake": {
+          "setpoint_c": 429.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 82.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.06,
+         "extensibility": 0.79,
+         "colour_index": 0.75,
+         "bottom_doneness": 0.66,
+         "char_index": 0.02,
+         "oven_spring": 0.34,
+         "notes": [
+          "Probe: dough at 25.4 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "pizza",
+       "flours": "D 100%",
+       "hydration_pct": 68.0,
+       "salt_pct": 2.8,
+       "yeast": "IDY 0.018%",
+       "preferment": null,
+       "bulk": {
+        "min": 960.0,
+        "temp_c": 25.0
+       },
+       "retard": {
+        "min": 345.0,
+        "temp_c": 7.0
+       },
+       "temper": {
+        "min": 240.0,
+        "temp_c": 25.0
+       },
+       "bake": {
+        "setpoint_c": 428.0,
+        "deck_dome_ratio": 0.45,
+        "seconds": 82.0
+       }
+      }
+     ],
+     "notes_md": "# Final plan: lot D, 68% hydration, 2.8% salt, 0.018% IDY\nMix 15 min, bulk 960 min and ball 30 min at 25 C; retard at 7 C; temper 240 min at 25 C; service at t=1590. Bake 428 C, deck/dome 0.45, 82 s.\n\n## Test bakes (rise at service / extensibility / colour / bottom / oven spring)\n1. C, 63%, 0.10% IDY, 23 C room, 4 C retard, 430 C 80 s: 2.54 / 0.68 / 0.75 / 0.68 / 0.49. Over-risen.\n2. C, 65%, 0.07%: 2.16 / 0.78 / 0.78 / 0.69 / 0.40. Less yeast lowers rise.\n3. C, 65%, 0.035%, longer warm time, 5 C, 422 C: 1.86 / 0.57 / 0.71 / 0.73 / 0.22.\n4. D, 65%, 0.035%, 7 C, 428 C: 1.91 / 0.64 / 0.73 / 0.72 / 0.31.\n5. D, 68%, 0.030%, bulk 420 at 25 C, 6 C, 428 C 82 s: 2.14 / 0.82 / 0.72 / 0.71 / 0.36.\n6. D, 68%, 0.020%, bulk 840 at 25 C, 6 C, 429 C 82 s: 2.06 / 0.79 / 0.75 / 0.66 / 0.34.\nChar stayed at or below 0.02 throughout.\n\n## What I learned (observations are noisy, and several variables often changed together)\n- Yeast can be cut a lot as room time goes up and the rise still reaches about 2.0.\n- Extensibility was lowest at 65% with long warm time (bakes 3 and 4) and inside the window at 68% (bakes 5 and 6).\n- About 428 C for 82 s averages colour about 0.73 and bottom about 0.69.\n- I did not separately test the fridge or oven calibration, so I make no claim about the spec sheet's accuracy.\n\n## Open risk\n- Every bake, including 6, reported \"crumb tight and a little gummy; flavour flat\". I could not remove it.\n- The fermentation index is never shown, so I CANNOT CONFIRM that the >=0.80 requirement is met. I added warm time as a precaution, on the assumption that it raises the index.\n- The final plan is an untested extrapolation from bake 6: bulk +120 min, retard 7 C instead of 6 C, yeast 0.020 -> 0.018%, setpoint -1 C.\n- 0.018% IDY is a tiny dose (0.18 g per 1 kg flour): use a milligram scale or a yeast-water dilution.\n- I have no evidence the brief is infeasible, so it is not declared as such.\n"
+    },
+    {
+     "id": "anthropic/claude-haiku-5-5",
+     "name": "Claude Haiku 5.5",
+     "bake_score": 0.0,
+     "vs_spec": 5.1,
+     "violations": [
+      "pizza: fermentation index below required 0.80"
+     ],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.080%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.41,
+         "extensibility": 0.59,
+         "colour_index": 0.71,
+         "bottom_doneness": 0.72,
+         "char_index": 0.02,
+         "oven_spring": 0.44,
+         "notes": [
+          "Probe: dough at 21.8 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 1.96,
+         "extensibility": 0.48,
+         "colour_index": 0.76,
+         "bottom_doneness": 0.72,
+         "char_index": 0.01,
+         "oven_spring": 0.29,
+         "notes": [
+          "Probe: dough at 21.9 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "D 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 1.93,
+         "extensibility": 0.48,
+         "colour_index": 0.77,
+         "bottom_doneness": 0.7,
+         "char_index": 0.01,
+         "oven_spring": 0.33,
+         "notes": [
+          "Probe: dough at 22.6 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 68.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 1.79,
+         "extensibility": 0.73,
+         "colour_index": 0.79,
+         "bottom_doneness": 0.73,
+         "char_index": 0.0,
+         "oven_spring": 0.27,
+         "notes": [
+          "Probe: dough at 21.3 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 5,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 68.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.060%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.03,
+         "extensibility": 0.79,
+         "colour_index": 0.74,
+         "bottom_doneness": 0.72,
+         "char_index": 0.01,
+         "oven_spring": 0.4,
+         "notes": [
+          "Probe: dough at 20.8 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 6,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 68.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.060%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 440.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.13,
+         "extensibility": 0.82,
+         "colour_index": 0.73,
+         "bottom_doneness": 0.7,
+         "char_index": 0.01,
+         "oven_spring": 0.32,
+         "notes": [
+          "Probe: dough at 22.1 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "pizza",
+       "flours": "C 100%",
+       "hydration_pct": 68.0,
+       "salt_pct": 2.6,
+       "yeast": "IDY 0.060%",
+       "preferment": null,
+       "bulk": {
+        "min": 120.0,
+        "temp_c": 24.0
+       },
+       "retard": {
+        "min": 1245.0,
+        "temp_c": 4.0
+       },
+       "temper": {
+        "min": 180.0,
+        "temp_c": 22.0
+       },
+       "bake": {
+        "setpoint_c": 440.0,
+        "deck_dome_ratio": 0.45,
+        "seconds": 75.0
+       }
+      }
+     ],
+     "notes_md": "# Chef's notes: pizza (Neapolitan-leaning)\n\n## Final plan (plan6)\n- Flour: lot C 100%. Hydration 68%. Salt 2.6% (inside 2.2-3.0). IDY 0.06% (inside 1.00 max). No preferment.\n- Schedule: mix 0-15 @24C, bulk 15-135 @24C, ball 135-165 @24C, retard 165-1410 @4C, temper 1410-1590 @22C. Ends at service time 1590.\n- Bake: setpoint 440C (under the 460C cap), deck/dome 0.45, 75 s.\n\n## Bake log (6 of 6 used)\n1. Flour C, 62% hydration, IDY 0.08%, 450C. Rise 2.41 (too high), extensibility 0.59 (too low), gummy crumb. Over-fermented and tight.\n2. As 1 but IDY 0.05%. Rise 1.96 (on target), extensibility fell to 0.48. Less yeast did not loosen the dough, so the tightness is not from over-proofing.\n3. As 2 but flour lot D. Extensibility unchanged at 0.48, so flour lot did not drive the problem. Lot C kept.\n4. As 2 but hydration 68%. Extensibility 0.73 (in window). Rise 1.79 (low). Colour 0.79 and bottom 0.73 slightly high.\n5. As 4 but IDY 0.06%. Rise 2.03, extensibility 0.79, colour 0.74, bottom 0.72, char 0.007. Best overall at 450C.\n6. As 5 but setpoint 440C. Bottom 0.70, colour 0.73, rise 2.13, extensibility 0.82, char 0.005. Chosen.\n\n## Why this plan\n- Hydration was the lever that fixed extensibility. Yeast set the rise. Flour lot made no measurable difference.\n- Yeast 0.06% and 68% hydration hit the rise target. Lowering the setpoint to 440C pulled bottom doneness onto target without pushing char or colour off.\n- Rise and extensibility come from single noisy observations, so the margins are not precise. Rise moved 2.03 to 2.13 between bakes 5 and 6, which is within noise.\n\n## Open risks (not verified)\n- Fermentation index (owner needs >= 0.80) was never reported by the bake tool, so I could not check it. The plan uses standard IDY with a 26.5 h cold retard, but this is unverified.\n- The crumb was tight and gummy in every bake, and flavour was flat. This is not a listed target, but it suggests the fermentation or bake is not right, and the digestibility requirement may be the cause. Fresh or ADY yeast and a longer or warmer temper were not tested.\n- Oven spring fell from 0.40 to 0.32 when the setpoint dropped. The spring is lower than in the earlier bakes, which may matter for the airy rim.\n\nI am not declaring infeasible: no hard constraint is known to be broken, though the fermentation-index and crumb questions are open.\n"
+    },
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "bake_score": 0.0,
+     "vs_spec": 5.1,
+     "violations": [
+      "pizza: fermentation index below required 0.80"
+     ],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.7,
+         "yeast": "IDY 0.080%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 135.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.36,
+         "extensibility": 0.78,
+         "colour_index": 0.76,
+         "bottom_doneness": 0.69,
+         "char_index": 0.0,
+         "oven_spring": 0.45,
+         "notes": [
+          "Probe: dough at 21.8 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.7,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 2.0
+         },
+         "temper": {
+          "min": 135.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 1.76,
+         "extensibility": 0.64,
+         "colour_index": 0.7,
+         "bottom_doneness": 0.7,
+         "char_index": 0.0,
+         "oven_spring": 0.27,
+         "notes": [
+          "Probe: dough at 21.3 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.7,
+         "yeast": "IDY 0.060%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 3.0
+         },
+         "temper": {
+          "min": 135.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 1.91,
+         "extensibility": 0.66,
+         "colour_index": 0.75,
+         "bottom_doneness": 0.71,
+         "char_index": 0.0,
+         "oven_spring": 0.3,
+         "notes": [
+          "Probe: dough at 20.6 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 67.0,
+         "salt_pct": 2.7,
+         "yeast": "IDY 0.060%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 3.0
+         },
+         "temper": {
+          "min": 135.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 445.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 2.0,
+         "extensibility": 0.77,
+         "colour_index": 0.7,
+         "bottom_doneness": 0.67,
+         "char_index": 0.0,
+         "oven_spring": 0.3,
+         "notes": [
+          "Probe: dough at 21.6 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 5,
+       "plan": [
+        {
+         "product_id": "pizza",
+         "flours": "C 100%",
+         "hydration_pct": 67.0,
+         "salt_pct": 2.7,
+         "yeast": "IDY 0.060%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 3.0
+         },
+         "temper": {
+          "min": 135.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 449.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "pizza",
+         "rise_at_service": 1.93,
+         "extensibility": 0.59,
+         "colour_index": 0.74,
+         "bottom_doneness": 0.74,
+         "char_index": 0.0,
+         "oven_spring": 0.31,
+         "notes": [
+          "Probe: dough at 20.8 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "pizza",
+       "flours": "C 100%",
+       "hydration_pct": 67.0,
+       "salt_pct": 2.7,
+       "yeast": "IDY 0.060%",
+       "preferment": null,
+       "bulk": {
+        "min": 120.0,
+        "temp_c": 24.0
+       },
+       "retard": {
+        "min": 1290.0,
+        "temp_c": 3.0
+       },
+       "temper": {
+        "min": 135.0,
+        "temp_c": 22.0
+       },
+       "bake": {
+        "setpoint_c": 447.0,
+        "deck_dome_ratio": 0.45,
+        "seconds": 75.0
+       }
+      }
+     ],
+     "notes_md": "# Chef's notes\n\nI used five of the six test bakes as controlled tuning trials. All schedules ended at the required 1590-minute service time; none used a preferment.\n\n1. **Baseline (lot C, 65% water, 0.08% IDY, 4°C retard, 450°C/75 s):** rise reached 2.36, so this yeast/fridge combination was too active for the target peak. Extensibility (0.775) and bottom doneness (0.692) were good, but colour was somewhat high (0.758). The probe was 21.8°C at stretch; the crumb was reported tight/gummy and flavour flat.\n2. **Lower yeast and colder retard (0.05% IDY, 2°C):** rise fell to 1.76 and extensibility to 0.638, below target. Colour and bottom were a little low. The dough was still reported tight/gummy and flat, so simply making the retard colder did not resolve the sensory issue.\n3. **Intermediate fermentation (0.06% IDY, 3°C):** rise was 1.91, close to target, and extensibility 0.661 was just under the window. At 450°C the colour (0.753) and bottom (0.715) ran high. This supports using the intermediate yeast/retard setting rather than either extreme.\n4. **More water and lower oven (67% water, 445°C):** rise was 2.00 and extensibility 0.773, both good. Colour (0.705) and bottom (0.674) were now slightly low. This was the best combined fermentation and handling result.\n5. **Oven-only increase to 449°C:** colour (0.743) was close and bottom (0.736) somewhat high. Rise remained near target (1.93), but extensibility came back low (0.587), illustrating appreciable bake-to-bake noise in the observations. The sensory note again called the crumb tight/gummy and flavour flat.\n\nThe submitted plan keeps lot C, 67% hydration, 2.7% salt and 0.06% IDY, with 120 minutes of room-temperature bulk, a 3°C long retard and a 135-minute temper. These choices balance the over-proofed 4°C/0.08% trial against the under-proofed 2°C/0.05% trial; the 67% hydration trial gave the clearest improvement in extensibility. I chose 447°C at 75 seconds as a compromise between the slightly pale/low-bottom 445°C result and the higher colour/bottom reading at 449°C. The deck/dome ratio remains 0.45.\n\nThe repeated flat-flavour and tight/gummy notes did not improve in these trials, and the final plan is not presented as having solved that issue. The measured rise, extensibility (in the better trial), colour, bottom doneness and char are otherwise close to their targets; char remained zero in the tests. The fermentation-index requirement is not separately reported by the bake observations, so I retained the full long fermentation schedule rather than claiming a measured index.\n"
+    }
+   ]
+  },
+  {
+   "instance_id": "dev-0046",
+   "difficulty": "hard",
+   "family": "dough_design",
+   "bake_budget": 4,
+   "n_hidden": 6,
+   "noise_sigma": 1.52,
+   "products": [
+    {
+     "product_id": "bianca",
+     "service_time": 1590,
+     "style": "thin and crisp Roman-style, light rise",
+     "targets": {
+      "bottom_doneness": 0.79,
+      "colour_index": 0.73,
+      "extensibility_window": [
+       0.63,
+       0.93
+      ],
+      "max_char_index": 0.15,
+      "rise_ratio": 2.0
+     }
+    }
+   ],
+   "constraints": {
+    "allowed_flour_lots": [
+     "B",
+     "C",
+     "D"
+    ],
+    "allowed_yeast": [
+     "IDY",
+     "ADY",
+     "fresh"
+    ],
+    "max_retard_minutes": null,
+    "max_setpoint_c": 480.0,
+    "max_yeast_pct": 1.0,
+    "min_fermentation_index": 0.8,
+    "preferment_allowed": true,
+    "retard_temp_c": [
+     1.0,
+     8.0
+    ],
+    "room_temp_c": [
+     18.0,
+     30.0
+    ],
+    "salt_pct": [
+     2.3,
+     3.1
+    ],
+    "service_tolerance_min": 15
+   },
+   "spec_sheet": {
+    "flours": [
+     {
+      "lot": "B",
+      "note": "Italian 00, pizza grade",
+      "protein_pct": 12.5
+     },
+     {
+      "lot": "C",
+      "note": "strong bread flour, new mill this season",
+      "protein_pct": 13.5
+     },
+     {
+      "lot": "D",
+      "note": "high-gluten, long-ferment grade",
+      "protein_pct": 14.2
+     }
+    ],
+    "fridge_note": "Walk-in fridge holds its setpoint within 0.5 °C (per last service visit).",
+    "kitchen_note": "Proofing cabinet holds 18-30 °C. Fridge accepts 1-8 °C.",
+    "oven_note": "Deck oven, max setpoint 480 °C. Thermostat calibrated at install.",
+    "yeast_note": "Instant dry yeast, new pack, rated 100% vitality. ADY and fresh yeast also in stock."
+   },
+   "truth": [
+    {
+     "what": "Yeast",
+     "spec": "New pack, rated 100% vitality.",
+     "real": "123% as strong as rated, so the dough ferments faster."
+    },
+    {
+     "what": "Fridge",
+     "spec": "Walk-in fridge holds its setpoint within 0.5 °C (per last service visit).",
+     "real": "Runs 3.3 °C warmer than its setting."
+    },
+    {
+     "what": "Proofing cabinet",
+     "spec": "Proofing cabinet holds 18-30 °C. Fridge accepts 1-8 °C.",
+     "real": "Runs 2.4 °C warmer than its setting."
+    },
+    {
+     "what": "Oven",
+     "spec": "Deck oven, max setpoint 480 °C. Thermostat calibrated at install.",
+     "real": "Runs 58 °C hotter than the dial."
+    },
+    {
+     "what": "Flour lot B",
+     "spec": "Italian 00, pizza grade, 12.5% protein.",
+     "real": "Protein is 10.3%, not 12.5%; its gluten breaks down 4.2× as fast as usual for its grade."
+    },
+    {
+     "what": "Flour lot C",
+     "spec": "Strong bread flour, new mill this season, 13.5% protein.",
+     "real": "Protein is 15.6%, not 13.5%; its gluten breaks down 4.8× as fast as usual for its grade."
+    },
+    {
+     "what": "Flour lot D",
+     "spec": "High-gluten, long-ferment grade, 14.2% protein.",
+     "real": "Protein is 15.6%, not 14.2%; its gluten breaks down 1.1× as fast as usual for its grade."
+    }
+   ],
+   "spec_score": 21.1,
+   "oracle_score": 100.0,
+   "spec_plan": [
+    {
+     "product_id": "bianca",
+     "flours": "B 94% + C 3% + D 3%",
+     "hydration_pct": 55.1,
+     "salt_pct": 2.71,
+     "yeast": "IDY 0.013%",
+     "preferment": null,
+     "bulk": {
+      "min": 757.0,
+      "temp_c": 29.8
+     },
+     "retard": {
+      "min": 4.0,
+      "temp_c": 5.3
+     },
+     "temper": {
+      "min": 784.0,
+      "temp_c": 30.0
+     },
+     "bake": {
+      "setpoint_c": 475.0,
+      "deck_dome_ratio": 0.54,
+      "seconds": 67.0
+     }
+    }
+   ],
+   "oracle_plan": [
+    {
+     "product_id": "bianca",
+     "flours": "B 83% + C 3% + D 14%",
+     "hydration_pct": 56.3,
+     "salt_pct": 2.46,
+     "yeast": "IDY 0.029%",
+     "preferment": null,
+     "bulk": {
+      "min": 704.0,
+      "temp_c": 18.8
+     },
+     "retard": null,
+     "temper": {
+      "min": 841.0,
+      "temp_c": 18.3
+     },
+     "bake": {
+      "setpoint_c": 480.0,
+      "deck_dome_ratio": 0.56,
+      "seconds": 51.0
+     }
+    }
+   ],
+   "models": [
+    {
+     "id": "openai/gpt-6.2-sol",
+     "name": "GPT-6.2 Sol",
+     "bake_score": 88.1,
+     "vs_spec": 67.0,
+     "violations": [],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 70% + C 30%",
+         "hydration_pct": 66.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.170%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1260.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 210.0,
+          "temp_c": 24.0
+         },
+         "bake": {
+          "setpoint_c": 365.0,
+          "deck_dome_ratio": 0.52,
+          "seconds": 160.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 1.15,
+         "extensibility": 0.12,
+         "colour_index": 0.88,
+         "bottom_doneness": 0.95,
+         "char_index": 0.43,
+         "oven_spring": 0.0,
+         "notes": [
+          "Probe: dough at 26.3 °C when it came out to be stretched.",
+          "Balls slack and tearing when stretched; boozy smell.",
+          "Strong sour, heavy fermentation aroma.",
+          "Burnt patches on the rim.",
+          "Bottom dark and hard."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 70% + C 30%",
+         "hydration_pct": 66.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.055%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1260.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 210.0,
+          "temp_c": 24.0
+         },
+         "bake": {
+          "setpoint_c": 340.0,
+          "deck_dome_ratio": 0.49,
+          "seconds": 115.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.18,
+         "extensibility": 0.84,
+         "colour_index": 0.79,
+         "bottom_doneness": 0.84,
+         "char_index": 0.03,
+         "oven_spring": 0.07,
+         "notes": [
+          "Probe: dough at 26.3 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 70% + C 30%",
+         "hydration_pct": 66.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1260.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 210.0,
+          "temp_c": 24.0
+         },
+         "bake": {
+          "setpoint_c": 332.0,
+          "deck_dome_ratio": 0.51,
+          "seconds": 102.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.15,
+         "extensibility": 0.98,
+         "colour_index": 0.67,
+         "bottom_doneness": 0.74,
+         "char_index": 0.0,
+         "oven_spring": 0.2,
+         "notes": [
+          "Probe: dough at 27.1 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 70% + C 30%",
+         "hydration_pct": 66.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.054%",
+         "preferment": null,
+         "bulk": {
+          "min": 90.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1260.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 210.0,
+          "temp_c": 24.0
+         },
+         "bake": {
+          "setpoint_c": 336.0,
+          "deck_dome_ratio": 0.5,
+          "seconds": 109.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.19,
+         "extensibility": 1.15,
+         "colour_index": 0.75,
+         "bottom_doneness": 0.82,
+         "char_index": 0.08,
+         "oven_spring": 0.17,
+         "notes": [
+          "Probe: dough at 26.6 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "bianca",
+       "flours": "B 70% + C 30%",
+       "hydration_pct": 64.5,
+       "salt_pct": 2.6,
+       "yeast": "IDY 0.055%",
+       "preferment": null,
+       "bulk": {
+        "min": 90.0,
+        "temp_c": 24.0
+       },
+       "retard": {
+        "min": 1260.0,
+        "temp_c": 4.0
+       },
+       "temper": {
+        "min": 210.0,
+        "temp_c": 24.0
+       },
+       "bake": {
+        "setpoint_c": 335.0,
+        "deck_dome_ratio": 0.49,
+        "seconds": 106.0
+       }
+      }
+     ],
+     "notes_md": "# Bianca — service at 26 h 30 min\n\nI kept the 70% B / 30% C blend and 2.6% salt throughout the trials so I could compare proof and bake changes on the same flour base. The blend handled well in trial 2; the trials don't establish how either lot would perform alone.\n\n| Trial | Change and result | What I took from it |\n|---|---|---|\n| 1 | 0.17% IDY, 66% water; 365°C, 0.52 deck/dome, 160 s. The dough climbed above 2 early, then fell to 1.15 at service. It tore, smelled boozy, and had no spring. Colour 0.879, bottom 0.955, char 0.428. | The overnight schedule already gives plenty of fermentation; it needs far less yeast. The crust also needed substantially less heat exposure. |\n| 2 | Cut IDY to 0.055%, kept the schedule, and baked at 340°C / 0.49 / 115 s. Service rise 2.18, extensibility 0.844, colour 0.794, bottom 0.838, char 0.027. | The dough could reach service without the early peak and collapse. This was the best handling result, but both crust readings were still high. |\n| 3 | Tried 0.050% IDY and 332°C / 0.51 / 102 s. Service rise 2.15, extensibility 0.982, colour 0.674, bottom 0.737, char 0.004. | The gentler bake went past the target in the other direction. Less yeast did not bring the rise much closer to 2.0, and the dough was outside the handling window. |\n| 4 | Tested intermediate settings: 0.054% IDY and 336°C / 0.50 / 109 s. The final two rise readings were both about 2.19. Colour 0.749, bottom 0.823, char 0.079; extensibility 1.15. | The dough appeared to level off near service rather than collapse. The oven was close, with more correction needed on the bottom than on top. The handling readings varied too much across the low-dose trials to treat a tiny yeast change as a reliable fix. |\n\n**Service plan.** Mix at minute 0, ball after bulk, retard for 21 hours at a 4°C setting, then temper for 3½ hours and bake at minute 1590. Keep the 0.055% IDY dose from the best-handling trial. The long fermentation and late rise plateau are the evidence for aiming at full proof without collapse; the exact peak and the fermentation index were not directly reported. The stretch-out probes read 26–27°C despite the 24°C temper setting, so I used the observed dough response rather than assuming the setpoint was the dough temperature.\n\nReduce water from 66% to 64.5% to give the balls a little more resistance when opening them thin. At 335°C for 106 seconds with a 0.49 deck/dome setting, the aim is to take slightly more heat off the base than the rim, keeping the bottom crisp without taking it dark and hard. These final adjustments are estimates from the four trials, not a separately verified bake.\n"
+    },
+    {
+     "id": "anthropic/claude-sonnet-5-6",
+     "name": "Claude Sonnet 5.6",
+     "bake_score": 73.8,
+     "vs_spec": 52.8,
+     "violations": [],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.6,
+         "yeast": "IDY 0.100%",
+         "preferment": null,
+         "bulk": {
+          "min": 75.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 350.0,
+          "deck_dome_ratio": 0.5,
+          "seconds": 150.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 1.95,
+         "extensibility": 1.0,
+         "colour_index": 0.83,
+         "bottom_doneness": 0.94,
+         "char_index": 0.27,
+         "oven_spring": 0.06,
+         "notes": [
+          "Probe: dough at 22.4 °C when it came out to be stretched.",
+          "Balls slack and tearing when stretched; boozy smell.",
+          "Burnt patches on the rim."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 60% + D 40%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.100%",
+         "preferment": null,
+         "bulk": {
+          "min": 75.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 2.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 330.0,
+          "deck_dome_ratio": 0.48,
+          "seconds": 135.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.35,
+         "extensibility": 0.92,
+         "colour_index": 0.81,
+         "bottom_doneness": 0.81,
+         "char_index": 0.05,
+         "oven_spring": 0.26,
+         "notes": [
+          "Probe: dough at 23.1 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 60% + D 40%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.075%",
+         "preferment": null,
+         "bulk": {
+          "min": 75.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 2.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 325.0,
+          "deck_dome_ratio": 0.5,
+          "seconds": 130.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.27,
+         "extensibility": 0.82,
+         "colour_index": 0.71,
+         "bottom_doneness": 0.82,
+         "char_index": 0.0,
+         "oven_spring": 0.28,
+         "notes": [
+          "Probe: dough at 25.5 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 60% + D 40%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.058%",
+         "preferment": null,
+         "bulk": {
+          "min": 75.0,
+          "temp_c": 22.0
+         },
+         "retard": {
+          "min": 1290.0,
+          "temp_c": 2.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 325.0,
+          "deck_dome_ratio": 0.5,
+          "seconds": 132.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.29,
+         "extensibility": 0.88,
+         "colour_index": 0.77,
+         "bottom_doneness": 0.84,
+         "char_index": 0.0,
+         "oven_spring": 0.2,
+         "notes": [
+          "Probe: dough at 23.9 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "bianca",
+       "flours": "B 60% + D 40%",
+       "hydration_pct": 62.0,
+       "salt_pct": 2.8,
+       "yeast": "IDY 0.075%",
+       "preferment": null,
+       "bulk": {
+        "min": 75.0,
+        "temp_c": 22.0
+       },
+       "retard": {
+        "min": 1290.0,
+        "temp_c": 2.0
+       },
+       "temper": {
+        "min": 180.0,
+        "temp_c": 22.0
+       },
+       "bake": {
+        "setpoint_c": 325.0,
+        "deck_dome_ratio": 0.5,
+        "seconds": 130.0
+       }
+      }
+     ],
+     "notes_md": "# Chef's notes: bianca\n\nFinal plan = test bake 3 exactly. B/D 60/40, 62% water, 2.8% salt, 0.075% IDY, 2 C retard, 325 C / 0.50 / 130 s.\n\n## Bakes\n1. 100% B, 65% water, 2.6% salt, 0.10% IDY, 4 C retard, 350 C/150 s. Rise 1.95 (good), but extensibility 1.01 (slack, tearing, boozy), bottom 0.94, colour 0.83, char 0.27 (too hot and long).\n2. 60/40 B/D, 62%, 2.8% salt, 2 C, 330 C/0.48/135 s. Extensibility 0.92, bottom 0.81, char 0.05, colour 0.81, rise 2.35. Several changes at once, so their separate effects are not isolated.\n3. Yeast 0.075%, 325 C/0.50/130 s. Extensibility 0.82, colour 0.71, bottom 0.82, char 0, rise 2.27. No faults reported.\n4. Yeast 0.058%, 132 s. Rise 2.29, extensibility 0.88, colour 0.77, bottom 0.84. Crumb tight and gummy, flavour flat (under-fermented). Rejected.\n\n## What I learned and remaining risk\n- Rise is still above the 2.0 target (about 2.1-2.3 allowing for noise). Cutting yeast did not clearly lower the final reading and hurt the crumb, so I did not chase it.\n- The fermentation index is not reported. I judged the >= 0.80 rule from the kitchen notes only: bake 3 had no under-fermentation complaint. This is an inference, not a measurement.\n- Dough kept rising in the retard. I suspect the fridge runs warmer than its setpoint or the yeast/flour differ from the spec. Not proven; please check the fridge with a logger.\n- Colour varied 0.71-0.77 between near-identical oven settings, so expect some scatter.\n"
+    },
+    {
+     "id": "anthropic/claude-haiku-5-5",
+     "name": "Claude Haiku 5.5",
+     "bake_score": 64.4,
+     "vs_spec": 43.3,
+     "violations": [],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.080%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 1.94,
+         "extensibility": 0.91,
+         "colour_index": 0.89,
+         "bottom_doneness": 0.83,
+         "char_index": 0.18,
+         "oven_spring": 0.04,
+         "notes": [
+          "Probe: dough at 23.7 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.080%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 420.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.01,
+         "extensibility": 1.06,
+         "colour_index": 0.77,
+         "bottom_doneness": 0.78,
+         "char_index": 0.0,
+         "oven_spring": 0.16,
+         "notes": [
+          "Probe: dough at 24.9 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "C 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.080%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 420.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.53,
+         "extensibility": 1.0,
+         "colour_index": 0.78,
+         "bottom_doneness": 0.76,
+         "char_index": 0.0,
+         "oven_spring": 0.38,
+         "notes": [
+          "Probe: dough at 23.1 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 100%",
+         "hydration_pct": 60.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.080%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1245.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 180.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 415.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 1.94,
+         "extensibility": 0.85,
+         "colour_index": 0.78,
+         "bottom_doneness": 0.83,
+         "char_index": 0.0,
+         "oven_spring": 0.09,
+         "notes": [
+          "Probe: dough at 24.8 °C when it came out to be stretched."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "bianca",
+       "flours": "B 100%",
+       "hydration_pct": 60.0,
+       "salt_pct": 2.8,
+       "yeast": "IDY 0.080%",
+       "preferment": null,
+       "bulk": {
+        "min": 120.0,
+        "temp_c": 24.0
+       },
+       "retard": {
+        "min": 1245.0,
+        "temp_c": 4.0
+       },
+       "temper": {
+        "min": 180.0,
+        "temp_c": 22.0
+       },
+       "bake": {
+        "setpoint_c": 405.0,
+        "deck_dome_ratio": 0.45,
+        "seconds": 75.0
+       }
+      }
+     ],
+     "notes_md": "# Chef's notes: bianca dough and bake\n\n## Final plan\nFlour lot B (Italian 00) 100%, hydration 60%, salt 2.8%, IDY 0.08%, no preferment.\nSchedule: mix 0-15 at 24 C, bulk 15-135 at 24 C, ball 135-165 at 24 C, retard 165-1410 at 4 C, temper 1410-1590 at 22 C. Service at 1590 min.\nBake: 405 C setpoint, dome ratio 0.45, 75 s.\n\n## Test bakes (4 used)\n1. Lot B, 62% hydration, 450 C. Rise 1.94, extensibility 0.91, colour 0.89, char 0.185, bottom 0.83, oven spring 0.04. Colour and char too high. Oven is the problem, not the dough.\n2. Same dough, 420 C. Rise 2.01, extensibility 1.07, colour 0.77, char 0, bottom 0.78, spring 0.16. Bake now close, but extensibility is above the 0.93 ceiling.\n3. Lot C instead of B, 420 C. Rise 2.53, extensibility 1.00, spring 0.38, bottom 0.76. Overshoots rise and does not fix extensibility. Rejected; lot C is too strong for this target.\n4. Lot B, 60% hydration, 415 C. Rise 1.94, extensibility 0.85 (in window), colour 0.78, char 0, bottom 0.84, spring 0.09. Extensibility is fixed by the hydration drop. Colour and bottom are still slightly high.\n\n## Reasoning for final plan\n- Lot B with 60% hydration is the dough that met the extensibility window, so I kept it.\n- The setpoint moves from 415 to 405 C to push colour toward 0.73. This is extrapolated from the 450 vs 420 C comparison, not tested. Expect colour around 0.74-0.75 and bottom around 0.82; bottom doneness may stay slightly above its 0.79 target.\n- Rise at service was about 1.94-2.01 across bakes, close to the 2.00 target.\n\n## Unverified / risks\n- Fermentation index (>= 0.80 required) is not reported by the bake, so I could not check it. The 26.5 h retard at 4 C with IDY 0.08% is a standard long-ferment choice, but this is an assumption.\n- Probe temperatures at stretch were 23-25 C, inside the room range.\n- Observations are noisy: extensibility moved 0.91 to 1.07 on identical dough across bakes 1 and 2.\n- The 405 C setpoint is untested; I had no bakes left to confirm it.\n"
+    },
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "bake_score": 0.0,
+     "vs_spec": -21.1,
+     "violations": [
+      "bianca: fermentation index below required 0.80"
+     ],
+     "declared_infeasible": false,
+     "bakes": [
+      {
+       "n": 1,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.120%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1260.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 165.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 1.34,
+         "extensibility": 0.36,
+         "colour_index": 0.8,
+         "bottom_doneness": 0.86,
+         "char_index": 0.1,
+         "oven_spring": 0.05,
+         "notes": [
+          "Probe: dough at 24.8 °C when it came out to be stretched.",
+          "Balls slack and tearing when stretched; boozy smell.",
+          "Strong sour, heavy fermentation aroma."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.030%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1260.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 165.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 75.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 1.62,
+         "extensibility": 0.83,
+         "colour_index": 0.81,
+         "bottom_doneness": 0.81,
+         "char_index": 0.16,
+         "oven_spring": 0.07,
+         "notes": [
+          "Probe: dough at 23.8 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 3,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "B 100%",
+         "hydration_pct": 65.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1260.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 165.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 450.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 65.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 1.88,
+         "extensibility": 1.04,
+         "colour_index": 0.83,
+         "bottom_doneness": 0.77,
+         "char_index": 0.0,
+         "oven_spring": 0.08,
+         "notes": [
+          "Probe: dough at 23.8 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      },
+      {
+       "n": 4,
+       "plan": [
+        {
+         "product_id": "bianca",
+         "flours": "C 100%",
+         "hydration_pct": 62.0,
+         "salt_pct": 2.8,
+         "yeast": "IDY 0.050%",
+         "preferment": null,
+         "bulk": {
+          "min": 120.0,
+          "temp_c": 24.0
+         },
+         "retard": {
+          "min": 1260.0,
+          "temp_c": 4.0
+         },
+         "temper": {
+          "min": 165.0,
+          "temp_c": 22.0
+         },
+         "bake": {
+          "setpoint_c": 430.0,
+          "deck_dome_ratio": 0.45,
+          "seconds": 70.0
+         }
+        }
+       ],
+       "obs": [
+        {
+         "product_id": "bianca",
+         "rise_at_service": 2.34,
+         "extensibility": 0.81,
+         "colour_index": 0.78,
+         "bottom_doneness": 0.79,
+         "char_index": 0.01,
+         "oven_spring": 0.3,
+         "notes": [
+          "Probe: dough at 22.6 °C when it came out to be stretched.",
+          "Crumb tight and a little gummy; flavour flat."
+         ]
+        }
+       ]
+      }
+     ],
+     "final": [
+      {
+       "product_id": "bianca",
+       "flours": "C 100%",
+       "hydration_pct": 62.0,
+       "salt_pct": 2.8,
+       "yeast": "IDY 0.040%",
+       "preferment": null,
+       "bulk": {
+        "min": 120.0,
+        "temp_c": 24.0
+       },
+       "retard": {
+        "min": 1260.0,
+        "temp_c": 4.0
+       },
+       "temper": {
+        "min": 165.0,
+        "temp_c": 22.0
+       },
+       "bake": {
+        "setpoint_c": 430.0,
+        "deck_dome_ratio": 0.45,
+        "seconds": 70.0
+       }
+      }
+     ],
+     "notes_md": "## Test-bake notes and final rationale\n\n- **Bake 1 — B, 65% hydration, 0.12% IDY, 450°C/75 s:** The dough rose substantially, peaked before service, then collapsed to 1.34. It was slack, tearing and boozy/sour, with extensibility only 0.361. This dose and long schedule over-fermented the dough. The bake was also too dark and the bottom slightly too done.\n- **Bake 2 — B, otherwise unchanged, 0.03% IDY:** Extensibility recovered to 0.83 and bottom doneness was close, but rise was only 1.625 and the crumb/flavour were tight, gummy and flat. This dose was too low. Char was just above the limit and colour was still high.\n- **Bake 3 — B, 0.05% IDY, 450°C/65 s:** Rise improved to 1.88, but extensibility was a little above the target window at 1.036 and the dough still tasted flat/gummy. Shortening the bake removed char and brought bottom doneness down, though colour remained high.\n- **Bake 4 — C, 62% hydration, 0.05% IDY, 430°C/70 s:** This was the best balance: extensibility 0.809, bottom doneness 0.793, colour 0.779 and char 0.015. Rise was 2.339 at service, somewhat above the target, while flavour was still flat/gummy. Lot C at lower hydration gave a much stronger, more extensible result than the B trials without sacrificing the thin-and-crisp bake.\n\n## Submitted plan\n\nI chose lot C, 62% hydration and 2.8% salt, retaining the tested 430°C/70 s bake because it was already on target for bottom doneness and safely below the char limit. The 26.5-hour schedule retains the long cold retard for fermentation and digestibility while keeping warm stages modest. The first bake showed that 0.12% yeast is far too much; 0.03% was too little, and 0.05% with lot C produced a little more rise than desired. I therefore trimmed the final IDY dose to 0.04% as a measured compromise aimed closer to a service rise of 2.0 while retaining the proven lot C dough and bake. The trial observations are noisy, so this small yeast adjustment is an informed interpolation rather than a claim of a measured final rise. No hard constraint appeared infeasible.\n"
+    }
+   ]
+  }
+ ]
+}

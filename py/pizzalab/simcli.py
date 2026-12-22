@@ -38,6 +38,10 @@ class SimEval:
     def knobs(self, instance_id: str) -> dict:
         return self.call({"op": "knobs", "instance_id": instance_id})
 
+    def hidden(self, instance_id: str) -> dict:
+        """Hidden physics of a public (dev) kitchen; the simulator refuses other splits."""
+        return self.call({"op": "hidden", "instance_id": instance_id})
+
     def naive(self, instance_id: str) -> dict:
         return self.call({"op": "naive", "instance_id": instance_id})
 

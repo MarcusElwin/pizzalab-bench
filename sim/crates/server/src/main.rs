@@ -254,6 +254,14 @@ fn handle_eval(reg: &Registry, line: &str) -> Result<serde_json::Value> {
     match op {
         "public" => Ok(serde_json::to_value(&inst.public)?),
         "knobs" => Ok(serde_json::to_value(&inst.knobs)?),
+        // Hidden physics, for the website's worked examples. Public (dev) split only: its secret is
+        // published anyway (D1), and every other split is refused (D24).
+        "hidden" => {
+            if inst.public.split != "dev" {
+                anyhow::bail!("hidden is served for the public dev split only");
+            }
+            Ok(serde_json::to_value(&inst.hidden)?)
+        }
         "naive" => Ok(serde_json::to_value(scoring::naive_plan(&inst.public))?),
         "anchors" => {
             let plan = scoring::plan::parse(&req["plan"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;

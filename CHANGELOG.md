@@ -12,6 +12,7 @@ The website shows this version.
 - Website: data card and how to cite on the Method page.
 - Website: every chart has an expand button (tap the chart on a phone) that opens it full screen.
 - Website: "Why this benchmark" on the home page and a related-benchmarks comparison on the Method page.
+- Website: new Examples page walking through an easy, a medium and a hard public kitchen with every model's test bakes (`pizzalab.analysis.examples_export`). The eval CLI gains a dev-only `hidden` op for it (D24).
 - License: MIT for the code, CC BY 4.0 for the kitchens and results (`LICENSE`, `LICENSE-DATA.md`).
 
 ## 0.2.0
