@@ -38,7 +38,7 @@ episode, are tied with each other and do not beat it. The breakdown and caveats 
 | Secondary metric | **Craft Score** (LLM-judged, 3 vendors), always reported separately. Not built yet (M7). |
 | Task families | `dough_design`, `service_schedule`, `oven_tuning`, `full_service` |
 | Splits | `dev` (100): the public set, with oracle plans. Planned: `private-holdout` (100, ids only, about 20% out of distribution). |
-| Agent tools | On Harbor: a sandboxed shell with Python and the `kitchen` command (`brief`, `bake`, `submit`). On Inspect: the same three actions as tools. Test bakes return observations, never a score. |
+| Agent tools | A sandboxed shell with Python and the `kitchen` command (`brief`, `bake`, `submit`). Test bakes return observations, never a score. |
 | Test bakes | 8, 6 or 4 by difficulty; 2 on out-of-distribution kitchens |
 | Simulator | Closed-form and ODE physics only, no LLM. The constants are tunable placeholders (`sim/crates/physics/src/params.rs`), chosen for internal consistency, not real-world accuracy. |
 
@@ -61,33 +61,28 @@ Node 22.23.4 or newer.
 
 ```bash
 cd sim && cargo build --release && cargo test        # simulator + property/golden/integration tests
-cd ../py && uv sync --extra models && uv run pytest   # generator, oracle, end-to-end harness tests
+cd ../py && uv sync && uv run pytest   # generator, oracle, end-to-end tests
 ```
 
-From `py/`, run a reference agent through the full Inspect harness, with no
-model calls:
+Models run on [Harbor](https://www.harborframework.com), with the agent, the
+simulator and the grader in separate containers. Build the images first, as
+described in [harbor/README.md](harbor/README.md). Then, from `py/`, check the
+setup with the oracle plans, which makes no model calls:
 
 ```bash
-uv run python -m pizzalab.run_local inspect eval pizzalab/full_suite -T agent=oracle --model mockllm/model --limit 5
+uv run python -m pizzalab.harbor_run --reference oracle --n 5
 ```
 
-This prints a mean of 80, not 100: the fifth kitchen, `dev-0004`, is infeasible,
-so even the oracle scores 0 there. `agent=naive` and `agent=spec` run the other
-two reference plans.
+This gives a mean of 80, not 100: the fifth kitchen, `dev-0004`, is infeasible,
+so even the oracle scores 0 there.
 
 Run real models. This prints a cost estimate and waits for "yes" before it
 spends anything:
 
 ```bash
 export ANTHROPIC_API_KEY=... OPENAI_API_KEY=...
-uv run python -m pizzalab.smoke --models anthropic/claude-haiku-5-5,openai/gpt-6-luna --n 5
+uv run python -m pizzalab.harbor_run --models anthropic/claude-haiku-5-5,openai/gpt-6-luna --n 5
 ```
-
-Both commands start the simulator on localhost (`pizzalab-sim local`).
-Leaderboard runs are meant to use the isolated stack in `docker/compose.yaml`.
-
-Or run the same kitchens on Harbor, with the agent, the simulator and the grader
-in separate containers. See [harbor/README.md](harbor/README.md).
 
 Build the site:
 
@@ -105,7 +100,7 @@ or API keys. After new results, run `npm run data` locally and commit the file.
 
 ```
 sim/       Rust workspace: physics, instance (HMAC -> ChaCha20 hidden params), scoring, server (pizzalab-sim)
-py/        Python package `pizzalab`: generator, oracle (CMA-ES), Inspect tasks/tools/scorer, smoke runner, analysis
+py/        Python package `pizzalab`: generator, oracle (CMA-ES), Harbor tasks/agent/runner, analysis
 docker/    compose.yaml (agent / sim / grader on separate networks, agent under gVisor), image scan, network check
 harbor/    how to run the benchmark on Harbor (tasks are generated)
 data/dev/  the public set: manifest, task files, oracle and spec-sheet plans

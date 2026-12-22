@@ -26,8 +26,8 @@ import numpy as np
 import pandas as pd
 
 from pizzalab.analysis.trace_audit import references
+from pizzalab.cost import PRICES
 from pizzalab.paths import REPO
-from pizzalab.smoke import PRICES
 
 RESULTS = REPO / "results"
 AUDIT = "harbor_trace_audit.parquet"  # the dev run on the leaderboard

@@ -178,7 +178,7 @@ print(plans.pivot_table(index="difficulty", columns="model", values="score").rou
 print(plans.groupby("model")[parts].mean().round(2).to_string())
 ```
 
-To rebuild `trace_audit.parquet` itself you need the `.eval` transcripts, which
-are kept out of git: `python -m pizzalab.analysis.trace_audit <logs>`. For the
-Harbor audit, pass the job directories and
-`--out ../results/harbor_trace_audit.parquet`.
+To rebuild `harbor_trace_audit.parquet` you need the Harbor job folders, which are
+kept out of git: `python -m pizzalab.analysis.trace_audit <job> [<job> ...]`. The
+Inspect harness has been removed, so rebuilding `trace_audit.parquet` from its
+`.eval` transcripts needs the code at commit `681011d`.

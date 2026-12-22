@@ -1,4 +1,4 @@
-"""Prompt text shared by the Inspect and Harbor tasks."""
+"""The plan format, as shown to the agent in every task."""
 
 PLAN_FORMAT = """Plan JSON (all fields required unless marked optional; no extra fields allowed):
 {

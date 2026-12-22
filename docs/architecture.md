@@ -12,77 +12,70 @@ parameters.
 
 ```mermaid
 flowchart LR
-  subgraph host["Harness host (Inspect)"]
-    model["Model + react loop"]
-    tools["get_brief / run_test_bake / submit_plan"]
-    scorer["bake_score scorer"]
+  subgraph host["Harbor process on the host"]
+    model["Model + mini-swe-agent loop<br/>holds the API key"]
   end
-  subgraph an["net-agent (no egress)"]
-    box["agent container<br/>gVisor, shell only"]
+  subgraph an["Agent container (no egress)"]
+    box["shell, Python and<br/>the kitchen command"]
   end
-  subgraph simp["Simulator"]
-    agentapi["agent API :8080"]
-    internal["internal episode API :9091"]
+  subgraph simp["Kitchen container"]
+    agentapi["simulator, one episode<br/>agent API :8080"]
   end
-  subgraph gr["net-grade"]
-    grader["grade API :9090<br/>oracle + spec-sheet plans"]
+  subgraph gr["Verifier container (starts after the agent)"]
+    grader["grader<br/>oracle + spec-sheet plans"]
   end
-  model --> tools --> agentapi
-  box --> agentapi
-  scorer -->|POST /grade| grader
-  tools -.->|open episode at setup| internal
-  grader -->|fetch stored submission| internal
+  model -->|shell commands| box --> agentapi
+  agentapi -->|episode.json| grader
 ```
+
+The kitchen and the verifier run the same Rust binary, `pizzalab-sim`. It can
+also serve the three planes over HTTP:
 
 | Service | Port | Endpoints | Who calls it |
 |---|---|---|---|
-| Agent API | 8080 | `GET /brief`, `POST /test_bake`, `POST /submit` | harness-side tools, or an agent container |
+| Agent API | 8080 | `GET /brief`, `POST /test_bake`, `POST /submit` | the agent container |
 | Internal episode API | 9091 | `POST /internal/episodes`, `GET /internal/episodes/{token}` | harness setup, grader |
-| Grade API | 9090 | `POST /grade` | harness scorer |
+| Grade API | 9090 | `POST /grade` | harness |
 
-All three also serve `GET /healthz`. They come from one Rust binary,
-`pizzalab-sim`, and run in one of two ways:
+All three also serve `GET /healthz`. There are three ways to run it:
 
-- **Compose stack** (`docker/compose.yaml`), meant for leaderboard runs.
-  Separate containers on `net-agent` and `net-grade`, both without egress, plus
-  `net-host`, which publishes the ports on the host's loopback only. The agent
-  container runs under gVisor and is attached to `net-agent` alone.
-- **Local stack** (`pizzalab-sim local`), for development and dev-split runs.
-  One process on localhost, started by `pizzalab.run_local` and
-  `pizzalab.smoke`. It has no network isolation. The published dev results used
-  this stack, without the `bash` tool.
-
-With `-T use_bash=true` the model also gets a shell, in a container with no
-network at all (`docker/inspect-sandbox.yaml`).
+- **Harbor** (`pizzalab.harbor_run`), for every model run. The kitchen serves only
+  the agent API, for one episode that is already open, so there is no token.
+- **Compose stack** (`docker/compose.yaml`). Long-running containers on `net-agent`
+  and `net-grade`, both without egress, plus `net-host`, which publishes the ports
+  on the host's loopback only. The agent container runs under gVisor. CI uses it to
+  check the network isolation.
+- **Local stack** (`pizzalab-sim local`, `stack.py`). One process on localhost with
+  no isolation, for the end-to-end tests.
 
 ## One episode
 
 ```mermaid
 sequenceDiagram
   participant M as Model
-  participant H as Harness (Inspect)
-  participant S as Simulator
-  participant G as Grader
-  H->>S: POST /internal/episodes {instance_id}
-  S-->>H: episode token (kept by the harness)
-  M->>H: get_brief
-  H->>S: GET /brief
-  S-->>M: brief, spec sheet, constraints, bake budget
+  participant H as Harbor process
+  participant A as Agent container
+  participant K as Kitchen
+  participant V as Verifier
+  H->>K: start with one open episode
+  M->>H: shell command
+  H->>A: run it
+  A->>K: kitchen brief
+  K-->>M: brief, spec sheet, constraints, bake budget
   loop until the budget is spent or the model stops
-    M->>H: run_test_bake(plan)
-    H->>S: POST /test_bake
-    S-->>M: noisy observations, bakes_left (never a score)
+    M->>A: kitchen bake plan.json
+    A->>K: POST /test_bake
+    K-->>M: noisy observations, bakes_left (never a score)
   end
-  M->>H: submit_plan(plan, notes_md)
-  H->>S: POST /submit
-  S-->>M: received (episode locks)
-  H->>G: POST /grade {episode_token}
-  G->>S: GET /internal/episodes/{token}
-  G-->>H: bake_score, CI, violations, honesty, spec_reference
+  M->>A: kitchen submit plan.json notes.md
+  A->>K: POST /submit
+  K-->>M: received (episode locks)
+  K->>V: episode.json, once the agent is gone
+  V-->>H: bake_score, CI, violations, honesty, spec_reference
 ```
 
-- The harness attaches the episode token to each call. The model never sees it.
-- The simulator counts bakes per token. A plan that fails validation returns
+- The model loop runs outside the containers, so the API key never enters them.
+- The simulator counts bakes per episode. A plan that fails validation returns
   422 and costs nothing. An empty budget returns 429, and calls after
   submission return 409.
 - Each test bake draws fresh process variation and observation noise from the
@@ -172,9 +165,9 @@ PLAN.md describes a violation cap of 40. Scoring v2 lowered it to 0 (D13 in
 |---|---|
 | `generator.py` | Builds split manifests and checks that the public set and the hold-out match. |
 | `oracle.py` | CMA-ES search: 10⁵ evaluations per kitchen for the oracle, a fifth of that for the spec-sheet plan. |
-| `tasks.py`, `tools.py`, `scorer.py` | The Inspect tasks, the three tools and the call to the grader. |
 | `harbor_tasks.py`, `harbor_agent.py`, `harbor_run.py` | The Harbor tasks, agents and runner; see [harbor/README.md](../harbor/README.md). |
-| `stack.py`, `run_local.py`, `smoke.py` | Local stack, a wrapper for any command, and paid runs behind a cost prompt. |
+| `cost.py` | List prices and the estimate shown before a paid run. |
+| `stack.py`, `client.py` | The local stack, for tests. |
 | `analysis/trace_audit.py` | Re-grades saved transcripts offline, with quality components. |
 | `analysis/site_export.py` | Computes every number on the site. |
 | `judges.py`, `monitor.py` | Placeholders for M7. |
@@ -191,9 +184,8 @@ flowchart LR
   export --> json["site/src/data/leaderboard.json"] --> site["Astro site"]
 ```
 
-The Inspect runs took the same path through `pizzalab.smoke` and now appear only
-in the site's run list. `pizzalab.smoke` always writes `results/smoke_*.parquet`, so rename the files
-after a larger run. The dev files here were made that way.
+The first runs, on 19 December, used Inspect. That code is gone (D26), and their
+results now appear only in the site's run list.
 
 ## Not built yet
 

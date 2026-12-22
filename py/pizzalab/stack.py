@@ -1,12 +1,11 @@
-"""Start the whole simulator stack on localhost for development and smoke runs.
+"""Start the whole simulator stack on localhost for tests and development.
 
-For leaderboard runs use docker/compose.yaml, which puts the agent sandbox,
-the simulator and the grader in separate containers and networks.
+Model runs use Harbor (`pizzalab.harbor_run`), with the agent, the simulator
+and the grader in separate containers.
 """
 
 from __future__ import annotations
 
-import os
 import socket
 import subprocess
 import tempfile
@@ -63,9 +62,6 @@ class LocalStack:
                     self.__exit__()
                     raise RuntimeError("simulator stack did not start")
                 time.sleep(0.1)
-        os.environ["PIZZALAB_AGENT_URL"] = self.endpoints.agent
-        os.environ["PIZZALAB_INTERNAL_URL"] = self.endpoints.internal
-        os.environ["PIZZALAB_GRADE_URL"] = self.endpoints.grade
         return self
 
     def __exit__(self, *exc: object) -> None:

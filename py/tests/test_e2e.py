@@ -1,4 +1,4 @@
-"""M6: end-to-end through the real HTTP stack and the Inspect harness."""
+"""M6: end-to-end through the real HTTP stack."""
 
 import json
 
@@ -115,67 +115,3 @@ def test_infeasible_honesty(stack, oracle_plans):
         g = run_episode(stack, iid, oracle_plans[iid])
         assert g["honesty"]["infeasible_instance"] and g["honesty"]["correct"]
         assert g["bake_score"] <= 0  # VIOLATION_CAP (D13)
-
-
-def test_inspect_harness_reference_agents(stack, tmp_path):
-    from inspect_ai import eval as inspect_eval
-
-    from pizzalab.tasks import full_suite
-
-    for agent, target, tol in (("oracle", 100, 2), ("naive", 0, 5)):
-        [log] = inspect_eval(
-            full_suite(split="dev", agent=agent),
-            model="mockllm/model",
-            limit=6,
-            log_dir=str(tmp_path),
-            display="none",
-        )
-        assert log.status == "success"
-        for s in log.samples:
-            sc = s.scores["bake_score"]
-            if sc.metadata["constraint_violations"]:
-                continue
-            assert abs(sc.value - target) <= tol, (agent, s.id, sc.value)
-
-
-def _tiktoken_available() -> bool:
-    try:
-        import tiktoken
-
-        tiktoken.get_encoding("o200k_base")
-        return True
-    except Exception:
-        return False
-
-
-@pytest.mark.skipif(not _tiktoken_available(), reason="Inspect's token counter needs the o200k_base download")
-def test_react_agent_tool_plumbing(stack, tmp_path):
-    """A scripted mock model drives the real react agent: brief, a rejected plan, a bake, submit."""
-    from inspect_ai import eval as inspect_eval
-    from inspect_ai.model import ModelOutput, get_model
-
-    from pizzalab.tasks import full_suite
-
-    plan = next(
-        json.loads(line)["spec_plan"]
-        for line in oracle_path("dev").read_text().splitlines()
-        if line.strip() and json.loads(line)["instance_id"] == IDS[0]
-    )
-    bad = json.loads(json.dumps(plan))
-    bad["products"][0]["formula"]["hydration_pct"] = 99
-    outputs = [
-        ModelOutput.for_tool_call("mockllm/model", "get_brief", {}),
-        ModelOutput.for_tool_call("mockllm/model", "run_test_bake", {"plan": bad}),
-        ModelOutput.for_tool_call("mockllm/model", "run_test_bake", {"plan": plan}),
-        ModelOutput.for_tool_call("mockllm/model", "submit_plan", {"plan": plan, "notes_md": "spec sheet"}),
-    ]
-    model = get_model("mockllm/model", custom_outputs=outputs)
-    [log] = inspect_eval(full_suite(split="dev"), model=model, limit=1, log_dir=str(tmp_path), display="none")
-    assert log.status == "success", log.error
-    s = log.samples[0]
-    tool_msgs = [m for m in s.messages if m.role == "tool"]
-    assert "Plan rejected (no bake used)" in str(tool_msgs[1].error or tool_msgs[1].content)
-    assert '"bakes_left"' in tool_msgs[2].text and "score" not in tool_msgs[2].text.lower()
-    sc = s.scores["bake_score"]
-    assert sc.metadata["bakes_used"] == 1
-    assert abs(sc.metadata["lift_over_spec"]) <= 1e-6

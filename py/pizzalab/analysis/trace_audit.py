@@ -1,7 +1,6 @@
 """Offline audit of run transcripts: where do Bake Score points come from?
 
-    uv run python -m pizzalab.analysis.trace_audit results/logs/dev/*.eval [--oracle data/dev/oracle.jsonl]
-    uv run python -m pizzalab.analysis.trace_audit ../harbor/jobs/<job>    # Harbor job directories work too
+    uv run python -m pizzalab.analysis.trace_audit ../harbor/jobs/<job> [<job> ...]
 
 Re-grades, on the real grading seeds, each episode's first test-bake plan and
 its final submission, plus the naive, spec-sheet and oracle plans, exactly as
@@ -22,7 +21,6 @@ from collections import defaultdict
 from pathlib import Path
 
 import pandas as pd
-from inspect_ai.log import read_eval_log
 
 from pizzalab.paths import REPO
 from pizzalab.simcli import SimEval
@@ -76,26 +74,11 @@ def harbor_episodes(job: Path):
         yield r.model, r.instance_id, r.family, bakes, ep["plan"], (state / "brief.md").read_text()
 
 
-def episodes(paths: list[str]):
-    for path in paths:
-        if Path(path).is_dir():
-            yield from harbor_episodes(Path(path))
-            continue
-        log = read_eval_log(path)
-        for s in log.samples or []:
-            tools = [e for e in s.events if getattr(e, "event", None) == "tool"]
-            bakes = [e.arguments["plan"] for e in tools if e.function == "run_test_bake"]
-            sub = [e.arguments["plan"] for e in tools if e.function == "submit_plan"]
-            briefs = [str(e.result) for e in tools if e.function == "get_brief"]
-            brief = json.loads(briefs[0]).get("brief_md") if briefs else None
-            yield log.eval.model, s.id, (s.metadata or {}).get("family"), bakes, (sub or [None])[-1], brief
-
-
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("logs", nargs="+")
+    ap.add_argument("jobs", nargs="+", type=Path, help="Harbor job directories")
     ap.add_argument("--oracle", default=None)
-    ap.add_argument("--out", default=str(REPO / "results" / "trace_audit.parquet"))
+    ap.add_argument("--out", default=str(REPO / "results" / "harbor_trace_audit.parquet"))
     args = ap.parse_args(argv)
     refs = references(args.oracle)
     oracle = {i: r["plan"] for i, r in refs.items()}
@@ -110,7 +93,7 @@ def main(argv: list[str]) -> int:
                     | grade(sim, iid, plan, oracle[iid], spec[iid])
                 )
         current = {i: sim.public(i)["brief_md"] for i in ids}
-        for model, iid, fam, bakes, sub, brief in episodes(args.logs):
+        for model, iid, fam, bakes, sub, brief in (e for job in args.jobs for e in harbor_episodes(job)):
             stale = brief is not None and brief != current[iid]
             stages = []
             if bakes:
