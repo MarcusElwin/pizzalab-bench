@@ -1,0 +1,14 @@
+# Never commit secrets
+secrets/
+*.key
+.env
+
+# Build and run artefacts
+sim/target/
+py/.venv/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+results/logs/
+logs/
+*.eval

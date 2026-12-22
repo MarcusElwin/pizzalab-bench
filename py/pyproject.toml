@@ -1,0 +1,43 @@
+[project]
+name = "pizzalab"
+version = "0.1.0"
+description = "Pizza Lab: an LLM agent benchmark with hidden physics"
+requires-python = ">=3.12"
+dependencies = [
+    "inspect-ai>=0.3.290",
+    "cmaes>=0.11",
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "pydantic>=2.7",
+    "httpx>=0.27",
+    "duckdb>=1.0",
+    "pyarrow>=16",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+models = ["anthropic>=0.70", "openai>=2.0"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pizzalab"]
+
+[project.entry-points.inspect_ai]
+pizzalab = "pizzalab._registry"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # the formatter owns line length; long docstrings and prompts are fine
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

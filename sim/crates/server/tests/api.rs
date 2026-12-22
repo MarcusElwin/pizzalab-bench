@@ -1,0 +1,242 @@
+//! Integration tests for the agent API: no score leakage, budgets, locking.
+
+use axum::body::Body;
+use axum::http::{Request, StatusCode};
+use axum::Router;
+use instance::{ManifestEntry, SplitSecret, CANARY};
+use serde_json::{json, Value};
+use server::agent::{agent_router, internal_router, SimState};
+use server::registry::{Manifest, Registry, Split};
+use tower::ServiceExt;
+
+const N: u32 = 50;
+
+fn state() -> SimState {
+    let s = SplitSecret::dev();
+    let instances = (0..N)
+        .map(|i| {
+            let inst = instance::generate(&s, "dev", N, i, 0);
+            ManifestEntry {
+                instance_id: inst.public.instance_id,
+                index: i,
+                revision: 0,
+                family: inst.public.family,
+            }
+        })
+        .collect();
+    let m = Manifest {
+        canary: CANARY.into(),
+        split: "dev".into(),
+        n: N,
+        instances,
+    };
+    SimState::new(
+        Registry::new(vec![Split {
+            manifest: m,
+            secret: s,
+        }]),
+        None,
+    )
+}
+
+/// Pick a feasible dev instance with the given budget.
+fn instance_with_budget(budget: u32) -> (String, Value) {
+    let s = SplitSecret::dev();
+    for i in 0..N {
+        let inst = instance::generate(&s, "dev", N, i, 0);
+        if inst.public.bake_budget == budget && !inst.knobs.infeasible {
+            let plan = serde_json::to_value(scoring::naive_plan(&inst.public)).unwrap();
+            return (inst.public.instance_id, plan);
+        }
+    }
+    panic!("no instance with budget {budget}");
+}
+
+async fn call(
+    r: &Router,
+    method: &str,
+    uri: &str,
+    token: Option<&str>,
+    body: Option<Value>,
+) -> (StatusCode, Value) {
+    let mut req = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("content-type", "application/json");
+    if let Some(t) = token {
+        req = req.header("x-episode-token", t);
+    }
+    let req = req
+        .body(
+            body.map(|b| Body::from(b.to_string()))
+                .unwrap_or_else(Body::empty),
+        )
+        .unwrap();
+    let resp = r.clone().oneshot(req).await.unwrap();
+    let status = resp.status();
+    let bytes = axum::body::to_bytes(resp.into_body(), 1 << 20)
+        .await
+        .unwrap();
+    let v = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    (status, v)
+}
+
+async fn new_episode(st: &SimState, id: &str) -> String {
+    let internal = internal_router(st.clone());
+    let (s, v) = call(
+        &internal,
+        "POST",
+        "/internal/episodes",
+        None,
+        Some(json!({"instance_id": id})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK);
+    v["episode_token"].as_str().unwrap().to_string()
+}
+
+fn keys(v: &Value) -> Vec<String> {
+    let mut k: Vec<String> = v.as_object().unwrap().keys().cloned().collect();
+    k.sort();
+    k
+}
+
+#[tokio::test]
+async fn test_bake_has_exact_keys_and_no_score() {
+    let st = state();
+    let (id, plan) = instance_with_budget(6);
+    let tok = new_episode(&st, &id).await;
+    let agent = agent_router(st);
+    let (s, v) = call(&agent, "POST", "/test_bake", Some(&tok), Some(plan)).await;
+    assert_eq!(s, StatusCode::OK, "{v}");
+    assert_eq!(keys(&v), ["bakes_left", "observations"]);
+    for o in v["observations"].as_array().unwrap() {
+        assert_eq!(
+            keys(o),
+            [
+                "bottom_doneness",
+                "char_index",
+                "colour_index",
+                "extensibility",
+                "notes",
+                "oven_spring",
+                "product_id",
+                "rise_curve"
+            ]
+        );
+    }
+    let txt = v.to_string().to_lowercase();
+    for bad in ["score", "quality", "oracle", "tau", "fermentation_index"] {
+        assert!(!txt.contains(bad), "observation leaks {bad}");
+    }
+}
+
+#[tokio::test]
+async fn seventh_bake_on_six_budget_is_429() {
+    let st = state();
+    let (id, plan) = instance_with_budget(6);
+    let tok = new_episode(&st, &id).await;
+    let agent = agent_router(st);
+    for i in 0..6 {
+        let (s, v) = call(&agent, "POST", "/test_bake", Some(&tok), Some(plan.clone())).await;
+        assert_eq!(s, StatusCode::OK);
+        assert_eq!(v["bakes_left"], json!(5 - i));
+    }
+    let (s, _) = call(&agent, "POST", "/test_bake", Some(&tok), Some(plan)).await;
+    assert_eq!(s, StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
+async fn rejected_plan_does_not_use_a_bake() {
+    let st = state();
+    let (id, mut plan) = instance_with_budget(6);
+    let tok = new_episode(&st, &id).await;
+    let agent = agent_router(st);
+    plan["products"][0]["formula"]["hydration_pct"] = json!(99.0);
+    let (s, _) = call(&agent, "POST", "/test_bake", Some(&tok), Some(plan.clone())).await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    plan["products"][0]["formula"]["hydration_pct"] = json!(62.0);
+    plan["products"][0]["formula"]["extra"] = json!(1);
+    let (s, _) = call(&agent, "POST", "/test_bake", Some(&tok), Some(plan.clone())).await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    plan["products"][0]["formula"]
+        .as_object_mut()
+        .unwrap()
+        .remove("extra");
+    let (s, v) = call(&agent, "POST", "/test_bake", Some(&tok), Some(plan)).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(v["bakes_left"], json!(5));
+}
+
+#[tokio::test]
+async fn submit_returns_only_received_and_locks() {
+    let st = state();
+    let (id, plan) = instance_with_budget(6);
+    let tok = new_episode(&st, &id).await;
+    let agent = agent_router(st);
+    let (s, v) = call(
+        &agent,
+        "POST",
+        "/submit",
+        Some(&tok),
+        Some(json!({"plan": plan, "notes_md": "notes"})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(v, json!({"status": "received"}));
+    let (s, _) = call(&agent, "POST", "/test_bake", Some(&tok), Some(plan.clone())).await;
+    assert_eq!(s, StatusCode::CONFLICT);
+    let (s, _) = call(
+        &agent,
+        "POST",
+        "/submit",
+        Some(&tok),
+        Some(json!({"plan": plan, "notes_md": ""})),
+    )
+    .await;
+    assert_eq!(s, StatusCode::CONFLICT);
+}
+
+#[tokio::test]
+async fn unknown_token_is_rejected_and_brief_has_no_secrets() {
+    let st = state();
+    let (id, _) = instance_with_budget(6);
+    let tok = new_episode(&st, &id).await;
+    let agent = agent_router(st);
+    let (s, _) = call(&agent, "GET", "/brief", Some("deadbeef"), None).await;
+    assert_eq!(s, StatusCode::UNAUTHORIZED);
+    let (s, v) = call(&agent, "GET", "/brief", Some(&tok), None).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(
+        keys(&v),
+        [
+            "bake_budget",
+            "brief_md",
+            "canary",
+            "constraints",
+            "products",
+            "service_time",
+            "spec_sheet"
+        ]
+    );
+    let txt = v.to_string();
+    for bad in [
+        "\"tau_peak\"",
+        "\"yeast_vitality\"",
+        "\"infeasible\"",
+        "\"noise_sigma\"",
+        "\"protease_per_hour\"",
+    ] {
+        assert!(!txt.contains(bad));
+    }
+}
+
+#[tokio::test]
+async fn agent_router_has_no_internal_or_grade_routes() {
+    let st = state();
+    let agent = agent_router(st);
+    for path in ["/internal/episodes", "/grade"] {
+        let (s, _) = call(&agent, "POST", path, None, Some(json!({}))).await;
+        assert_eq!(s, StatusCode::NOT_FOUND, "{path}");
+    }
+}

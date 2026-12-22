@@ -1,0 +1,13 @@
+# Sandbox for Inspect's bash tool (-T use_bash=true). The tools that talk to the
+# kitchen run in the harness, so the shell needs no network at all.
+services:
+  default:
+    build: { context: .., dockerfile: docker/agent.Dockerfile }
+    image: pizzalab-agent:dev
+    runtime: ${AGENT_RUNTIME:-runsc}
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    pids_limit: 256
+    init: true

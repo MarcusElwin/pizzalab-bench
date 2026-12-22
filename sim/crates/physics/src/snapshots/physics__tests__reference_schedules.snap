@@ -1,0 +1,46 @@
+---
+source: crates/physics/src/tests.rs
+expression: out
+---
+{
+  "classic_24h_cold": {
+    "dough_end_c": 21.6703,
+    "extensibility": 0.8207,
+    "overproofed": false,
+    "rise": 2.4215,
+    "strength": 0.7055,
+    "tau_end": 0.9001
+  },
+  "fresh_48h": {
+    "dough_end_c": 19.9179,
+    "extensibility": 0.7407,
+    "overproofed": false,
+    "rise": 2.316,
+    "strength": 0.7151,
+    "tau_end": 0.7605
+  },
+  "overproof_hot": {
+    "dough_end_c": 30.0,
+    "extensibility": 0.0,
+    "overproofed": true,
+    "rise": 1.0,
+    "strength": 0.6367,
+    "tau_end": 13.5031
+  },
+  "same_day_straight": {
+    "dough_end_c": 26.0,
+    "extensibility": 0.0938,
+    "overproofed": true,
+    "rise": 1.3003,
+    "strength": 0.6085,
+    "tau_end": 2.0247
+  },
+  "warm_fridge_drift": {
+    "dough_end_c": 21.7253,
+    "extensibility": 0.8732,
+    "overproofed": false,
+    "rise": 2.4774,
+    "strength": 0.6946,
+    "tau_end": 1.0399
+  }
+}
