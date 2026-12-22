@@ -57,6 +57,16 @@ def test_non_dev_tasks_name_the_secret_but_never_hold_it(tmp_path, monkeypatch, 
     assert "split_key" not in main and "secrets: [split_key]" in kitchen
 
 
+def test_replayed_response_items_use_api_field_names():
+    from pizzalab.harbor_agent import build_model
+
+    call = {"type": "function_call", "call_id": "c", "name": "bash", "arguments": "{}"}
+    outputs = [{**call, "async_": None}, {**call, "async_": True}]
+    model = build_model("openai/gpt-6-luna", "medium")
+    sent = model._prepare_messages_for_api([{"object": "response", "output": outputs}])
+    assert sent == [call, {**call, "async": True}]
+
+
 def test_token_accounting_reads_both_api_shapes():
     pytest.importorskip("harbor")
     from pizzalab.harbor_agent import total_tokens

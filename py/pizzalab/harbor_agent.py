@@ -123,12 +123,28 @@ class SandboxBridge:
         return {"info": {"config": {"environment_type": "harbor"}}}
 
 
+def api_item(item: dict) -> dict:
+    """A stored Responses API output item in the form the API takes back as input.
+
+    The SDK names the `async` field `async_` in Python, and the API rejects that name.
+    """
+    item = dict(item)
+    if (value := item.pop("async_", None)) is not None:
+        item["async"] = value
+    return item
+
+
 def build_model(model_name: str, effort: str | None):
     """The mini-swe-agent model class and settings for a provider."""
+    import litellm
     import yaml
     from minisweagent.config import builtin_config_dir
     from minisweagent.models.litellm_model import LitellmModel
     from minisweagent.models.litellm_response_model import LitellmResponseModel
+
+    class ResponseModel(LitellmResponseModel):
+        def _prepare_messages_for_api(self, messages: list[dict]) -> list[dict]:
+            return [api_item(m) for m in super()._prepare_messages_for_api(messages)]
 
     base = yaml.safe_load((Path(builtin_config_dir) / "mini.yaml").read_text())["model"]
     kwargs: dict[str, Any] = {**base["model_kwargs"], "timeout": 600}
@@ -141,12 +157,16 @@ def build_model(model_name: str, effort: str | None):
         # Reasoning models use tools through the Responses API.
         if effort:
             kwargs["reasoning"] = {"effort": effort}
-        return LitellmResponseModel(model_kwargs=kwargs, **conf)
-    if effort:
-        kwargs["reasoning_effort"] = effort
-    if model_name.startswith("anthropic/"):
-        conf["set_cache_control"] = "default_end"
-    return LitellmModel(model_kwargs=kwargs, **conf)
+        model = ResponseModel(model_kwargs=kwargs, **conf)
+    else:
+        if effort:
+            kwargs["reasoning_effort"] = effort
+        if model_name.startswith("anthropic/"):
+            conf["set_cache_control"] = "default_end"
+        model = LitellmModel(model_kwargs=kwargs, **conf)
+    # A rejected request is rejected again on every retry: fail the trial instead.
+    model.abort_exceptions = [*model.abort_exceptions, litellm.exceptions.BadRequestError]
+    return model
 
 
 FORMAT_ERROR = """Tool call error: {{error}}
