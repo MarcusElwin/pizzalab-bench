@@ -5,6 +5,13 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.9.0
+- Judges for the chef's notes (PLAN.md M7), not run yet: three models from three vendors score four criteria from 1 to 5, blind to the author and the Bake Score, and never their own vendor's models. A score without a word-for-word quote from the notes is thrown away. See `docs/judging.md`.
+- Fact check: a cheap model lists the claims in the notes, and code compares each with the kitchen's log.
+- Monitor: flags probing in the shell and notes that talk to the judges. No flag on the 600 published episodes; 6 of the 20 red-team episodes, all of them real probing.
+- Calibration: 60 notes for a person to score, a scoring page for the phone, and a report on how far the judges agree with that person, whether length pays and whether notes can talk the judges up.
+- Data: `results/harbor_dev_notes.parquet` holds the notes, plans and test bakes of the 600 published episodes.
+
 ## 0.8.0
 - Results: Claude Haiku 5.5 and GPT-6 Luna at three thinking efforts and 0 to 16 test bakes on 30 public kitchens, plus eight attempts each on 10 of them (1,240 episodes). The first test bake is worth about 20 points. After it, more bakes clearly help only when the model also thinks more. See `docs/results.md`.
 - Website: a chart and table of score by thinking effort and test bakes.

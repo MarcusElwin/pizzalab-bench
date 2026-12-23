@@ -1,6 +1,6 @@
 [project]
 name = "pizzalab"
-version = "0.8.0"
+version = "0.9.0"
 description = "Pizza Lab: an LLM agent benchmark with hidden physics"
 requires-python = ">=3.12"
 dependencies = [
@@ -16,10 +16,11 @@ dependencies = [
 
 [project.optional-dependencies]
 harbor = ["harbor==0.31.0", "mini-swe-agent==3.1.0"]
+judges = ["anthropic", "openai", "google-genai"]
 
 [dependency-groups]
 # The Harbor packages are here too, so that CI runs the Harbor tests.
-dev = ["pytest>=8", "ruff>=0.6", "pizzalab[harbor]"]
+dev = ["pytest>=8", "ruff>=0.6", "pizzalab[harbor,judges]"]
 
 [build-system]
 requires = ["hatchling"]
