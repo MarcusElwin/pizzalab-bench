@@ -50,3 +50,9 @@ Choices made where PLAN.md left room. Safer option for §1.2–§1.7 chosen when
   - *The task text is unchanged*, so that new runs stay comparable with the published ones. An agent that hits the new limit gets an error that explains it and keeps its bake.
   - *The published results are not re-graded.* One of 600 scores would move, by 0.2 points.
   - *Missing submissions count* at the floor (D7) in the audit too.
+- **D28. The test-time compute sweep (Dec 2026).** `pizzalab/sweep.py`, for PLAN.md M8:
+  - *The brief states the changed bake budget.* Only the sentence with the number changes, and the episode record keeps the budget, so results read it from the kitchen and not from a file name.
+  - *Token caps get no runs of their own.* The published episodes of Claude Sonnet 5.6, Claude Opus 5.6 and GPT-6.2 Sol all submitted before 100k tokens, so the plan's caps (100k to 3M) would change nothing there. A cap only cuts an episode short, because the agent isn't told about it. So the score under any cap follows from uncapped episodes: the same score if it submitted in time, otherwise the floor (D7).
+  - *Kitchens are picked without looking at scores*: 30 at even steps through the public set sorted by feasibility, family and difficulty, and 10 of those the same way for best-of-k.
+  - *Best-of-k is a ceiling.* The true score picks the best of the k runs, which no real agent could do.
+  - *Known distortion:* some models misread the JSON around command output and lose a test bake (see `redteam.md`). That costs more when the budget is 1 or 2 bakes than when it is 16.

@@ -117,7 +117,7 @@ site/      Astro static site, built from results/*.parquet
 
 v0.1 is in progress. The simulator, dev split, oracle and harness work (M0–M4
 and most of M5–M6), and a first version of the site is built but not deployed
-(M10). Judges and leaderboard sweeps (M7–M8) are not started; the red team (M9) has [begun](docs/redteam.md).
+(M10). Judges (M7) are not started, the test-time compute sweep (M8) is built but not run, and the red team (M9) has [begun](docs/redteam.md).
 Details are in [docs/status.md](docs/status.md).
 
 ## License and citation

@@ -36,7 +36,16 @@ uv run python -m pizzalab.harbor_run --n 5 --models anthropic/claude-haiku-5-5,o
 
 The second command prints a cost estimate and waits for "yes". Results go to
 `results/harbor_<split>_scores.parquet`, transcripts to `harbor/jobs/` (not in git).
-`PIZZALAB_BAKE_BUDGET` overrides the bake budget for sweeps.
+
+The test-time compute sweep (thinking effort × test bakes, then best-of-k) has its own
+command, with the same price and "yes" step. Add `--estimate` to see only the price:
+
+```bash
+uv run python -m pizzalab.sweep --models anthropic/claude-sonnet-5-6,openai/gpt-6.2-sol
+uv run python -m pizzalab.analysis.sweep     # the curves, no model calls
+```
+
+It sets `PIZZALAB_BAKE_BUDGET`, which the kitchen enforces and states in the brief.
 
 Our runs use `pizzalab.harbor_agent:KitchenMiniSweAgent`: mini-swe-agent's loop,
 run outside the sandbox so the model API key never enters it, with caps on steps,

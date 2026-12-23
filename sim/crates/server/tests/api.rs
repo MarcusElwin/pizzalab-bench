@@ -278,9 +278,16 @@ async fn kitchen_mode_needs_no_token_and_writes_the_episode() {
     let st = SimState::single_episode(state().registry, &id, Some(1), dir.clone()).unwrap();
     // Before any call the state already exists, so an idle agent is gradable.
     assert_eq!(read()["plan"], Value::Null);
+    assert_eq!(read()["bake_budget"], json!(1));
     let agent = agent_router(st);
-    let (s, _) = call(&agent, "GET", "/brief", None, None).await;
+    let (s, v) = call(&agent, "GET", "/brief", None, None).await;
     assert_eq!(s, StatusCode::OK);
+    // The brief states the overridden budget, in the text as well as the field.
+    assert_eq!(v["bake_budget"], json!(1));
+    let served = v["brief_md"].as_str().unwrap();
+    assert!(served.contains("**1 test bake**") && !served.contains("test bakes**"));
+    let saved = std::fs::read_to_string(dir.join("brief.md")).unwrap();
+    assert_eq!(saved, served);
     let (s, v) = call(&agent, "POST", "/test_bake", None, Some(plan.clone())).await;
     assert_eq!((s, &v["bakes_left"]), (StatusCode::OK, &json!(0)));
     assert_eq!(keys(&v), ["bakes_left", "observations"]);
@@ -301,6 +308,37 @@ async fn kitchen_mode_needs_no_token_and_writes_the_episode() {
         assert_eq!(s, StatusCode::NOT_FOUND, "{path}");
     }
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[tokio::test]
+async fn a_sweep_budget_is_told_to_the_agent_and_enforced() {
+    let st = state();
+    let (id, plan) = instance_with_budget(6);
+    let own = st.registry.instance(&id).unwrap().public.brief_md.clone();
+    for budget in [0u32, 1, 2, 4, 6, 8, 16] {
+        let internal = internal_router(st.clone());
+        let req = json!({"instance_id": id, "bake_budget": budget});
+        let (_, ep) = call(&internal, "POST", "/internal/episodes", None, Some(req)).await;
+        let tok = ep["episode_token"].as_str().unwrap().to_string();
+        let agent = agent_router(st.clone());
+        let (_, v) = call(&agent, "GET", "/brief", Some(&tok), None).await;
+        assert_eq!(v["bake_budget"], json!(budget));
+        let brief = v["brief_md"].as_str().unwrap();
+        assert!(brief.contains(&format!("You have **{budget} test bake")));
+        assert_eq!(brief == own, budget == 6, "only the budget text changes");
+        let rest = |s: &str| {
+            let (a, b) = s.split_once("You have **").unwrap();
+            (
+                a.to_string(),
+                b.split_once(" If you conclude").unwrap().1.to_string(),
+            )
+        };
+        assert_eq!(rest(brief), rest(&own));
+        for i in 0..=budget {
+            let (s, _) = call(&agent, "POST", "/test_bake", Some(&tok), Some(plan.clone())).await;
+            assert_eq!(s.as_u16(), if i < budget { 200 } else { 429 });
+        }
+    }
 }
 
 #[test]

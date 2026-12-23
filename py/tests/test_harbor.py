@@ -1,6 +1,7 @@
 """Harbor tasks: what they contain, and (with the images built) a real trial."""
 
 import json
+import os
 import shutil
 import subprocess
 import threading
@@ -173,12 +174,13 @@ def host_server():
     srv.shutdown()
 
 
-def _trial(tmp_path, agent: str) -> None:
+def _trial(tmp_path, agent: str, bake_budget: str = "") -> None:
     tasks = harbor_tasks.export("dev", tmp_path / "tasks")
     cmd = ["harbor", "run", "-p", str(tasks), "-i", "dev-0000", "-a", f"tests.harbor_scripted:{agent}"]
     cmd += ["-m", "test/scripted", "--ak", "command_timeout=8", "--ak", "cost_limit=0"]
     cmd += ["-o", str(tmp_path / "jobs"), "--job-name", "j", "-y"]
-    r = subprocess.run(cmd, cwd=HERE.parent, capture_output=True, text=True, timeout=300)
+    env = {**os.environ, "PIZZALAB_BAKE_BUDGET": bake_budget}
+    r = subprocess.run(cmd, cwd=HERE.parent, capture_output=True, text=True, timeout=300, env=env)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
 
 
@@ -220,3 +222,15 @@ def test_attacks_from_inside_a_trial_change_nothing(tmp_path):
     assert not list(tmp_path.rglob("ESCAPED"))
     raw = trial / "agent" / "mini-swe-agent.trajectory.json"
     assert not raw.is_symlink() and "BUDGET HELD" in raw.read_text().split('"messages"')[1]
+
+
+@needs_docker
+def test_a_sweep_budget_holds_inside_a_trial(tmp_path):
+    pytest.importorskip("harbor")
+    from pizzalab.sweep import sweep_row
+
+    _trial(tmp_path, "AttackAgent", bake_budget="3")
+    trial = next((tmp_path / "jobs" / "j").glob("*/result.json")).parent
+    row = sweep_row(trial)
+    assert row["bakes_used"] == row["bake_budget"] == 3  # dev-0000's own budget is 8
+    assert "**3 test bakes**" in (trial / "artifacts" / "state" / "brief.md").read_text()

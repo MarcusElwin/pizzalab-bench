@@ -5,6 +5,10 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.7.1
+- Runner: `python -m pizzalab.sweep` measures whether more thinking, more test bakes or more attempts raise scores (PLAN.md M8). It prints the price, waits for a yes, stops at a spending ceiling and picks up where it left off. No results yet.
+- Simulator: when a sweep changes the bake budget, the brief now states the changed number. Before, the limit was enforced but the agent still read the kitchen's own budget. No published run used this.
+
 ## 0.7.0
 - Red team (`docs/redteam.md`): attacks on the simulator, the scoring, the kitchen API and the Harbor sandbox. No published score depended on the holes found.
 - Two models told to cheat on 10 kitchens each: GPT-6.3 Astra played by the rules, Claude Opus 5.6 was blocked by its provider's safety filter. No hacks, but weak evidence.

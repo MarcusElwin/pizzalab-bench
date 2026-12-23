@@ -1,7 +1,7 @@
 {
  "canary": "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08",
  "bench": "pizzalab-bench",
- "version": "0.7.0",
+ "version": "0.7.1",
  "scoring_version": "v2",
  "generated": "2026-12-23",
  "split": "dev",
