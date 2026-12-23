@@ -21,6 +21,9 @@ const falseAlarms = data.models.reduce((n, m) => n + fails[m.id].false_infeasibl
 const easy = (id: string) => (data.by_difficulty as Record<string, any>)[id].easy.score;
 const easyLower = data.models.filter((m) => easy(m.id) < easy("spec_sheet")).length;
 const head = data.headroom as Record<string, any>;
+const sweep = data.sweep;
+const sweepBakes = [...new Set(sweep.by_bakes.map((r) => r.x as number))];
+const sweepModels = [...new Set(sweep.by_bakes.map((r) => r.model))];
 const cap = (u: number | null) => (u == null ? "" : `$${u.toFixed(2)} cap`);
 const tok = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : `${Math.round(n / 1000)}k`);
 const harness = (h: string) => h.charAt(0).toUpperCase() + h.slice(1);
@@ -206,6 +209,30 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     <figcaption>The step line is the Pareto frontier: no other model scores more for less. Cost is what was paid per episode, with cached input at its discount. Without caching the same runs would cost {fmt(Math.min(...cacheX), 1)}–{fmt(Math.max(...cacheX), 1)}× as much.</figcaption>
   </figure>
 
+  <h2 id="thinking">More thinking, more test bakes <span class="h-tag">{sweep.kitchens} public kitchens</span></h2>
+  <p class="note">
+    We gave the two cheapest models 0 to 16 test bakes at three levels of thinking ({sweep.episodes.toLocaleString("en-US")} episodes in all). The first bake is worth
+    the most. After it, extra bakes clearly help only a model that thinks more: from 1 to 16 bakes, high effort gains{" "}
+    {list(sweep.bake_gain.filter((r) => r.effort === "high").map((r) => `${signed(r.mean)} (${r.model})`))}, and low effort gains nothing clear.
+  </p>
+  <figure class="chart">
+    <div id="chart-sweep"></div>
+    <figcaption>Mean Bake Score by test bakes allowed, one line per thinking effort. Dashed line: spec-sheet plan on the same kitchens ({fmt(sweep.spec_sheet)}). The 95% intervals are about ±{Math.round(sweep.by_bakes.reduce((n, r) => n + (r.hi - r.lo) / 2, 0) / sweep.by_bakes.length)} points, so single points are rough. Not comparable with the leaderboard, where each kitchen sets its own number of bakes.</figcaption>
+  </figure>
+  <details class="sweep-table">
+    <summary>The numbers, with 95% intervals</summary>
+    <div class="sweep-wrap">
+      <table class="sweep">
+        <thead><tr><th>Model</th><th>Effort</th>{sweepBakes.map((b) => <th>{b} {b === 1 ? "bake" : "bakes"}</th>)}</tr></thead>
+        <tbody>
+          {sweepModels.flatMap((m) => ["low", "medium", "high"].map((e) => (
+            <tr><td>{m}</td><td>{e}</td>{sweepBakes.map((b) => { const r = sweep.by_bakes.find((r) => r.model === m && r.effort === e && r.x === b)!; return <td>{fmt(r.mean)}<small> {fmt(r.lo)} – {fmt(r.hi)}</small></td>; })}</tr>
+          )))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
   <h2>By task family <span class="h-tag">public set</span></h2>
   <figure class="chart">
     <div id="chart-family"></div>
@@ -360,6 +387,28 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
       marks: [
         Plot.tickX(diffSpec, { x: "x", y: "d", stroke: TOMATO, strokeWidth: 3 }),
         Plot.dot(diffPts, { x: "x", y: "d", fill: "model", stroke: BROWN, r: 7 }),
+      ],
+    }));
+
+    // Always raw scores: the sweep asks how a model's own score moves. Efforts are ordered, so one hue, light to dark.
+    const sw = data.sweep, efforts = ["low", "medium", "high"], swModels = [...new Set(sw.by_bakes.map((r) => r.model))];
+    const swFx = narrow() ? {} : { fx: "model" }, swFy = narrow() ? { fy: "model" } : {};
+    const swPanel = { ...swFx, ...swFy };
+    put("chart-sweep", Plot.plot({
+      width: width("chart-sweep"), height: H("chart-sweep", narrow() ? 520 : 340), marginTop: 34, marginLeft: 46, marginRight: 24, marginBottom: 40, style,
+      color: { domain: efforts, range: ["#c07f2c", "#9a4516", "#4a1c0f"], legend: true, tickFormat: (e: string) => `${e} effort` },
+      fx: { axis: null, domain: swModels, padding: 0.08 }, fy: { axis: null, domain: swModels, padding: 0.2 },
+      x: { type: "point", domain: [...new Set(sw.by_bakes.map((r) => r.x))], label: "Test bakes allowed →", labelOffset: 34, padding: 0.3 },
+      y: { domain: [0, 75], ticks: [0, 25, 50, 75], label: "↑ Bake Score", grid: true },
+      marks: [
+        Plot.ruleY([sw.spec_sheet], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
+        Plot.text([sw.spec_sheet], { y: (d) => d, frameAnchor: "left", dx: 4, dy: -8, textAnchor: "start", text: () => "spec sheet", fill: TOMATO }),
+        Plot.line(sw.by_bakes, { ...swPanel, x: "x", y: "mean", stroke: "effort", strokeWidth: 2.5 }),
+        Plot.dot(sw.by_bakes, {
+          ...swPanel, x: "x", y: "mean", fill: "effort", stroke: "#fbf4e4", strokeWidth: 2, r: 5.5, tip: true,
+          title: (d: any) => `${d.model}, ${d.effort} effort, ${d.x} ${d.x === 1 ? "bake" : "bakes"}\n${d.mean} (95% interval ${d.lo} to ${d.hi})`,
+        }),
+        Plot.text(swModels, { ...(narrow() ? { fy: (d: any) => d } : { fx: (d: any) => d }), text: (d) => d, frameAnchor: "top", dy: -14, fill: BROWN, fontWeight: 700 }),
       ],
     }));
 

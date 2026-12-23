@@ -104,6 +104,8 @@ def test_curves_recover_known_effects():
     assert gain["low to medium"] == pytest.approx(5) and gain["medium to high"] == pytest.approx(10)
     bakes = c[c.curve == "gain from bakes"].set_index("effort")["mean"]
     assert bakes["0 to 4"] == pytest.approx(8) and bakes["4 to 16"] == pytest.approx(24)
+    more = c[c.curve == "low to high effort"].set_index("effort")["mean"]
+    assert more["0 to 2 bakes"] == pytest.approx(15) and more["difference"] == pytest.approx(0)
     caps = c[(c.curve == "score by token cap") & (c.effort == "low")].set_index("x")["mean"]
     assert caps[30_000] == -100 and caps[50_000] == caps[3_000_000] > 0
     best = c[c.curve == "best of k"].set_index("x")["mean"]

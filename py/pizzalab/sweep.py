@@ -39,8 +39,8 @@ SPLIT = "dev"
 EFFORTS = ("low", "medium", "high")
 GRIDS = {"full": (0, 1, 2, 4, 8, 16), "small": (0, 4, 16)}
 N_GRID, N_BEST, K_MAX = 30, 10, 8
-# Cost of an episode relative to medium effort. A guess until measured: every run
-# so far used medium.
+# Cost of an episode relative to medium effort. Measured in the December 2026 sweep:
+# Claude Haiku 5.5 0.74 and 2.0, GPT-6 Luna 0.37 and 1.5. The higher pair is kept.
 EFFORT_FACTOR = {"low": 0.75, "medium": 1.0, "high": 2.0}
 
 
@@ -198,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
     print("Estimated cost of the sweep:")
     print(est.to_string(index=False, formatters={"usd": "${:.2f}".format}))
     print(f"  TOTAL {int(est.episodes.sum())} episodes, ${total:.2f}; stops at ${ceiling:.2f}")
-    print(f"  measured cost at medium effort; assumed factors: {EFFORT_FACTOR}")
+    print(f"  measured cost at medium effort; effort factors: {EFFORT_FACTOR}")
     if ceiling > max_usd():
         print(f"Refusing: the ceiling exceeds PIZZALAB_MAX_USD=${max_usd():.0f}", file=sys.stderr)
         return 2

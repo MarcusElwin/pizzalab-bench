@@ -239,7 +239,37 @@ def build() -> dict:
         "splits": splits(len(kept), rows),
         "harness": "Harbor",
         "runs": run_log(rows),
+        "sweep": sweep_curves(),
         **insights(audit, runs, rows, infeasible),
+    }
+
+
+def sweep_curves() -> dict:
+    """The test-time compute sweep: score by test bakes and thinking effort (D28)."""
+    runs = pd.read_parquet(RESULTS / "sweep_dev_scores.parquet")
+    c = pd.read_parquet(RESULTS / "sweep_dev_curves.parquet")
+    grid = runs[runs.experiment == "grid"]
+
+    def rows(curve: str) -> list[dict]:
+        return [
+            {
+                "model": NAMES[r.model],
+                "effort": r.effort,
+                "x": None if pd.isna(r.x) else int(r.x),
+                "mean": r1(r["mean"]),
+                "lo": r1(r.lo),
+                "hi": r1(r.hi),
+            }
+            for _, r in c[c.curve == curve].iterrows()
+        ]
+
+    return {
+        "kitchens": int(grid.instance_id.nunique()),
+        "episodes": int(len(runs)),
+        "spec_sheet": r1(grid.groupby("instance_id").spec_reference.first().mean()),
+        "by_bakes": rows("score by bakes"),
+        "effort_gain": rows("low to high effort"),
+        "bake_gain": rows("gain from 1 to 16 bakes"),
     }
 
 

@@ -74,6 +74,54 @@ all six score well above it, Opus by 43 points and Astra by 42, though Luna's ga
 Haiku's infeasible mean is negative because its plan for `dev-0098` was worse than
 the naive recipe (−69).
 
+## Does more thinking or more testing help? (23 December 2026)
+
+Claude Haiku 5.5 and GPT-6 Luna ran 30 public kitchens at low, medium and high reasoning
+effort with 0, 1, 2, 4, 8 and 16 test bakes, and 10 of those kitchens eight times
+over. All 1,240 episodes finished and submitted a plan, for $5.89.
+
+**The first test bake is worth about 20 points. After it, more bakes clearly help only
+when the model also thinks more.**
+
+Mean Bake Score. The spec-sheet plan scores 50.1 on these 30 kitchens. Each mean has a
+95% interval of about ±12.
+
+| Model | Effort | 0 bakes | 1 | 2 | 4 | 8 | 16 | From 1 to 16 bakes (95% interval) | $/episode |
+|---|---|---|---|---|---|---|---|---|---|
+| Haiku 5.5 | low | 15.5 | 43.1 | 45.2 | 49.4 | 49.7 | 51.1 | +8.0 (−3.6 to 18.7) | $0.0033 |
+| | medium | 19.2 | 38.5 | 38.7 | 47.2 | 46.6 | 48.0 | +9.5 (−4.9 to 24.4) | $0.0044 |
+| | high | 12.5 | 35.8 | 42.3 | 44.1 | 61.3 | 58.7 | **+22.8 (13.5 to 32.7)** | $0.0088 |
+| GPT-6 Luna | low | 10.1 | 35.5 | 36.9 | 33.4 | 41.3 | 32.5 | −3.0 (−13.6 to 8.2) | $0.0015 |
+| | medium | 16.8 | 36.3 | 34.4 | 36.8 | 41.8 | 50.0 | **+13.6 (2.0 to 24.9)** | $0.0041 |
+| | high | 19.0 | 32.4 | 34.3 | 44.7 | 42.7 | 51.2 | **+18.8 (4.6 to 32.6)** | $0.0062 |
+
+- **Thinking alone does little.** Averaged over all bake budgets, going from low to
+  medium changes the score by −2.6 (−7.0 to 1.7) for Haiku and +4.4 (−0.5 to 8.9) for Luna, and
+  from medium to high by +2.7 (−1.3 to 7.2) and +1.4 (−2.4 to 5.4).
+- **Thinking helps when there is data to think about.** With 8 or 16 bakes, high effort
+  beats low by 9.6 (0.9 to 19.1) for Haiku and 10.0 (4.1 to 15.9) for Luna. With 0
+  to 2 bakes there is no clear difference: −4.4 (−9.7 to 1.6) and +1.1 (−5.5 to 7.4). We split
+  the budgets this way after seeing the data, so treat it as a lead to confirm.
+- **At low effort the models don't use the bakes they get.** Of 16, Luna uses 3.4 on
+  average at low effort and 12.4 at high. Haiku uses 10.6 and 14.7.
+- **No setting clearly beats the spec sheet.** The closest is Haiku at high effort with 8 bakes,
+  +11.2 (−2.4 to 25.3).
+- **Trying again helps, if you can tell which attempt is best.** On 10 kitchens at medium effort,
+  the best of 8 attempts scores 65.5 against 37.9 for one (Haiku) and 54.5 against 36.5
+  (Luna). That is a ceiling, because the true score picks the winner.
+- **A tight token limit would hurt these models.** With 100k tokens per episode, counting the
+  history that is sent again on every call, unfinished episodes would cut Haiku at high effort from
+  42.5 to 5.5 and Luna from 37.4 to 19.0. Almost all of those have 8 or 16 bakes. At 1M nothing changes. This is computed from the same
+  episodes, for a model that isn't told about the limit.
+- **The JSON around command output did not distort this.** The [red team](redteam.md)
+  saw models misread it and lose a bake. Here the readings of 7 of 5,443 bakes never reached the
+  model, all of them Haiku's and none with a budget of 1 or 2.
+
+These are the two lowest-scoring models on the leaderboard, so stronger ones may respond
+differently. Don't compare these scores with the leaderboard: there each kitchen sets its
+own budget, usually 2 to 8 bakes. Data: `results/sweep_dev_scores.parquet` (episodes) and
+`results/sweep_dev_curves.parquet` (every curve with its interval). Method: D28.
+
 ## Headline (Inspect run, 19 December)
 
 | Plan | Bake Score | 95% interval | vs spec sheet | First bake | Rule breaks | Infeasible spotted | Bakes used | $/episode |

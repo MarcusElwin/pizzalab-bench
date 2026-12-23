@@ -70,6 +70,18 @@ def curves(df: pd.DataFrame) -> pd.DataFrame:
             pooled = sum(t[e][bakes] for e in efforts) / len(efforts)
             for b0, b1 in zip(bakes, bakes[1:], strict=False):
                 add(model, "gain from bakes", f"{b0} to {b1}", b1, pooled[b1] - pooled[b0])
+            # Does thinking help more when there are more results to think about? The split
+            # into few and many bakes was made after seeing the data (docs/results.md).
+            few, many = [b for b in bakes if b <= 2], [b for b in bakes if b >= 8]
+            if {"low", "high"} <= set(efforts) and few and many:
+                diff = t["high"][bakes] - t["low"][bakes]
+                at_few, at_many = diff[few].mean(axis=1), diff[many].mean(axis=1)
+                add(model, "low to high effort", "0 to 2 bakes", None, at_few)
+                add(model, "low to high effort", "8 or 16 bakes", None, at_many)
+                add(model, "low to high effort", "difference", None, at_many - at_few)
+            if {1, 16} <= set(bakes):
+                for e in efforts:
+                    add(model, "gain from 1 to 16 bakes", e, None, t[e][16] - t[e][1])
             for e in efforts:
                 ge = g[(g.effort == e) & g.instance_id.isin(t.index)]
                 for cap in TOKEN_CAPS:
