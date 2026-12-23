@@ -291,6 +291,16 @@ pub struct PublicInstance {
     pub service_time: u32,
 }
 
+impl PublicInstance {
+    /// This kitchen as an agent with another bake budget sees it.
+    pub fn with_bake_budget(&self, n: u32) -> Self {
+        let mut p = self.clone();
+        p.brief_md = brief::with_budget(&self.brief_md, self.bake_budget, n);
+        p.bake_budget = n;
+        p
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Instance {
     pub public: PublicInstance,

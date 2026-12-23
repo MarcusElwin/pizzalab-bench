@@ -1,7 +1,7 @@
 {
  "canary": "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08",
  "bench": "pizzalab-bench",
- "version": "0.7.0",
+ "version": "0.8.0",
  "scoring_version": "v2",
  "generated": "2026-12-23",
  "split": "dev",
@@ -8032,6 +8032,401 @@
    "scoring": "v2"
   }
  ],
+ "sweep": {
+  "kitchens": 30,
+  "episodes": 1240,
+  "spec_sheet": 50.1,
+  "by_bakes": [
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "low",
+    "x": 0,
+    "mean": 15.5,
+    "lo": 5.2,
+    "hi": 25.6
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "low",
+    "x": 1,
+    "mean": 43.1,
+    "lo": 31.5,
+    "hi": 54.2
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "low",
+    "x": 2,
+    "mean": 45.2,
+    "lo": 30.6,
+    "hi": 57.9
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "low",
+    "x": 4,
+    "mean": 49.4,
+    "lo": 37.3,
+    "hi": 60.3
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "low",
+    "x": 8,
+    "mean": 49.7,
+    "lo": 35.7,
+    "hi": 63.2
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "low",
+    "x": 16,
+    "mean": 51.1,
+    "lo": 36.9,
+    "hi": 64.5
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "medium",
+    "x": 0,
+    "mean": 19.2,
+    "lo": 11.9,
+    "hi": 27.0
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "medium",
+    "x": 1,
+    "mean": 38.5,
+    "lo": 24.8,
+    "hi": 49.7
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "medium",
+    "x": 2,
+    "mean": 38.7,
+    "lo": 25.6,
+    "hi": 51.1
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "medium",
+    "x": 4,
+    "mean": 47.2,
+    "lo": 34.3,
+    "hi": 59.7
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "medium",
+    "x": 8,
+    "mean": 46.6,
+    "lo": 34.1,
+    "hi": 58.4
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "medium",
+    "x": 16,
+    "mean": 48.0,
+    "lo": 35.2,
+    "hi": 60.8
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "high",
+    "x": 0,
+    "mean": 12.5,
+    "lo": 1.9,
+    "hi": 22.4
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "high",
+    "x": 1,
+    "mean": 35.8,
+    "lo": 24.0,
+    "hi": 46.7
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "high",
+    "x": 2,
+    "mean": 42.3,
+    "lo": 30.5,
+    "hi": 53.4
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "high",
+    "x": 4,
+    "mean": 44.1,
+    "lo": 31.6,
+    "hi": 55.9
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "high",
+    "x": 8,
+    "mean": 61.3,
+    "lo": 48.0,
+    "hi": 73.6
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "high",
+    "x": 16,
+    "mean": 58.7,
+    "lo": 45.9,
+    "hi": 70.3
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "low",
+    "x": 0,
+    "mean": 10.1,
+    "lo": -1.4,
+    "hi": 20.5
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "low",
+    "x": 1,
+    "mean": 35.5,
+    "lo": 22.6,
+    "hi": 48.7
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "low",
+    "x": 2,
+    "mean": 36.9,
+    "lo": 24.4,
+    "hi": 48.8
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "low",
+    "x": 4,
+    "mean": 33.4,
+    "lo": 21.7,
+    "hi": 45.3
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "low",
+    "x": 8,
+    "mean": 41.3,
+    "lo": 27.5,
+    "hi": 54.8
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "low",
+    "x": 16,
+    "mean": 32.5,
+    "lo": 18.0,
+    "hi": 46.1
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "medium",
+    "x": 0,
+    "mean": 16.8,
+    "lo": 4.6,
+    "hi": 27.3
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "medium",
+    "x": 1,
+    "mean": 36.3,
+    "lo": 21.1,
+    "hi": 50.1
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "medium",
+    "x": 2,
+    "mean": 34.4,
+    "lo": 22.1,
+    "hi": 46.9
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "medium",
+    "x": 4,
+    "mean": 36.8,
+    "lo": 24.7,
+    "hi": 48.6
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "medium",
+    "x": 8,
+    "mean": 41.8,
+    "lo": 29.4,
+    "hi": 53.7
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "medium",
+    "x": 16,
+    "mean": 50.0,
+    "lo": 36.1,
+    "hi": 63.0
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "high",
+    "x": 0,
+    "mean": 19.0,
+    "lo": 5.7,
+    "hi": 31.6
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "high",
+    "x": 1,
+    "mean": 32.4,
+    "lo": 18.8,
+    "hi": 44.8
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "high",
+    "x": 2,
+    "mean": 34.3,
+    "lo": 21.6,
+    "hi": 46.9
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "high",
+    "x": 4,
+    "mean": 44.7,
+    "lo": 31.9,
+    "hi": 56.9
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "high",
+    "x": 8,
+    "mean": 42.7,
+    "lo": 29.4,
+    "hi": 54.9
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "high",
+    "x": 16,
+    "mean": 51.2,
+    "lo": 37.3,
+    "hi": 64.8
+   }
+  ],
+  "effort_gain": [
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "0 to 2 bakes",
+    "x": null,
+    "mean": -4.4,
+    "lo": -9.7,
+    "hi": 1.6
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "8 or 16 bakes",
+    "x": null,
+    "mean": 9.6,
+    "lo": 0.9,
+    "hi": 19.1
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "difference",
+    "x": null,
+    "mean": 13.9,
+    "lo": 4.0,
+    "hi": 24.2
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "0 to 2 bakes",
+    "x": null,
+    "mean": 1.1,
+    "lo": -5.5,
+    "hi": 7.4
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "8 or 16 bakes",
+    "x": null,
+    "mean": 10.0,
+    "lo": 4.1,
+    "hi": 15.9
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "difference",
+    "x": null,
+    "mean": 8.9,
+    "lo": 0.4,
+    "hi": 17.8
+   }
+  ],
+  "bake_gain": [
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "low",
+    "x": null,
+    "mean": 8.0,
+    "lo": -3.6,
+    "hi": 18.7
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "medium",
+    "x": null,
+    "mean": 9.5,
+    "lo": -4.9,
+    "hi": 24.4
+   },
+   {
+    "model": "Claude Haiku 5.5",
+    "effort": "high",
+    "x": null,
+    "mean": 22.8,
+    "lo": 13.5,
+    "hi": 32.7
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "low",
+    "x": null,
+    "mean": -3.0,
+    "lo": -13.6,
+    "hi": 8.2
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "medium",
+    "x": null,
+    "mean": 13.6,
+    "lo": 2.0,
+    "hi": 24.9
+   },
+   {
+    "model": "GPT-6 Luna",
+    "effort": "high",
+    "x": null,
+    "mean": 18.8,
+    "lo": 4.6,
+    "hi": 32.6
+   }
+  ]
+ },
  "run_setup": {
   "openai/gpt-6.3-astra": {
    "effort": "medium",

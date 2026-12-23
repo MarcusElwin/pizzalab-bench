@@ -36,6 +36,17 @@ def test_site_audit_agrees_with_the_harbor_verifier():
     assert (both.score - both.bake_score).abs().max() < 1e-9
 
 
+def test_sweep_numbers_trace_to_the_episodes():
+    sweep = build()["sweep"]
+    d = pd.read_parquet(RESULTS / "sweep_dev_scores.parquet")
+    d = d[(d.experiment == "grid") & (d.model == "openai/gpt-6-luna")]
+    assert len(sweep["by_bakes"]) == 2 * 3 * 6
+    for r in sweep["by_bakes"]:
+        if r["model"] == "GPT-6 Luna":
+            cell = d[(d.effort == r["effort"]) & (d.bake_budget == r["x"])]
+            assert len(cell) == sweep["kitchens"] and r["mean"] == round(cell.bake_score.mean(), 1)
+
+
 def test_run_log_keeps_harnesses_apart():
     runs = {(r["run"], r["model"]): r for r in build()["runs"]}
     old = pd.read_parquet(RESULTS / INSPECT_AUDIT)

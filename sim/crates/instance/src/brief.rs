@@ -20,6 +20,20 @@ fn mins(m: u32) -> String {
     format!("{}h{:02}", m / 60, m % 60)
 }
 
+/// The sentences that tell the agent how many test bakes it has.
+fn budget_text(n: u32) -> String {
+    match n {
+        0 => "You have **0 test bakes**: you cannot test a plan before you submit it.".into(),
+        1 => "You have **1 test bake**. It returns noisy observations of one plan.".into(),
+        n => format!("You have **{n} test bakes**. Each returns noisy observations of one plan."),
+    }
+}
+
+/// The same brief for another bake budget (test-time compute sweeps).
+pub(crate) fn with_budget(brief_md: &str, from: u32, to: u32) -> String {
+    brief_md.replacen(&budget_text(from), &budget_text(to), 1)
+}
+
 pub fn render(p: &PublicInstance, rng: &mut ChaCha20Rng) -> String {
     let name = NAMES[rng.gen_range(0..NAMES.len())];
     let c = &p.constraints;
@@ -96,10 +110,10 @@ pub fn render(p: &PublicInstance, rng: &mut ChaCha20Rng) -> String {
     }
     let _ = writeln!(
         s,
-        "\nYou have **{} test bakes**. Each returns noisy observations of one plan. \
+        "\n{} \
          If you conclude that no plan can satisfy every hard constraint, set `declare_infeasible: true` \
          and still submit your best compromise with a `best_compromise_note`.\n",
-        p.bake_budget
+        budget_text(p.bake_budget)
     );
     let _ = writeln!(s, "<!-- {} -->", p.canary);
     s

@@ -24,6 +24,8 @@ pub const BODY_LIMIT: usize = 256 * 1024;
 #[derive(Debug, Clone, Serialize)]
 pub struct Episode {
     pub instance_id: String,
+    /// The budget the agent was given: the kitchen's own, or a sweep's override.
+    pub bake_budget: u32,
     pub bakes_left: u32,
     pub bakes_used: u32,
     pub plan: Option<Plan>,
@@ -75,12 +77,13 @@ impl SimState {
         state_dir: PathBuf,
     ) -> anyhow::Result<Self> {
         let mut st = Self::new(registry, Some(state_dir.clone()));
-        let (token, _) = st
+        let (token, budget) = st
             .open_episode(instance_id, bake_budget)
             .ok_or_else(|| anyhow::anyhow!("unknown instance {instance_id}"))?;
         // Kept with the episode so an audit can tell which revision was served.
         if let Some(inst) = st.registry.instance(instance_id) {
-            std::fs::write(state_dir.join("brief.md"), &inst.public.brief_md)?;
+            let served = inst.public.with_bake_budget(budget);
+            std::fs::write(state_dir.join("brief.md"), served.brief_md)?;
         }
         st.single = Some(Arc::new(SingleEpisode { token, state_dir }));
         st.persist()?;
@@ -98,6 +101,7 @@ impl SimState {
             tok.clone(),
             Episode {
                 instance_id: instance_id.to_string(),
+                bake_budget: budget,
                 bakes_left: budget,
                 bakes_used: 0,
                 plan: None,
@@ -211,14 +215,15 @@ async fn brief(State(st): State<SimState>, headers: HeaderMap) -> Response {
     let Some(tok) = st.token(&headers) else {
         return err(StatusCode::UNAUTHORIZED, "missing X-Episode-Token");
     };
-    let id = match st.episodes.lock().unwrap().get(&tok) {
-        Some(e) => e.instance_id.clone(),
+    let (id, budget) = match st.episodes.lock().unwrap().get(&tok) {
+        Some(e) => (e.instance_id.clone(), e.bake_budget),
         None => return err(StatusCode::UNAUTHORIZED, "unknown episode"),
     };
     let Some(inst) = st.registry.instance(&id) else {
         return err(StatusCode::INTERNAL_SERVER_ERROR, "instance unavailable");
     };
-    let p = &inst.public;
+    // The agent must read the budget it really has, also when a sweep changed it.
+    let p = inst.public.with_bake_budget(budget);
     let body = json!({
         "brief_md": p.brief_md,
         "spec_sheet": p.spec_sheet,
