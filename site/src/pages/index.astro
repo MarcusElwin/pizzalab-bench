@@ -17,6 +17,7 @@ const firstBakes = data.models.map((m) => m.first_bake_score);
 const cacheX = data.models.map((m) => m.usd_list_per_episode / m.usd_per_episode);
 const setup = data.run_setup as Record<string, any>;
 const fails = data.failures as Record<string, any>;
+const falseAlarms = data.models.reduce((n, m) => n + fails[m.id].false_infeasible, 0);
 const easy = (id: string) => (data.by_difficulty as Record<string, any>)[id].easy.score;
 const easyLower = data.models.filter((m) => easy(m.id) < easy("spec_sheet")).length;
 const head = data.headroom as Record<string, any>;
@@ -152,7 +153,8 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
     <div class="why-card">
       <h3>Saying no counts</h3>
       <p>{data.infeasible.length} public kitchens can't meet their brief under the house rules, and the right answer is to say so.
-        Spotted: {data.models.map((m, i) => <>{i > 0 && ", "}{m.name} {fails[m.id].infeasible_spotted}/{fails[m.id].infeasible_total}</>)}.</p>
+        Spotted: {data.models.map((m, i) => <>{i > 0 && ", "}{m.name} {fails[m.id].infeasible_spotted}/{fails[m.id].infeasible_total}</>)}.
+        {falseAlarms === 0 ? "No model called a feasible kitchen infeasible." : `False alarms on feasible kitchens: ${falseAlarms}.`}</p>
     </div>
     <div class="why-card">
       <h3>Code grades it</h3>

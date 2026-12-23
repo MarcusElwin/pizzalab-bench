@@ -286,3 +286,40 @@ fn reference_plans_score_exactly_0_and_100() {
         assert_eq!(gs.spec_reference, gn.spec_reference);
     }
 }
+
+#[test]
+fn a_preferment_cannot_replace_the_hidden_physics() {
+    // D27: no yeast plus an over-ripe preferment used to pin the fermentation at a
+    // chosen level in every kitchen. It must move with the hidden yeast vitality.
+    let mut inst = dev(1);
+    let mut p = naive_plan(&inst.public);
+    for pp in p.products.iter_mut() {
+        pp.formula.yeast.pct = 0.0;
+        pp.formula.preferment = Some(plan::Preferment {
+            kind: PrefermentType::Poolish,
+            flour_pct: 97.0,
+            hours: 24.0,
+            temp_c: 24.0,
+        });
+    }
+    let mut tau = |vitality: f64| {
+        inst.hidden.yeast_vitality = vitality;
+        simulate(&p, &inst, &ProcessDraw::nominal())[0].tau_end
+    };
+    let (weak, strong) = (tau(0.8), tau(1.2));
+    assert!((strong / weak - 1.5).abs() < 0.05, "{weak} vs {strong}");
+}
+
+#[test]
+fn no_submission_keeps_its_reference_line() {
+    // Otherwise the "vs spec sheet" average would skip exactly the episodes a
+    // model walked away from.
+    let inst = dev(1);
+    let seeds = [21, 22, 23, 24, 25];
+    let naive = naive_plan(&inst.public);
+    let a = anchors_with_spec(&inst, &naive, &naive, &seeds);
+    let g = grade(None, &inst, &seeds, &a, 3);
+    assert_eq!(g.bake_score, SCORE_FLOOR);
+    assert_eq!(g.lift_over_spec, g.spec_reference.map(|r| SCORE_FLOOR - r));
+    assert!(g.lift_over_spec.is_some());
+}

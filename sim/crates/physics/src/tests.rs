@@ -247,3 +247,15 @@ fn golden_reference_schedules() {
     }
     insta::assert_json_snapshot!("reference_schedules", out);
 }
+
+#[test]
+fn preferment_never_levels_off() {
+    // D27: a plateau here is a fermentation level that no hidden parameter moves.
+    let mut last = -1.0;
+    for i in 0..=400 {
+        let p = preferment_progress(1.0, i as f64 * 0.1);
+        assert!(p > last, "ripeness {}: {p} <= {last}", i as f64 * 0.1);
+        last = p;
+    }
+    assert_eq!(preferment_progress(1.0, f64::NAN), 0.0);
+}

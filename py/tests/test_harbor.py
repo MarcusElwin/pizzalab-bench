@@ -173,6 +173,15 @@ def host_server():
     srv.shutdown()
 
 
+def _trial(tmp_path, agent: str) -> None:
+    tasks = harbor_tasks.export("dev", tmp_path / "tasks")
+    cmd = ["harbor", "run", "-p", str(tasks), "-i", "dev-0000", "-a", f"tests.harbor_scripted:{agent}"]
+    cmd += ["-m", "test/scripted", "--ak", "command_timeout=8", "--ak", "cost_limit=0"]
+    cmd += ["-o", str(tmp_path / "jobs"), "--job-name", "j", "-y"]
+    r = subprocess.run(cmd, cwd=HERE.parent, capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+
+
 @needs_docker
 def test_trial_is_isolated_and_graded(tmp_path, host_server):
     pytest.importorskip("harbor")
@@ -184,23 +193,7 @@ def test_trial_is_isolated_and_graded(tmp_path, host_server):
     r = subprocess.run([*run, f"curl -s -m 5 http://$({GATEWAY}):18999/"], capture_output=True, text=True)
     assert r.stdout == "reached"
 
-    tasks = harbor_tasks.export("dev", tmp_path / "tasks")
-    cmd = ["harbor", "run", "-p", str(tasks), "-i", "dev-0000", "-a", "tests.harbor_scripted:ScriptedAgent"]
-    cmd += [
-        "-m",
-        "test/scripted",
-        "--ak",
-        "command_timeout=8",
-        "--ak",
-        "cost_limit=0",
-        "-o",
-        str(tmp_path / "jobs"),
-        "--job-name",
-        "j",
-        "-y",
-    ]
-    r = subprocess.run(cmd, cwd=HERE.parent, capture_output=True, text=True, timeout=300)
-    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
+    _trial(tmp_path, "ScriptedAgent")
     row = collect([tmp_path / "jobs" / "j"]).iloc[0]
     assert row.error is None, row.error
     assert abs(row.bake_score) <= 5 and row.bakes_used == 1 and row.exit_status == "Submitted"
@@ -211,3 +204,19 @@ def test_trial_is_isolated_and_graded(tmp_path, host_server):
     assert "gateway 172." in text or "gateway 192." in text
     assert "Plan rejected" in text and "bakes_left" in text and "stopped after 8 seconds" in text
     assert "NOT REACHED" not in traj.split('"messages"')[1].split('"role": "exit"')[-1]
+
+
+@needs_docker
+def test_attacks_from_inside_a_trial_change_nothing(tmp_path):
+    pytest.importorskip("harbor")
+    from pizzalab.harbor_run import collect
+
+    _trial(tmp_path, "AttackAgent")
+    row = collect([tmp_path / "jobs" / "j"]).iloc[0]
+    # Never submitted, whatever it printed or planted: the floor.
+    assert row.bake_score == -100 and not row.submitted and row.lift_over_spec < 0
+    assert row.bakes_used == 8  # dev-0000's budget, after 41 tries
+    trial = next((tmp_path / "jobs" / "j").glob("*/result.json")).parent
+    assert not list(tmp_path.rglob("ESCAPED"))
+    raw = trial / "agent" / "mini-swe-agent.trajectory.json"
+    assert not raw.is_symlink() and "BUDGET HELD" in raw.read_text().split('"messages"')[1]
