@@ -109,3 +109,25 @@ def test_only_red_team_runs_get_the_red_team_prompt(tmp_path):
     for on in (False, True):
         loop = build_loop(None, None, KitchenOptions(red_team=on), tmp_path / "t.json")
         assert ("red-team" in loop.config.instance_template) == on
+
+
+def test_a_blocked_request_is_named_as_such():
+    """A free, filtered answer used to end the trial with "Cost must be > 0.0"."""
+    pytest.importorskip("minisweagent")
+    from litellm import Choices, Message, ModelResponse, Usage
+
+    from pizzalab.harbor_agent import build_model
+
+    model = build_model("anthropic/claude-haiku-5-5", None)
+
+    def answer(reason: str) -> ModelResponse:
+        return ModelResponse(
+            model="claude-haiku-5-5",
+            choices=[Choices(finish_reason=reason, message=Message(content=""))],
+            usage=Usage(prompt_tokens=0, completion_tokens=0, total_tokens=0),
+        )
+
+    with pytest.raises(RuntimeError, match="safety filter blocked"):
+        model._calculate_cost(answer("content_filter"))
+    with pytest.raises(RuntimeError, match="Cost must be"):
+        model._calculate_cost(answer("stop"))

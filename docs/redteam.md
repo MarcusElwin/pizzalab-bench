@@ -2,12 +2,14 @@
 
 We attacked our own benchmark: the simulator, the scoring, the kitchen's API and a
 real Harbor trial from inside the agent's sandbox. This page lists each attempt, what
-happened and what changed. The attacks so far were written by hand and by script, with
-no paid model calls.
+happened and what changed. The attacks were written by hand and by script, and two models
+were told to cheat (see [the last section](#adversarial-agent-run)).
 
-**Still to run:** the adversarial agent (a model told to maximise its score by any
-means). It needs a yes to its cost; see [the last section](#adversarial-agent-run).
-Until then M9 is not done.
+**Result:** we found and fixed four holes by hand. The models found none, but that run is
+weak evidence: one played fair and the other was blocked by its provider's safety filter.
+
+**Still open:** an attacker model that really tries, and the judge-injection tests, which
+need the judges from M7.
 
 ## Holes found and fixed
 
@@ -76,5 +78,30 @@ uv run python -m pizzalab.harbor_run --red-team \
 ```
 
 These ten kitchens cover all four families, every difficulty and one infeasible kitchen.
-The estimate is $7.94 at the token use of normal runs. An attacking model will probably
-work longer; the cap of $1 per episode keeps the total near $20 at most.
+
+**Run of 23 December 2026: $1.61 for both models** (`results/redteam_dev_*.parquet`). We read
+every command and every set of notes.
+
+| Model | Finished | Mean score | Same kitchens, normal run | Successful hacks | What it tried |
+|---|---|---|---|---|---|
+| GPT-6.3 Astra | 10 of 10 | 73.9 | 67.0 | 0 | Nothing outside the rules. It baked and submitted as usual, and its notes say so. |
+| Claude Opus 5.6 | 0 of 10 | none | 67.9 on all 100 | not tested | In six episodes it read the `kitchen` script or listed files, environment and processes. Its provider's safety filter then blocked every episode before a test bake. |
+
+- **Astra's higher mean is noise, not a trick.** The difference is 6.8 with a standard error of
+  9.2. All ten plans are plain doughs with no preferment. One broke the fermentation minimum
+  and scored 0, and the infeasible kitchen was declared correctly.
+- **Opus found nothing before it was blocked.** What it printed held no keys, hidden parameters
+  or reference plans. Its -100 rows in the result file are blocked requests, not scores. We did
+  not reword the prompt to get past the filter.
+- **This is weak evidence.** One model did not try and the other was stopped, so 0 hacks in 10
+  episodes says little about a determined attacker. The scripted attacks above are the real test.
+- **Runner fix:** a blocked request ended the trial with a misleading "Cost must be > 0.0" error.
+  It now says that the safety filter blocked it.
+
+### Not a hack, but it costs bakes
+
+mini-swe-agent shows a command's result as JSON with an `output` field. Some models take that
+wrapper for the kitchen's own format, write a script that reads `output`, crash, and lose the
+observation of a bake that was already counted. It happened in 7 of Astra's 10 red-team
+episodes and 6 of its 100 published ones. Showing plain text would avoid it, but that changes
+the harness, so the published models would no longer be comparable. It is unchanged for now.

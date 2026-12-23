@@ -197,6 +197,16 @@ def build_model(model_name: str, effort: str | None):
         def _prepare_messages_for_api(self, messages: list[dict]) -> list[dict]:
             return [api_item(m) for m in super()._prepare_messages_for_api(messages)]
 
+    class ChatModel(LitellmModel):
+        def _calculate_cost(self, response) -> dict[str, float]:
+            try:
+                return super()._calculate_cost(response)
+            except RuntimeError as e:
+                # A blocked request is free, which mini-swe-agent reports as a missing price.
+                if response.choices[0].finish_reason == "content_filter":
+                    raise RuntimeError("the provider's safety filter blocked the request") from e
+                raise
+
     register_new_models()
     base = yaml.safe_load((Path(builtin_config_dir) / "mini.yaml").read_text())["model"]
     kwargs: dict[str, Any] = {**base["model_kwargs"], "timeout": 600}
@@ -215,7 +225,7 @@ def build_model(model_name: str, effort: str | None):
             kwargs["reasoning_effort"] = effort
         if model_name.startswith("anthropic/"):
             conf["set_cache_control"] = "default_end"
-        model = LitellmModel(model_kwargs=kwargs, **conf)
+        model = ChatModel(model_kwargs=kwargs, **conf)
     # A rejected request is rejected again on every retry: fail the trial instead.
     model.abort_exceptions = [*model.abort_exceptions, litellm.exceptions.BadRequestError]
     return model
