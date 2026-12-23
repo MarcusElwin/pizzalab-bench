@@ -256,7 +256,7 @@ Publish the 100 public kitchens (`dev`) as a dataset on Marcus's Hugging Face pa
 - **Dataset page:** reuse the data card and citation from the website's Method page and the text of `LICENSE-DATA.md`. License: CC BY 4.0 for the kitchens; the code stays MIT on GitHub. State the canary, that the physics is invented, and that the data is not for training.
 - **Versioning:** tag each upload with the version in `py/pyproject.toml`, and upload again when `data/dev` changes.
 - **Needed from Marcus:**
-  - His Hugging Face username, and the dataset name (suggested: `pizzalab-bench`).
+  - The Hugging Face username, and the dataset name (suggested: `pizzalab-bench`).
   - A Hugging Face write token, set as the environment variable `HF_TOKEN` where the upload runs. Never put it in chat, git or a log.
   - Whether the GitHub repo goes public first. It is private today, so links to the code from the dataset page would not open for anyone else.
   - A yes on the finished page before the dataset becomes public.

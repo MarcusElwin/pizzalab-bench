@@ -36,6 +36,9 @@ pub const BAKE_SECONDS: Range = Range::new(10.0, 1200.0);
 /// Longest schedule accepted, in minutes (one week).
 pub const MAX_SCHEDULE_MIN: f64 = 10_080.0;
 pub const PREFERMENT_FLOUR_PCT: Range = Range::new(0.0, 100.0);
+/// Fermentation progress per unit of flour share and ripeness. It must not level
+/// off within reach: a plateau is a head start that no hidden parameter moves.
+pub const PREFERMENT_LEAVENING: f64 = 0.5; // TUNABLE
 pub const PREFERMENT_HOURS: Range = Range::new(0.0, 72.0);
 pub const PROTEIN_PCT: Range = Range::new(7.0, 16.0);
 

@@ -44,3 +44,9 @@ Choices made where PLAN.md left room. Safer option for §1.2–§1.7 chosen when
   - *The results stay.* `results/dev_*.parquet`, `smoke_*.parquet` and `trace_audit.parquet` remain, and the Runs page lists them as history under their harness. The `.eval` transcripts can only be re-graded with the old code.
   - *The compose stack and the local stack stay.* CI uses the first to prove the network isolation, and the end-to-end tests use the second to check the HTTP API and `/grade`.
   - *The cost estimate uses the Harbor runs' tokens*, not the five-kitchen Inspect smoke run.
+- **D27. Red-team fixes (Dec 2026).** What `docs/redteam.md` changed, and why this way:
+  - *Preferments don't saturate.* Their contribution to fermentation was capped at a ripeness of 2, a level no hidden parameter moved. It is now proportional to ripeness. A decay past the peak was tried first and was worse: a strong yeast then weakened the preferment while it sped up the dough, the two errors cancelled, and plans without test bakes still beat the spec sheet by up to 15 points. The reference plans use no preferment (D8), so every kitchen's 0 and 100 are unchanged.
+  - *Test bakes end within the service window.* Other house rules still don't apply to test bakes, because trying a forbidden temperature is a fair experiment.
+  - *The task text is unchanged*, so that new runs stay comparable with the published ones. An agent that hits the new limit gets an error that explains it and keeps its bake.
+  - *The published results are not re-graded.* One of 600 scores would move, by 0.2 points.
+  - *Missing submissions count* at the floor (D7) in the audit too.

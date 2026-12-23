@@ -287,6 +287,32 @@ pub fn validate(plan: &Plan, inst: &PublicInstance) -> Result<(), Vec<String>> {
     }
 }
 
+/// A test bake follows the dough no further than its service window. A longer
+/// schedule would show the whole life of the dough, over-proofing included, in
+/// one bake, and so replace many bakes of the budget (D27).
+pub fn check_test_bake(plan: &Plan, inst: &PublicInstance) -> Result<(), Vec<String>> {
+    let tol = inst.constraints.service_tolerance_min as f64;
+    let mut e = Vec::new();
+    for p in &plan.products {
+        let Some(product) = inst.products.iter().find(|x| x.product_id == p.product_id) else {
+            continue;
+        };
+        let latest = product.service_time as f64 + tol;
+        let end = p.schedule.last().map(|s| s.end).unwrap_or(0.0);
+        if end > latest + 1e-9 {
+            e.push(format!(
+                "{}: a test bake must end by {latest} min (service time plus tolerance), got {end}",
+                p.product_id
+            ));
+        }
+    }
+    if e.is_empty() {
+        Ok(())
+    } else {
+        Err(e)
+    }
+}
+
 /// Parse a plan from JSON text, mapping every failure to a list of messages.
 pub fn parse(json: &serde_json::Value) -> Result<Plan, Vec<String>> {
     serde_json::from_value::<Plan>(json.clone()).map_err(|err| vec![format!("schema: {err}")])

@@ -263,7 +263,9 @@ async fn test_bake(
     let Some(inst) = st.registry.instance(&id) else {
         return err(StatusCode::INTERNAL_SERVER_ERROR, "instance unavailable");
     };
-    let plan = match parse_and_validate(&val, &inst) {
+    let checked = parse_and_validate(&val, &inst)
+        .and_then(|p| plan::check_test_bake(&p, &inst.public).map(|_| p));
+    let plan = match checked {
         Ok(p) => p,
         Err(e) => {
             st.log(

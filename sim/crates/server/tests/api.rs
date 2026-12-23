@@ -170,6 +170,31 @@ async fn rejected_plan_does_not_use_a_bake() {
 }
 
 #[tokio::test]
+async fn a_test_bake_cannot_run_past_the_service_window() {
+    // D27: a week-long test bake showed the dough's whole life for one bake.
+    let st = state();
+    let (id, plan) = instance_with_budget(6);
+    let tok = new_episode(&st, &id).await;
+    let agent = agent_router(st);
+    let last = plan["products"][0]["schedule"].as_array().unwrap().len() - 1;
+    let end = plan["products"][0]["schedule"][last]["end"]
+        .as_f64()
+        .unwrap();
+    for (extra, want) in [
+        (16.0, StatusCode::UNPROCESSABLE_ENTITY),
+        (15.0, StatusCode::OK),
+    ] {
+        let mut p = plan.clone();
+        p["products"][0]["schedule"][last]["end"] = json!(end + extra);
+        let (s, v) = call(&agent, "POST", "/test_bake", Some(&tok), Some(p)).await;
+        assert_eq!(s, want, "{v}");
+        if s == StatusCode::OK {
+            assert_eq!(v["bakes_left"], json!(5), "a rejected plan used a bake");
+        }
+    }
+}
+
+#[tokio::test]
 async fn submit_returns_only_received_and_locks() {
     let st = state();
     let (id, plan) = instance_with_budget(6);

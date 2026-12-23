@@ -190,5 +190,5 @@ results now appear only in the site's run list.
 ## Not built yet
 
 LLM judges and the probing monitor (M7), leaderboard runs and compute sweeps
-(M8), red team (M9), and run-replay pages on the site. See
+(M8), the rest of the [red team](redteam.md) (M9), and run-replay pages on the site. See
 [status.md](status.md).
