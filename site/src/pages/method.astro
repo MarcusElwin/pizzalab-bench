@@ -45,7 +45,7 @@ const bibtex = `@misc{pizzalab-bench,
   <dl class="defs">
     <dt>Agent</dt><dd>One <code>bash</code> tool. The loop runs outside the sandbox, so the model's API key never enters it.</dd>
     <dt>Sandbox</dt><dd>Three containers per episode: the agent's shell, the simulator and a separate grader. The shell has no internet access.</dd>
-    <dt>Limits</dt><dd>80 model calls and 1M tokens per episode, at medium reasoning effort. A dollar limit of $0.10 (Haiku, Luna) or $1.00 (Sonnet, Sol, Opus) never stopped an episode. One run per kitchen.</dd>
+    <dt>Limits</dt><dd>80 model calls and 1M tokens per episode, at medium reasoning effort. A dollar limit of $0.10 (Haiku, Luna) or $1.00 (the other models) never stopped an episode. One run per kitchen.</dd>
     <dt>Earlier runs</dt><dd>The runs of 19 December used Inspect with three kitchen tools and no shell. They are on the <a href="/runs/">Runs page</a>, and their scores are not comparable.</dd>
   </dl>
 

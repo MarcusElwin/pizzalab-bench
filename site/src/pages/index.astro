@@ -231,7 +231,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
   import data from "../data/leaderboard.json";
 
   const BROWN = "#3a2316", TOMATO = "#c3361c", MUSTARD = "#e2a12b", CREAM = "#f4e8cf";
-  const colors: Record<string, string> = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD, "Claude Sonnet 5.6": "#5f8f2f", "GPT-6.2 Sol": "#1f86b5", "Claude Opus 5.6": "#6a3d9a" };
+  const colors: Record<string, string> = { "Claude Haiku 5.5": BROWN, "GPT-6 Luna": MUSTARD, "Claude Sonnet 5.6": "#5f8f2f", "GPT-6.2 Sol": "#1f86b5", "Claude Opus 5.6": "#6a3d9a", "GPT-6.3 Astra": "#5fc9c0" };
   const shown = data.models.map((m) => m.name);
   const color = { domain: shown, range: shown.map((n) => colors[n]), legend: true };
   const spec = data.references.find((r) => r.id === "spec_sheet")!;
@@ -271,7 +271,7 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
         const out = Math.max(0, 50 - left) + Math.max(0, left + w - f.right) + Math.max(0, -top);
         // A label right over or under another dot reads as that dot's.
         const wrong = models.filter((o) => o !== m && f.x(o) > left && f.x(o) < left + w && Math.abs(f.y(f.v(o)) - top - h / 2) < 60).length;
-        return { dx: dx as number, dy: dy as number, anchor: anchor as "start" | "middle" | "end", box, cost: taken.reduce((n, b) => n + overlap(box, b), 0) + 30 * out + 300 * wrong };
+        return { dx: dx as number, dy: dy as number, anchor: anchor as "start" | "middle" | "end", box, cost: taken.reduce((n, b) => n + overlap(box, b), 0) + 30 * out + 300 * wrong + Math.abs(dy as number) };
       });
       const best = spots.reduce((a, b) => (b.cost < a.cost ? b : a));
       taken.push(best.box);
@@ -325,13 +325,16 @@ const pct = (v: number) => `${Math.max(0, Math.min(100, (v / scaleMax) * 100))}%
       v, lo, hi, line: specLine, right: pw - pr,
       text: (m) => `${m.name} ${fmt(v(m))}\n${Math.round((m.tokens_in + m.tokens_out) / 1000)}k tokens/ep`,
     });
+    const usdTicks = (narrow() ? [0.005, 0.02, 0.1, 0.5] : [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1]).filter((t) => t >= xDomain[0] && t <= xDomain[1]);
     put("chart-pareto", Plot.plot({
       width: pw, height: ph, marginLeft: 50, marginRight: pr, marginBottom: 40, style,
       // On a phone the names don't fit beside the dots, so a legend names them.
       ...(narrow() ? { color } : {}),
-      x: { type: "log", domain: xDomain, ticks: [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 1].filter((t) => t >= Math.min(...xs) / 2.5 && t <= Math.max(...xs) * 2.5), label: "$ paid per episode (log) →", labelOffset: 34, grid: true, tickFormat: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}` },
+      x: { type: "log", domain: xDomain, label: "$ paid per episode (log) →", labelOffset: 34, grid: true, ticks: usdTicks },
       y: { domain: yDomain, label: raw ? "↑ Bake Score" : "↑ Points vs spec sheet", grid: true },
       marks: [
+        // `text` instead of tickFormat: on a wide log scale D3 drops some formatted labels.
+        Plot.axisX(usdTicks, { text: (d: number) => `$${d < 0.01 ? d.toFixed(3) : d.toFixed(2)}`, label: "$ paid per episode (log) →", labelOffset: 34 }),
         Plot.ruleY([specLine], { stroke: TOMATO, strokeWidth: 2, strokeDasharray: "6,4" }),
         Plot.text([specLine], { y: (d) => d, frameAnchor: narrow() ? "middle" : "right", dx: narrow() ? 0 : 6, dy: -8, textAnchor: narrow() ? "middle" : "start", text: () => "spec sheet", fill: TOMATO }),
         Plot.line(frontier, { x: "usd_per_episode", y: v, curve: "step-after", stroke: BROWN, strokeWidth: 2 }),
