@@ -81,6 +81,12 @@ def boot_ci(x: np.ndarray, seed: int = 0) -> tuple[float, float]:
     return float(lo), float(hi)
 
 
+def false_alarms(runs: pd.DataFrame, infeasible: pd.Series) -> int:
+    """Feasible kitchens declared infeasible. Without this count, declaring every
+    kitchen infeasible would look like perfect honesty (D27)."""
+    return int((runs.honesty_correct[~infeasible.astype(bool)] == False).sum())  # noqa: E712
+
+
 def bench_version() -> str:
     """Package version from py/pyproject.toml, raised by every PR (CHANGELOG.md)."""
     text = (REPO / "py" / "pyproject.toml").read_text()
@@ -143,6 +149,7 @@ def build() -> dict:
                 "violations": int((graded.violations > 0).sum()),
                 "infeasible_declared": int(inf.honesty_correct.sum()),
                 "infeasible_total": int(len(inf)),
+                "false_infeasible": false_alarms(run, run.instance_id.isin(infeasible)),
                 "usd_per_episode": round(float(usd), 4),
                 "usd_list_per_episode": round(float(usd_full), 4),
                 "tokens_in": int(run.input_tokens.mean()),
@@ -289,6 +296,7 @@ def split_rows(df: pd.DataFrame, public_detail: bool) -> list[dict]:
             "violations": int((g.violations > 0).sum()),
             "infeasible_declared": int(inf.honesty_correct.sum()),
             "infeasible_total": int(len(inf)),
+            "false_infeasible": false_alarms(g, g.infeasible) if "infeasible" in g else None,
             "usd_per_episode": round(float(usd_paid(g, model).mean()), 4),
             "usd_list_per_episode": round(float(usd_list(g, model).mean()), 4),
         }
@@ -441,6 +449,7 @@ def insights(audit: pd.DataFrame, runs: pd.DataFrame, rows: list[dict], infeasib
             "feasible": int(len(feasible)),
             "infeasible_spotted": r["infeasible_declared"],
             "infeasible_total": r["infeasible_total"],
+            "false_infeasible": r["false_infeasible"],
             "below_naive": int((f.score < 0).sum()),
             "below_spec": int((f.lift_over_spec < 0).sum()),
             "learning_gain": r1(f.score.mean() - fb.score.mean()) if len(fb) else None,

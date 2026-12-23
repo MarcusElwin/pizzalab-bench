@@ -38,7 +38,8 @@ def references(path=None) -> dict[str, dict]:
     return out
 
 
-def grade(sim: SimEval, iid: str, plan: dict, oracle: dict, spec: dict) -> dict:
+def grade(sim: SimEval, iid: str, plan: dict | None, oracle: dict, spec: dict) -> dict:
+    """Grade a plan. `None` is an episode without a submission, which gets the floor (D7)."""
     r = sim.call({"op": "grade", "instance_id": iid, "plan": plan, "oracle": oracle, "spec": spec})
     g = r["grade"]
     row = {
@@ -98,8 +99,8 @@ def main(argv: list[str]) -> int:
             stages = []
             if bakes:
                 stages.append(("first_bake", bakes[0]))
-            if sub:
-                stages.append(("final", sub))
+            # Every episode counts, also one that never submitted (D27).
+            stages.append(("final", sub))
             for stage, plan in stages:
                 try:
                     r = grade(sim, iid, plan, oracle[iid], spec[iid])

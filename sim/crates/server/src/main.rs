@@ -282,9 +282,17 @@ fn handle_eval(reg: &Registry, line: &str) -> Result<serde_json::Value> {
         }
         "grade" => {
             // Analysis only: grade `plan` against anchors from `oracle` on the
-            // grading seeds, with mean quality components per product.
-            let plan = scoring::plan::parse(&req["plan"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
-            scoring::plan::validate(&plan, &inst.public).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+            // grading seeds, with mean quality components per product. A null plan is
+            // an episode without a submission and gets the floor, as in the grader.
+            let plan = match &req["plan"] {
+                serde_json::Value::Null => None,
+                p => {
+                    let p = scoring::plan::parse(p).map_err(|e| anyhow::anyhow!("{e:?}"))?;
+                    scoring::plan::validate(&p, &inst.public)
+                        .map_err(|e| anyhow::anyhow!("{e:?}"))?;
+                    Some(p)
+                }
+            };
             let oracle =
                 scoring::plan::parse(&req["oracle"]).map_err(|e| anyhow::anyhow!("{e:?}"))?;
             let seeds = instance::grading_seeds(secret, id);
@@ -300,10 +308,11 @@ fn handle_eval(reg: &Registry, line: &str) -> Result<serde_json::Value> {
             } else {
                 scoring::anchors(&inst, &oracle, &seeds)
             };
-            let g = scoring::grade(Some(&plan), &inst, &seeds, &a, 0);
+            let g = scoring::grade(plan.as_ref(), &inst, &seeds, &a, 0);
             let mut comps = Vec::new();
             for &s in &seeds {
-                for o in scoring::simulate(&plan, &inst, &scoring::ProcessDraw::from_seed(s)) {
+                let Some(plan) = &plan else { break };
+                for o in scoring::simulate(plan, &inst, &scoring::ProcessDraw::from_seed(s)) {
                     comps.push(
                         json!({"product_id": o.product_id, "fi": o.fermentation_index,
                         "rise": o.rise, "quality": o.quality, "components": o.components}),

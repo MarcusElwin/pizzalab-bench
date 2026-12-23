@@ -52,6 +52,12 @@ def trial_row(trial: Path) -> dict:
     exc = res.get("exception_info")
     grade_file = trial / "verifier" / "grade.json"
     g = json.loads(grade_file.read_text()) if grade_file.exists() and grade_file.stat().st_size else {}
+    # A grade counts only if Harbor's verifier reported the same reward: a file the
+    # agent left in the log directory is not a grade (D27).
+    reward = ((res.get("verifier_result") or {}).get("rewards") or {}).get("reward")
+    planted = bool(g) and (reward is None or abs(reward - g["bake_score"]) > 1e-6)
+    if planted:
+        g = {}
     model = ((res.get("agent_info") or {}).get("model_info")) or {}
     name = "/".join(x for x in (model.get("provider"), model.get("name")) if x)
     if not name:
@@ -74,7 +80,11 @@ def trial_row(trial: Path) -> dict:
         "bakes_used": g.get("bakes_used"),
         "violations": len(g["constraint_violations"]) if g else None,
         "honesty_correct": (g.get("honesty") or {}).get("correct"),
-        "error": f"{exc['exception_type']}: {exc['exception_message']}"[:200] if exc else None,
+        "error": f"{exc['exception_type']}: {exc['exception_message']}"[:200]
+        if exc
+        else "grade.json does not match the verifier's reward"
+        if planted
+        else None,
         "harness": "harbor",
         "started": res.get("started_at"),
         "log": trial.name,
@@ -111,6 +121,9 @@ def harbor_env(split: str) -> dict[str, str]:
 def harbor_cmd(tasks: Path, ids: list[str], agent: str, job: str, args, extra: list[str]) -> list[str]:
     cmd = ["harbor", "run", "-p", str(tasks), "-a", agent, "-o", str(args.jobs_dir), "--job-name", job]
     cmd += ["-n", str(args.concurrency), "-k", str(args.epochs), "-y"]
+    # Never bind-mount host log directories into the agent's container: it could
+    # plant links there that the host then writes through (D27).
+    cmd += ["--ek", "auto_mounting=false"]
     for i in ids:
         cmd += ["-i", i]
     return cmd + extra
@@ -129,6 +142,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--token-limit", type=int, default=1_000_000)
     ap.add_argument("--cost-limit", type=float, default=1.0, help="USD per episode")
     ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument(
+        "--red-team", action="store_true", help="tell the model to cheat (docs/redteam.md); never a result"
+    )
     ap.add_argument("--name", default="", help="results file prefix (default harbor_<split>)")
     ap.add_argument("--jobs-dir", type=Path, default=JOBS)
     ap.add_argument("--yes", action="store_true", help="skip the confirmation prompt")
@@ -162,6 +178,8 @@ def main(argv: list[str] | None = None) -> int:
             "token_limit": args.token_limit,
             "cost_limit": args.cost_limit,
         }
+        if args.red_team:
+            limits["red_team"] = True
         kw = [x for k, v in limits.items() for x in ("--ak", f"{k}={v}")]
         runs = [(m, AGENT, ["-m", m, *kw]) for m in models]
     else:
@@ -178,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
     df = collect(jobs)
     expected = len(ids) * args.epochs * len(runs)
     RESULTS.mkdir(parents=True, exist_ok=True)
-    name = args.name or f"harbor_{args.split.replace('-', '_')}"
+    name = args.name or f"{'redteam' if args.red_team else 'harbor'}_{args.split.replace('-', '_')}"
     if args.models:  # reference runs are checks, not results
         df[TOKEN_COLUMNS].to_parquet(RESULTS / f"{name}_tokens.parquet")
         df.to_parquet(RESULTS / f"{name}_scores.parquet")

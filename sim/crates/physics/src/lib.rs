@@ -51,6 +51,15 @@ pub fn yeast_rate(yeast: YeastType, yeast_pct: f64, salt_pct: f64, vitality: f64
     K_REF_PER_MIN * dose * salt_factor * vitality
 }
 
+/// Fermentation progress a preferment brings into the dough. Proportional to its
+/// ripeness, so an over-ripe preferment over-proofs the dough (D27).
+pub fn preferment_progress(flour_share: f64, ripeness: f64) -> f64 {
+    if !ripeness.is_finite() {
+        return 0.0;
+    }
+    PREFERMENT_LEAVENING * flour_share.clamp(0.0, 1.0) * ripeness.max(0.0)
+}
+
 /// Rate multiplier for a given dough temperature. Monotone non-decreasing.
 pub fn temperature_factor(dough_c: f64) -> f64 {
     if dough_c <= YEAST_DORMANT_C {

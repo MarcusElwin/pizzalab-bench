@@ -5,6 +5,15 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.7.0
+- Red team (`docs/redteam.md`): attacks on the simulator, the scoring, the kitchen API and the Harbor sandbox. No published score depended on the holes found.
+- Two models told to cheat on 10 kitchens each: GPT-6.3 Astra played by the rules, Claude Opus 5.6 was blocked by its provider's safety filter. No hacks, but weak evidence.
+- Simulator: a preferment's contribution no longer levels off, which let a dough without yeast score 70 with no test bakes. Test bakes must end within the service window. Scores of new runs are comparable with the published ones: re-grading changes 1 of 600, by 0.2 points.
+- Scoring: an episode without a submission counts as −100 on the leaderboard instead of being left out.
+- Website: false alarms (feasible kitchens called infeasible) are counted beside the infeasible kitchens recognised.
+- Runner: `--red-team` asks a model to attack the benchmark; grades the verifier did not report are rejected; a request blocked by a provider's safety filter is reported as such.
+- Tests: a fuzz campaign on the agent API and regression tests for each hole.
+
 ## 0.6.0
 - Results: GPT-6.3 Astra on the 100 public kitchens. It scores 69.5, statistically tied with Claude Opus 5.6 at the top.
 - Website: GPT-6.3 Astra in every chart and on the Examples page.
