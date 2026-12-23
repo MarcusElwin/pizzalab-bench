@@ -46,6 +46,7 @@ NAMES = {
     "anthropic/claude-sonnet-5-6": "Claude Sonnet 5.6",
     "anthropic/claude-opus-5-6": "Claude Opus 5.6",
     "openai/gpt-6.2-sol": "GPT-6.2 Sol",
+    "openai/gpt-6.3-astra": "GPT-6.3 Astra",
 }
 CANARY = "PIZZALAB-CANARY-4a719848-d7d1-4eff-9f49-e9f2ebc69b08"
 BOOT = 10_000
@@ -394,6 +395,7 @@ USD_CAP = {
     "anthropic/claude-sonnet-5-6": 1.00,
     "anthropic/claude-opus-5-6": 1.00,
     "openai/gpt-6.2-sol": 1.00,
+    "openai/gpt-6.3-astra": 1.00,
 }
 DIFFICULTY_ORDER = ["easy", "medium", "hard", "infeasible"]
 

@@ -200,7 +200,7 @@ body:not([data-cols="all"]) .board .more { display: none; }
 .board tr.ref .bar { height: 6px; }
 
 /* failure cards */
-.fail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 16px; }
+.fail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 16px; }
 .fail-card { border: 2px solid var(--brown); border-radius: 14px; padding: 12px 16px; background: #fbf4e4; }
 .fail-card h3 { margin: 0 0 8px; }
 .fail-card dl { display: grid; grid-template-columns: 64px 1fr; gap: 6px 10px; margin: 0; }
