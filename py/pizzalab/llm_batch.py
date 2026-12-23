@@ -37,8 +37,8 @@ class Request:
         return hashlib.sha256(text.encode()).hexdigest()[:40]
 
     def tokens(self) -> int:
-        """Rough and on the high side; the bill uses the vendor's own count."""
-        return (len(self.system) + len(self.user) + len(self.schema)) // 3
+        """Two characters a token: Claude's token counter gives that for these number-heavy logs."""
+        return (len(self.system) + len(self.user) + len(self.schema)) // 2
 
 
 def api_key(vendor: str) -> str | None:
