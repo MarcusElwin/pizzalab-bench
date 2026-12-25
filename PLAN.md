@@ -258,7 +258,6 @@ Publish the 100 public kitchens (`dev`) as a dataset on Marcus's Hugging Face pa
 - **Needed from Marcus:**
   - The Hugging Face username, and the dataset name (suggested: `pizzalab-bench`).
   - A Hugging Face write token, set as the environment variable `HF_TOKEN` where the upload runs. Never put it in chat, git or a log.
-  - Whether the GitHub repo goes public first. It is private today, so links to the code from the dataset page would not open for anyone else.
   - A yes on the finished page before the dataset becomes public.
 - **Done when:**
   - A test proves that the export holds exactly the 100 `dev` kitchens, each with the canary, and no hold-out content.
