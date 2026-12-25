@@ -12,6 +12,9 @@ The website shows this version.
 - Calibration: 60 test notes, a scoring page for the phone, and a report on how far the judges agree with a person, whether length pays and whether notes can talk the judges up. An AI has labelled all 60 to find disputes; its labels are kept apart from the person's scores (5 notes so far).
 - Data: `results/harbor_dev_notes.parquet` holds the notes, plans and test bakes of the 600 published episodes.
 
+## 0.8.1
+- Docs: the README and status page link the live website, https://www.pizzalab-bench.app, instead of saying it is not deployed.
+
 ## 0.8.0
 - Results: Claude Haiku 5.5 and GPT-6 Luna at three thinking efforts and 0 to 16 test bakes on 30 public kitchens, plus eight attempts each on 10 of them (1,240 episodes). The first test bake is worth about 20 points. After it, more bakes clearly help only when the model also thinks more. See `docs/results.md`.
 - Website: a chart and table of score by thinking effort and test bakes.

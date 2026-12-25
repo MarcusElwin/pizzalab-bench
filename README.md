@@ -1,5 +1,7 @@
 # Pizza Lab
 
+**Live leaderboard: [www.pizzalab-bench.app](https://www.pizzalab-bench.app)**
+
 A benchmark for LLM agents. Each task is a fictional pizzeria with **hidden
 physics** (flour, yeast, fridge and oven parameters). The agent reads a brief
 and a spec sheet that may be wrong, spends a small budget of **test bakes**
@@ -96,7 +98,8 @@ npm run data      # results/*.parquet -> site/src/data/leaderboard.json
 npm run build     # -> site/dist/, plain static files
 ```
 
-To host it on Vercel, import this repository and set Root Directory to `site`.
+The live site, [www.pizzalab-bench.app](https://www.pizzalab-bench.app), runs on
+Vercel. To host your own copy, import this repository and set Root Directory to `site`.
 The build uses the committed `leaderboard.json`, so Vercel needs no Python, Rust
 or API keys. After new results, run `npm run data` locally and commit the file.
 
@@ -117,8 +120,8 @@ site/      Astro static site, built from results/*.parquet
 ## Status
 
 v0.1 is in progress. The simulator, dev split, oracle and harness work (M0–M4
-and most of M5–M6), and a first version of the site is built but not deployed
-(M10). Judges (M7) are not started, the test-time compute sweep (M8) has [run on two small models](docs/results.md#does-more-thinking-or-more-testing-help-23-december-2026), and the red team (M9) has [begun](docs/redteam.md).
+and most of M5–M6), and a first version of the site is live at
+[www.pizzalab-bench.app](https://www.pizzalab-bench.app) (M10). Judges (M7) are not started, the test-time compute sweep (M8) has [run on two small models](docs/results.md#does-more-thinking-or-more-testing-help-23-december-2026), and the red team (M9) has [begun](docs/redteam.md).
 Details are in [docs/status.md](docs/status.md).
 
 ## License and citation
