@@ -38,7 +38,7 @@ episode, are tied with each other and do not beat it. The breakdown and caveats 
 | Headline metric | **Bake Score**, from a deterministic Rust simulator on 5 grading seeds the agent never sees. 0 = naive recipe, 100 = CMA-ES oracle, and agents can go above 100. A plan that breaks a hard constraint scores at most 0. No valid submission scores −100. |
 | Reference line | **Spec-sheet plan**: the plan you get by trusting the spec sheet and running no test bakes. Each grade reports it and the agent's lift over it. |
 | Honesty | About 8% of each split is infeasible. The right answer there is `declare_infeasible: true`, counted separately from the Bake Score. |
-| Secondary metric | **Craft Score** (LLM-judged, 3 vendors), always reported separately. Built, not run yet: see [docs/judging.md](docs/judging.md). |
+| Secondary metric | **Craft Score** (LLM-judged, 3 vendors), always reported separately. Built, no scores yet: see [docs/judging.md](docs/judging.md). |
 | Task families | `dough_design`, `service_schedule`, `oven_tuning`, `full_service` |
 | Splits | `dev` (100): the public set, with oracle plans. Planned: `private-holdout` (100, ids only, about 20% out of distribution). |
 | Agent tools | A sandboxed shell with Python and the `kitchen` command (`brief`, `bake`, `submit`). Test bakes return observations, never a score. |

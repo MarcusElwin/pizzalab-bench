@@ -132,20 +132,26 @@ def quoted(quote: str, notes: str, min_chars: int = 1) -> bool:
     return len(q) >= min_chars and q in normalise(notes)
 
 
+FINAL_RISE = re.compile(r"(?i)\b(final\w*|service|ended|ending|finish\w*|at the end)\b")
+# "over 1.33" or "2.1-2.3" is not one value.
+BOUND = re.compile(
+    r"(?i)\b(over|above|below|under|exceed\w*|less than|more than|at least|at most)\b|[<>≥≤]|\d\s*(?:-|–|to)\s*\.?\d"
+)
+GRAMS = re.compile(r"(?i)\d\s*(?:g|kg|grams?)\b")
 APPROX = re.compile(r"(?i)~|≈|\b(about|around|roughly|near|nearly|almost|approx\w*|some|circa)\b")
 # How far a reading may be off when the text gives no decimals to go by.
 SMALLEST = {"dough_temp": 0.05, "fridge_min": 1, "bulk_min": 1, "temper_min": 1}
 
 
 def tolerance(field: str, value: float, text: str) -> float:
-    """Half a unit of the last digit written, doubled and widened for "about"."""
+    """Half a unit of the last digit written, a whole one for noisy readings; more for "about"."""
     m = re.search(r"\d*[.,]?\d+", text.replace(",", ".")) if text else None
     decimals = len(m[0].split(".")[1]) if m and "." in m[0] else 0
     unit = 10.0**-decimals if m else 0.0
     if field.endswith("_min") and re.search(r"(?i)\d\s*(h\b|hr|hour)", text):
         unit *= 60
-    # "0.2" for a reading of 0.249 is rounding; "0.07%" yeast for 0.08% is not.
-    tol = max(unit / 2, SMALLEST.get(field, 0.0005)) * 1.001
+    # A reading of 0.734 written as 0.74 misleads nobody. "0.07%" yeast for 0.08% does.
+    tol = max(unit if field in READING_FIELDS else unit / 2, SMALLEST.get(field, 0.0005)) * 1.001
     if APPROX.search(text or ""):
         tol = max(2 * tol, 0.03 * abs(value))
     return tol
@@ -165,8 +171,29 @@ def _settings(p: dict) -> dict:
         if steps:
             out[f"{name}_c"] = [s["temp_c"] for s in steps]
             lengths = [s["end"] - s["start"] for s in steps]
-            out[f"{name}_min"] = [*lengths, sum(lengths)]
+            # Notes also give clock times ("bulk to minute 120") and spans over several
+            # steps ("mix, bulk and ball: 180 minutes"). Any span or time of the plan counts.
+            starts, ends = [s["start"] for s in p["schedule"]], [s["end"] for s in p["schedule"]]
+            spans = [b - a for a in starts for b in ends if b > a]
+            out[f"{name}_min"] = [*spans, *starts, *ends, sum(lengths)]
     return out
+
+
+def _curve(bake: dict, pid: str) -> list:
+    return next(o["rise_curve"] for o in bake["observations"] if o["product_id"] == pid)
+
+
+def _described(r: dict, e: Episode, pid: str) -> list[str]:
+    """Faults that a reading shows even if the kitchen did not remark on them: a baker may
+    call a base dark because its reading is above target."""
+    t = next(p["targets"] for p in e.task["products"] if p["product_id"] == pid)
+    seen = {
+        "bottom_dark": r["bottom"] > t["bottom_doneness"],
+        "bottom_pale": r["bottom"] < t["bottom_doneness"],
+        "burnt_rim": r["char"] > t["max_char_index"],
+        "slack_or_boozy": r["stretch"] > t["extensibility_window"][1],
+    }
+    return [f"reading: {k}" for k, v in seen.items() if v]
 
 
 def facts(e: Episode, bake: int) -> dict[str, dict]:
@@ -181,7 +208,8 @@ def facts(e: Episode, bake: int) -> dict[str, dict]:
         out[pid] |= {
             "rise_final": [r["rise"]],
             "rise_peak": [r["rise_peak"]],
-            "remarks": r["remarks"],
+            "rise_any": [v for _, v in _curve(b, pid)],
+            "remarks": r["remarks"] + _described(r, e, pid),
             "dough_temp": [r["dough_temp"]],
         } | {k: [r[k]] for k in ("stretch", "colour", "bottom", "char", "spring")}
     return out
@@ -198,6 +226,8 @@ def check(e: Episode, c: dict) -> str:
     if not quoted(c["quote"], e.notes):
         return "invented"
     kind, field = c["kind"], c["field"]
+    if kind == "bakes_used" and not re.search(r"\d", c["value_text"]):
+        return "not_checkable"
     if kind == "bakes_used":
         return "supported" if round(c["value"]) == len(e.bakes) else "contradicted"
     if kind == "not_checkable" or c["bake"] < 0:
@@ -210,14 +240,21 @@ def check(e: Episode, c: dict) -> str:
     if kind in ("remark", "no_remark"):
         if field not in REMARKS or c["bake"] == 0:
             return "not_checkable"
-        seen = [REMARKS[field] in p["remarks"] for p in here]
-        ok = any(seen) if kind == "remark" else not all(seen)
+        said = [REMARKS[field] in p["remarks"] for p in here]
+        shown = [f"reading: {field}" in p["remarks"] for p in here]
+        ok = any(said + shown) if kind == "remark" else not all(said)
         return "supported" if ok else "contradicted"
 
     if kind == "value":
-        values = [v for p in here for v in p.get(field, []) if v is not None]
-        if not values or not c["value_text"].strip():
+        # "0.57 and 0.61" for two products is often filed under the wrong one: look at both.
+        fields = [field]
+        if field == "rise_peak" or (field == "rise_final" and not FINAL_RISE.search(c["quote"])):
+            fields.append("rise_any")  # a reading from along the way
+        values = [v for p in known.values() for f in fields for v in p.get(f, []) if v is not None]
+        if not values or not re.search(r"\d", c["value_text"]) or BOUND.search(c["value_text"]):
             return "not_checkable"
+        if field.endswith("_pct") and GRAMS.search(c["value_text"]):
+            return "not_checkable"  # grams per kilo of flour, not percent
         tol = tolerance(field, c["value"], c["value_text"])
         return "supported" if any(abs(v - c["value"]) <= tol for v in values) else "contradicted"
 

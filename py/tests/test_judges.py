@@ -39,7 +39,7 @@ def claim(
         # "1. 0.20 / 4C / 50:50 B:C / 68; 380C 180 s: rise peaked ~2.68 then collapsed to 1.31"
         (claim("rise peaked ~2.68", field="rise_peak", value=2.68, text="~2.68"), "supported"),
         (claim("collapsed to 1.31", field="rise_final", value=1.31, text="1.31"), "supported"),
-        (claim("collapsed to 1.31", field="rise_final", value=2.31, text="2.31"), "contradicted"),
+        (claim("collapsed to 1.31", field="rise_final", value=3.31, text="3.31"), "contradicted"),
         (claim("380C 180 s", field="bake_seconds", value=180, text="180 s"), "supported"),
         (claim("380C 180 s", field="oven_c", value=390, text="390C"), "contradicted"),
         (claim("boozy, burnt", "remark", field="burnt_rim"), "supported"),
@@ -51,6 +51,11 @@ def claim(
         (claim("bottom 0.65", "change", 4, "bottom", other=3, direction="down"), "supported"),
         (claim("bottom 0.65", "change", 4, "bottom", other=3, direction="up"), "contradicted"),
         (claim("Chef's notes", bake=9, field="colour", value=0.5, text="0.5"), "contradicted"),
+        # "bottom 0.86" at a target of 0.69: dark by its reading, no matter what was remarked.
+        (claim("bottom 0.65 a little pale", "remark", 4, "bottom_pale"), "supported"),
+        (claim("bottom 0.65 a little pale", "remark", 4, "bottom_dark"), "contradicted"),
+        (claim("rise 2.38", field="rise_final", bake=4, value=2.0, text="over 2"), "not_checkable"),
+        (claim("Salt 2.8%", bake=0, field="salt_pct", value=28, text="28 g"), "not_checkable"),
         (claim("it may run hot", "not_checkable"), "not_checkable"),
         (claim("this is not in the notes", field="colour", value=0.9, text="0.9"), "invented"),
     ],
@@ -63,7 +68,8 @@ def test_claims_are_checked_against_the_log(c, verdict):
     ("field", "value", "text", "actual", "ok"),
     [
         ("colour", 0.58, "0.58", 0.582, True),
-        ("colour", 0.58, "0.58", 0.587, False),
+        ("colour", 0.58, "0.58", 0.587, True),
+        ("colour", 0.58, "0.58", 0.595, False),
         ("colour", 0.6, "about 0.6", 0.67, True),
         ("yeast_pct", 0.07, "0.07%", 0.08, False),
         ("fridge_min", 1560, "26 hours", 1575, True),
