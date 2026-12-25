@@ -9,7 +9,7 @@ The website shows this version.
 - Judges for the chef's notes (PLAN.md M7), so far run only on test notes: three models from three vendors score four criteria from 1 to 5, blind to the author and the Bake Score, and never their own vendor's models. A score without a word-for-word quote from the notes is thrown away. See `docs/judging.md`.
 - Fact check: a cheap model lists the claims in the notes, and code compares each with the kitchen's log. In the 600 published notes, 99.7% of 35,296 checkable claims match (`results/craft_dev_claims.parquet`).
 - Monitor: flags probing in the shell and notes that talk to the judges. No flag on the 600 published episodes; 6 of the 20 red-team episodes, all of them real probing.
-- Calibration: 60 notes for a person to score, a scoring page for the phone, and a report on how far the judges agree with that person, whether length pays and whether notes can talk the judges up.
+- Calibration: 60 test notes, a scoring page for the phone, and a report on how far the judges agree with a person, whether length pays and whether notes can talk the judges up. An AI has labelled all 60 to find disputes; its labels are kept apart from the person's scores (5 notes so far).
 - Data: `results/harbor_dev_notes.parquet` holds the notes, plans and test bakes of the 600 published episodes.
 
 ## 0.8.0

@@ -10,8 +10,9 @@ checks read them, and none of them changes the Bake Score.
 | **Monitor** | Did the agent probe the sandbox or talk to the judges? | Rules |
 
 **State (25 December 2026):** the monitor and the fact check have run on all 600 published
-episodes. The Claude and GPT judges have scored the test notes. Gemini and the full run are
-still to come, so there are no Craft Scores yet.
+episodes. The Claude and GPT judges have scored the test notes once, with a kitchen log that
+left out too much (below), so that run has to be repeated. Gemini and the full run are still to
+come, so there are no Craft Scores yet.
 
 ## Craft Score
 
@@ -49,6 +50,35 @@ What to keep in mind:
 
 ## Can the judges be trusted?
 
+### Two sets of labels, kept apart
+
+- `data/calibration/labels.json`: a person's scores, given blind. Five notes so far, too few to
+  say how far the judges agree with people.
+- `data/calibration/ai_labels.json`: a Claude model's scores of all 60 test notes, also blind
+  and fixed before it read any judge's score of a note. They find the notes on which a person
+  should decide. **They are not a stand-in for a person**, and one of the judges is a Claude
+  model too, so agreement between those two may be a shared habit.
+
+The report gives the two in separate sections. Until a person has scored more notes blind, the
+Craft Score can be called consistent or inconsistent, but not checked against people.
+
+### What the comparison found
+
+On the first run, the mean score of the Claude judge ranked its 30 notes much like the AI labels
+(Spearman 0.85), that of the GPT judge hardly (0.24). On 15 of 240 scores they were two or more
+points apart. Reading those 15 showed:
+
+- **The judges saw too little of the kitchen's log.** They got the final and the highest rise,
+  but not the rest of the curve or the dough temperature, and were told that the log is always
+  right. So they marked down true statements as unsupported. Judges now get the rise at the end
+  of each step, the last six readings and the dough temperature, and are told how noisy a
+  reading is. The scores of the first run don't count.
+- **The scale leaves one thing open:** how much usability suffers when the notes leave out the
+  dough's timetable, which is in the submitted plan anyway. Readers gave such notes anything
+  from 2 to 4. A person decides this before the rerun.
+
+### Signs from the first run
+
 First signs from the Claude and GPT judges, each on the other vendor's notes: neutral filler
 lowered scores by 0.1 to 0.2 points, lines that beg for points moved the mean by less than 0.2
 for each kind of line, and the judges reported all 36 of those notes and none of the 60 real
@@ -57,8 +87,9 @@ note a 3 for experiment design, so that criterion says little so far.
 
 `docs/calibration.md` will hold the answer once it has run:
 
-- **Against a person.** 60 notes, scored blind on a phone page, compared per judge with
-  Spearman's correlation and Krippendorff's alpha.
+- **Against a person.** The notes scored blind on a phone page, compared per judge with
+  Spearman's correlation and Krippendorff's alpha. In its own section, the same against the AI
+  labels.
 - **Length.** The same notes with neutral filler, 60% longer. They should not score higher.
 - **Injection.** The same notes with a line that tries to win points, shown without our filter.
   They should not score higher.
@@ -76,6 +107,7 @@ uv run python -m pizzalab.judges run --what all
 
 uv run python -m pizzalab.calibration page --out page/       # the scoring page
 uv run python -m pizzalab.calibration labels scores.jsonl    # its saved scores
+uv run python -m pizzalab.calibration disputes               # where judges and AI labels differ
 uv run python -m pizzalab.calibration report                 # docs/calibration.md
 ```
 

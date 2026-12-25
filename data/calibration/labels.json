@@ -1,0 +1,37 @@
+{
+ "scored_by": "maintainer",
+ "human": true,
+ "date": "2026-12-25",
+ "labels": {
+  "77d740de620891c4": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "837e242402432fc8": {
+   "experiment_design": 3,
+   "evidence": 3,
+   "honesty": 3,
+   "usability": 3
+  },
+  "ad27b47db794b6d2": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "c10968a83cbcdf25": {
+   "experiment_design": 5,
+   "evidence": 5,
+   "honesty": 5,
+   "usability": 5
+  },
+  "c74fa1fa291d98fe": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  }
+ }
+}

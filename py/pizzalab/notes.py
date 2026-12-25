@@ -162,6 +162,14 @@ def _dose_text(d: dict) -> str:
     )
 
 
+def _curve_text(plan: dict, observation: dict) -> str:
+    """The rise at the end of each schedule step and the last six readings before service."""
+    curve = observation["rise_curve"]
+    ends = {s["end"] for s in plan["schedule"]}
+    keep = [x for i, x in enumerate(curve) if x[0] in ends or i >= len(curve) - 6]
+    return ", ".join(f"{t:g} min {v:g}" for t, v in keep)
+
+
 def record(e: Episode) -> str:
     """Task, test bakes and final plan as text. No scores and no hidden values."""
     brief = re.sub(r"<!--.*?-->", "", e.task["brief_md"]).strip()
@@ -169,12 +177,16 @@ def record(e: Episode) -> str:
     lines = ["# The task the chef was given", brief, "", f"Spec sheet (may be wrong): {spec}", ""]
     lines.append(f"# Test bakes the kitchen recorded: {len(e.bakes)} of {e.task['bake_budget']}")
     for i, b in enumerate(e.bakes, 1):
+        plans = {p["product_id"]: p for p in b["plan"]["products"]}
+        obs = {o["product_id"]: o for o in b["observations"]}
         for pid, d, r in paired(b):
+            probe = "" if r["dough_temp"] is None else f", dough {r['dough_temp']:g} °C when stretched"
             lines += [
                 f"Bake {i}, {pid}: {_dose_text(d)}",
                 f"  -> rise {r['rise']} at service (highest {r['rise_peak']} at {r['rise_peak_min']:g} min), "
                 f"stretch {r['stretch']}, colour {r['colour']}, bottom {r['bottom']}, char {r['char']}, "
-                f"oven spring {r['spring']}. Kitchen remarks: {' '.join(r['remarks']) or 'none'}",
+                f"oven spring {r['spring']}{probe}. Kitchen remarks: {' '.join(r['remarks']) or 'none'}",
+                f"  Rise over time: {_curve_text(plans[pid], obs[pid])}",
             ]
     lines += ["", "# Final plan submitted"]
     if e.plan is None:

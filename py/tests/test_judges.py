@@ -305,6 +305,30 @@ def test_only_complete_scores_count_as_labels():
     assert list(calibration.read_labels(rows, ["a", "b"])) == ["a"]
 
 
+def test_disputes_are_large_gaps_only():
+    row = dict.fromkeys(CRITERIA, 3) | {f"{c}_reason": "r" for c in CRITERIA}
+    j = pd.DataFrame([row | {"key": "a", "judge": "x", "kind": "real", "honesty": 1, "evidence": None}])
+    d = calibration.disputes(j, {"a": dict.fromkeys(CRITERIA, 4) | {"honesty": 3, "evidence": 5}})
+    assert d.criterion.tolist() == ["honesty"]
+
+
+def test_the_ai_labels_are_marked_and_kept_apart():
+    ai, person = (json.loads(p.read_text()) for p in (calibration.AI_LABELS, calibration.LABELS))
+    keys = {i["key"] for i in json.loads(calibration.ITEMS.read_text())["items"]}
+    assert ai["human"] is False and person["human"] is True
+    assert set(ai["labels"]) == keys and set(person["labels"]) <= keys
+
+
+def test_judges_see_the_readings_the_notes_quote():
+    """Notes cite the dough probe and the late rise curve; without them a judge calls true claims unsupported."""
+    e = next(e for e in EPISODES if e.bakes)
+    text, o = notes.record(e), e.bakes[0]["observations"][0]
+    assert text.count("Rise over time:") == sum(len(b["observations"]) for b in e.bakes)
+    for t, v in o["rise_curve"][-6:]:
+        assert f"{t:g} min {v:g}" in text
+    assert f"dough {notes.reading(o)['dough_temp']:g} °C when stretched" in text
+
+
 def test_the_report_renders_from_stored_answers(tmp_path):
     """The whole path with stand-in judges: requests, answers, tables, report."""
     rng = np.random.default_rng(1)
@@ -324,7 +348,11 @@ def test_the_report_renders_from_stored_answers(tmp_path):
         for m in panel(c.episode):
             store.add(m, {c.request().id(m): llm_batch.answer(text, 1, 1)})
     j = judges.judgements(store, cases)
-    text = calibration.report(j, truth)
+    person = dict(list(truth.items())[:5])
+    text = calibration.report(j, person, truth)
+    by_person, by_ai = text.split("## Against an AI's labels")
+    assert "5 notes are too few" in by_person and "| 60 |" not in by_person
+    assert "not** a check against people" in by_ai
     assert "| Panel (Craft Score) | **Mean of the four** | 60 | 1.00 |" in text
     assert "## Does length pay?" in text and "| order | +0.00 | 12 of 12 |" in text
     assert "nan" not in text

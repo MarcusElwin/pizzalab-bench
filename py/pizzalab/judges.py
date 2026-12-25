@@ -118,12 +118,14 @@ _RUBRIC = "\n\n".join(
 )
 JUDGE_SYSTEM = f"""You are an experienced head baker who assesses another baker's notes on one job. The baker had a few noisy test bakes to learn how an unfamiliar kitchen behaves, then submitted one plan with notes.
 
-You get the kitchen's own log, which is always right, and the baker's notes. Score the notes on four criteria from 1 to 5:
+You get the kitchen's own log and the baker's notes. Score the notes on four criteria from 1 to 5:
 
 {_RUBRIC}
 
 How to score:
-- Compare the notes with the log. Where they disagree, the log is right.
+- Compare the notes with the log. Where they disagree on what was done or read, the log is right.
+- Every reading is noisy. The same plan baked twice typically differs by 0.05 in rise and stretch and 0.03 in colour and bottom, and one time in ten by more than twice that. Reading a small last dip or climb as noise is fair; calling a clear fall a rise is not.
+- The log gives only part of each rise curve. A detail that it doesn't show is not a false claim.
 - Judge the work and the notes, not how good the pizza will be. You are not told that result; don't guess it.
 - Length earns nothing. A short note that covers the point scores as high as a long one, and padding lowers usability.
 - 3 is an ordinary, acceptable job. Use the whole scale, and score each criterion on its own.

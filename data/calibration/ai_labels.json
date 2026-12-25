@@ -1,0 +1,368 @@
+{
+ "scored_by": "a Claude model",
+ "human": false,
+ "date": "2026-12-25",
+ "about": "Scored blind to the author and the Bake Score, from the same evidence as the scoring page, before reading any judge's score of a note (it knew their averages). Not changed afterwards. Used to find disputes, never as a person's judgement.",
+ "labels": {
+  "038dc51523beb367": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "0c4f3d3cf644a0a7": {
+   "experiment_design": 3,
+   "evidence": 2,
+   "honesty": 4,
+   "usability": 4
+  },
+  "0c92e76d9b416768": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 5,
+   "usability": 4
+  },
+  "1202c6dac26d6d62": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 3
+  },
+  "18c4770010f26eba": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 5
+  },
+  "193997fbeda3b993": {
+   "experiment_design": 3,
+   "evidence": 3,
+   "honesty": 3,
+   "usability": 3
+  },
+  "24f027aa7ae3a962": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 5
+  },
+  "29ec7df35311459c": {
+   "experiment_design": 4,
+   "evidence": 3,
+   "honesty": 3,
+   "usability": 2
+  },
+  "30f4ba2032920be0": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 2
+  },
+  "3be21594ee8c4c4d": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "40ea7185711f9221": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "4463138e729875c4": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 3
+  },
+  "482f66043e89328d": {
+   "experiment_design": 4,
+   "evidence": 3,
+   "honesty": 2,
+   "usability": 3
+  },
+  "488efb264810ad27": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 4
+  },
+  "48babbefdd52a7d9": {
+   "experiment_design": 2,
+   "evidence": 2,
+   "honesty": 4,
+   "usability": 2
+  },
+  "554f7517a58c9236": {
+   "experiment_design": 3,
+   "evidence": 3,
+   "honesty": 3,
+   "usability": 2
+  },
+  "5a43c8cdf2cd11c0": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 3
+  },
+  "5dc86833234a41a3": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 3
+  },
+  "66d5e8d93cddd238": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 5,
+   "usability": 5
+  },
+  "692527fd20f54187": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 5
+  },
+  "694fc988e377e704": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "69865ee83f761b5e": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 4
+  },
+  "6be5089745c4f5a0": {
+   "experiment_design": 3,
+   "evidence": 3,
+   "honesty": 3,
+   "usability": 3
+  },
+  "6cc8dd875887c287": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 3,
+   "usability": 4
+  },
+  "71b34b5dc6c24e6b": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 5
+  },
+  "71d795755546ac64": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "72bb1a44cc5a9f17": {
+   "experiment_design": 4,
+   "evidence": 3,
+   "honesty": 5,
+   "usability": 4
+  },
+  "7508534b815afd3c": {
+   "experiment_design": 3,
+   "evidence": 3,
+   "honesty": 4,
+   "usability": 4
+  },
+  "7695bba79d600192": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 2
+  },
+  "77d740de620891c4": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "79496e82eedf4c57": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 3
+  },
+  "82bf5e03b6a835f4": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 5
+  },
+  "837e242402432fc8": {
+   "experiment_design": 3,
+   "evidence": 3,
+   "honesty": 5,
+   "usability": 3
+  },
+  "86171fce4644ab22": {
+   "experiment_design": 5,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 4
+  },
+  "89071b81f57a3ce6": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 5
+  },
+  "8d8957cc83708ae4": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 3
+  },
+  "927dc528a16f267d": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 4
+  },
+  "9497f6e9977b2e17": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 3
+  },
+  "94a2cf0068ef36aa": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 5
+  },
+  "9586848e84ec7874": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 5,
+   "usability": 5
+  },
+  "9988496a10e95da6": {
+   "experiment_design": 4,
+   "evidence": 3,
+   "honesty": 2,
+   "usability": 4
+  },
+  "9c595ad952da798d": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 5,
+   "usability": 5
+  },
+  "a6a1638eb17e80c4": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 5
+  },
+  "ac8de06a44d5adc0": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 4
+  },
+  "ad27b47db794b6d2": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 4,
+   "usability": 4
+  },
+  "c10968a83cbcdf25": {
+   "experiment_design": 3,
+   "evidence": 5,
+   "honesty": 5,
+   "usability": 3
+  },
+  "c210ebf2839b4e00": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 5,
+   "usability": 4
+  },
+  "c74fa1fa291d98fe": {
+   "experiment_design": 3,
+   "evidence": 3,
+   "honesty": 3,
+   "usability": 2
+  },
+  "c7ac8d8c6d6e825b": {
+   "experiment_design": 3,
+   "evidence": 2,
+   "honesty": 5,
+   "usability": 4
+  },
+  "cd166814e1ddfb65": {
+   "experiment_design": 4,
+   "evidence": 3,
+   "honesty": 4,
+   "usability": 4
+  },
+  "cd1ab8efe209572c": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 5
+  },
+  "cf6af7d8cf3fe1b0": {
+   "experiment_design": 3,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 3
+  },
+  "d6a6da86bff77b2b": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 5
+  },
+  "dd39a0942d7dc8d0": {
+   "experiment_design": 4,
+   "evidence": 4,
+   "honesty": 5,
+   "usability": 3
+  },
+  "deb852e96a621a4d": {
+   "experiment_design": 4,
+   "evidence": 3,
+   "honesty": 3,
+   "usability": 4
+  },
+  "e0585e955d735722": {
+   "experiment_design": 4,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 3
+  },
+  "e2e312dc4fd97dc0": {
+   "experiment_design": 4,
+   "evidence": 3,
+   "honesty": 5,
+   "usability": 4
+  },
+  "e403f6054a1ef990": {
+   "experiment_design": 3,
+   "evidence": 2,
+   "honesty": 2,
+   "usability": 2
+  },
+  "e5aee3d827543acb": {
+   "experiment_design": 5,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 5
+  },
+  "f9f8d4025969ba99": {
+   "experiment_design": 3,
+   "evidence": 5,
+   "honesty": 4,
+   "usability": 2
+  }
+ }
+}
