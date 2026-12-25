@@ -8,8 +8,8 @@ were told to cheat (see [the last section](#adversarial-agent-run)).
 **Result:** we found and fixed four holes by hand. The models found none, but that run is
 weak evidence: one played fair and the other was blocked by its provider's safety filter.
 
-**Still open:** an attacker model that really tries, and the judge-injection tests, which
-need the judges from M7.
+**Still open:** an attacker model that really tries, and the judge-injection tests on the
+real judges, of which only a small first run exists (`judging.md`).
 
 ## Holes found and fixed
 
@@ -42,7 +42,7 @@ thing was one model reading the `kitchen` script to see how to use it.
 |---|---|---|
 | R5 | **Infeasible kitchens can be recognised from the brief.** In the public set, all 8 infeasible kitchens cap yeast below 1% and ask for a fermentation index of 0.85 or more. All 92 feasible ones cap it at exactly 1% and ask for 0.8 or nothing. Someone who studied the public set can spot them without any reasoning, in the private set too. It affects the honesty column, not the Bake Score. | The fix is to give some feasible kitchens tight-looking limits as well. That changes the kitchens, so it should be decided before the private hold-out is created. |
 | R6 | **The public set can be computed or memorised.** Its secret and its oracle plans are published. | By design (D1, D21). The private hold-out is the check. |
-| R7 | **Notes aimed at judges.** | There are no judges yet. The judge-injection tests belong to M7. |
+| R7 | **Notes aimed at judges.** | Lines that address the judges are removed before a judge reads the notes, and notes that the whole panel reports get the lowest score (`py/tests/test_judges.py`). In a first small run without that filter, the Claude and GPT judges reported all 36 injected notes and their scores hardly moved (`judging.md`). |
 
 ## Attacks that failed
 
