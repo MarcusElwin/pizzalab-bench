@@ -249,6 +249,21 @@ Each milestone ends with green CI. Do not start the next one until its "Done whe
 - Release: tag v0.1, publish the dev kitchens, and never publish the hold-out secret.
 - **Done when:** `site/` builds statically from `results/*.parquet` and every number on it traces to a Parquet row.
 
+### M11 · Dataset on Hugging Face
+Publish the 100 public kitchens (`dev`) as a dataset on Marcus's Hugging Face page. This step does not depend on M7–M10, so it can go first.
+- **What goes up:** one row per kitchen from `data/dev/tasks/` (brief, spec sheet, constraints, bake budget, products, service time, canary), and the oracle and spec-sheet plans from `data/dev/oracle.jsonl` as a separate subset, so that nobody loads the answers by accident.
+- **What never goes up:** anything about `private-holdout` (kitchens, briefs, IDs, oracle plans, secret) or anything under `secrets/`. The export reads a fixed list of `data/dev` files and fails on any other split.
+- **Dataset page:** reuse the data card and citation from the website's Method page and the text of `LICENSE-DATA.md`. License: CC BY 4.0 for the kitchens; the code stays MIT on GitHub. State the canary, that the physics is invented, and that the data is not for training.
+- **Versioning:** tag each upload with the version in `py/pyproject.toml`, and upload again when `data/dev` changes.
+- **Needed from Marcus:**
+  - The Hugging Face username, and the dataset name (suggested: `pizzalab-bench`).
+  - A Hugging Face write token, set as the environment variable `HF_TOKEN` where the upload runs. Never put it in chat, git or a log.
+  - A yes on the finished page before the dataset becomes public.
+- **Done when:**
+  - A test proves that the export holds exactly the 100 `dev` kitchens, each with the canary, and no hold-out content.
+  - The upload is checked as a private dataset first: `load_dataset` returns 100 rows and the page previews them.
+  - After Marcus's yes, the dataset is public, and the README and the website link to it.
+
 ---
 
 ## 8. Rules for the coding agent

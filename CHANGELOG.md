@@ -5,6 +5,9 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
+## 0.8.2
+- Plan: new milestone M11, publish the 100 public kitchens on Hugging Face.
+
 ## 0.8.1
 - Docs: the README and status page link the live website, https://www.pizzalab-bench.app, instead of saying it is not deployed.
 
