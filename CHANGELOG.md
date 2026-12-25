@@ -5,8 +5,11 @@ One entry per pull request. Every PR raises the version in `py/pyproject.toml`
 scoring) and adds its entry here; CI fails otherwise (`py/tests/test_version.py`).
 The website shows this version.
 
-## 0.8.1
+## 0.8.2
 - Plan: new milestone M11, publish the 100 public kitchens on Hugging Face.
+
+## 0.8.1
+- Docs: the README and status page link the live website, https://www.pizzalab-bench.app, instead of saying it is not deployed.
 
 ## 0.8.0
 - Results: Claude Haiku 5.5 and GPT-6 Luna at three thinking efforts and 0 to 16 test bakes on 30 public kitchens, plus eight attempts each on 10 of them (1,240 episodes). The first test bake is worth about 20 points. After it, more bakes clearly help only when the model also thinks more. See `docs/results.md`.
