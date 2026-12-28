@@ -73,9 +73,11 @@ points apart. Reading those 15 showed:
   right. So they marked down true statements as unsupported. Judges now get the rise at the end
   of each step, the last six readings and the dough temperature, and are told how noisy a
   reading is. The scores of the first run don't count.
-- **The scale leaves one thing open:** how much usability suffers when the notes leave out the
+- **The scale left one thing open:** how much usability suffers when the notes leave out the
   dough's timetable, which is in the submitted plan anyway. Readers gave such notes anything
-  from 2 to 4. A person decides this before the rerun.
+  from 2 to 4. The maintainer ruled on 28 December 2026: 2 at most, because a baker can't work
+  from the notes alone. The judges are told so, and the usability label of eight notes in
+  `ai_labels.json` was lowered to 2, with the old value kept in the file.
 
 ### Signs from the first run
 

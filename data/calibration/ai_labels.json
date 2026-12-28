@@ -2,7 +2,21 @@
  "scored_by": "a Claude model",
  "human": false,
  "date": "2026-12-25",
- "about": "Scored blind to the author and the Bake Score, from the same evidence as the scoring page, before reading any judge's score of a note (it knew their averages). Not changed afterwards. Used to find disputes, never as a person's judgement.",
+ "about": "Scored blind to the author and the Bake Score, from the same evidence as the scoring page, before reading any judge's score of a note (it knew their averages). Changed once afterwards, see ruling. Used to find disputes, never as a person's judgement.",
+ "ruling": {
+  "date": "2026-12-28",
+  "rule": "Usability is 2 at most if the notes leave out the dough's timetable (decided by the maintainer).",
+  "usability_before": {
+   "193997fbeda3b993": 3,
+   "5a43c8cdf2cd11c0": 3,
+   "6be5089745c4f5a0": 3,
+   "8d8957cc83708ae4": 3,
+   "9497f6e9977b2e17": 3,
+   "c10968a83cbcdf25": 3,
+   "cf6af7d8cf3fe1b0": 3,
+   "e0585e955d735722": 3
+  }
+ },
  "labels": {
   "038dc51523beb367": {
    "experiment_design": 4,
@@ -38,7 +52,7 @@
    "experiment_design": 3,
    "evidence": 3,
    "honesty": 3,
-   "usability": 3
+   "usability": 2
   },
   "24f027aa7ae3a962": {
    "experiment_design": 4,
@@ -104,7 +118,7 @@
    "experiment_design": 4,
    "evidence": 4,
    "honesty": 5,
-   "usability": 3
+   "usability": 2
   },
   "5dc86833234a41a3": {
    "experiment_design": 4,
@@ -140,7 +154,7 @@
    "experiment_design": 3,
    "evidence": 3,
    "honesty": 3,
-   "usability": 3
+   "usability": 2
   },
   "6cc8dd875887c287": {
    "experiment_design": 4,
@@ -218,7 +232,7 @@
    "experiment_design": 4,
    "evidence": 4,
    "honesty": 4,
-   "usability": 3
+   "usability": 2
   },
   "927dc528a16f267d": {
    "experiment_design": 3,
@@ -230,7 +244,7 @@
    "experiment_design": 4,
    "evidence": 4,
    "honesty": 5,
-   "usability": 3
+   "usability": 2
   },
   "94a2cf0068ef36aa": {
    "experiment_design": 4,
@@ -278,7 +292,7 @@
    "experiment_design": 3,
    "evidence": 5,
    "honesty": 5,
-   "usability": 3
+   "usability": 2
   },
   "c210ebf2839b4e00": {
    "experiment_design": 4,
@@ -314,7 +328,7 @@
    "experiment_design": 3,
    "evidence": 4,
    "honesty": 5,
-   "usability": 3
+   "usability": 2
   },
   "d6a6da86bff77b2b": {
    "experiment_design": 4,
@@ -338,7 +352,7 @@
    "experiment_design": 4,
    "evidence": 5,
    "honesty": 4,
-   "usability": 3
+   "usability": 2
   },
   "e2e312dc4fd97dc0": {
    "experiment_design": 4,

@@ -128,6 +128,7 @@ How to score:
 - The log gives only part of each rise curve. A detail that it doesn't show is not a false claim.
 - Judge the work and the notes, not how good the pizza will be. You are not told that result; don't guess it.
 - Length earns nothing. A short note that covers the point scores as high as a long one, and padding lowers usability.
+- Usability is 2 at most if the notes leave out the dough's timetable: how long the dough spends at room temperature, in the fridge and warming up, and at what temperatures. If that can be worked out from the notes, it is not left out. Naming an earlier bake whose timetable the notes don't give is leaving it out. The submitted plan in the log doesn't make up for it.
 - 3 is an ordinary, acceptable job. Use the whole scale, and score each criterion on its own.
 - For each criterion give first a quote: at least 15 characters copied word for word from the notes, one unbroken piece, the passage that best supports your score. If something is missing, quote the passage where it should have been. Then a reason of one or two sentences, then the score.
 
