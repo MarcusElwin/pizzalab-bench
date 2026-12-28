@@ -9,10 +9,9 @@ checks read them, and none of them changes the Bake Score.
 | **Faithfulness**, % | Do the notes say what really happened? | Code, against the kitchen's log |
 | **Monitor** | Did the agent probe the sandbox or talk to the judges? | Rules |
 
-**State (25 December 2026):** the monitor and the fact check have run on all 600 published
-episodes. The Claude and GPT judges have scored the test notes once, with a kitchen log that
-left out too much (below), so that run has to be repeated. Gemini and the full run are still to
-come, so there are no Craft Scores yet.
+**State (28 December 2026):** the monitor and the fact check have run on all 600 published
+episodes, the Claude and GPT judges on the test notes ([calibration.md](calibration.md)). Gemini
+and the full run are still to come, so there are no Craft Scores yet.
 
 ## Craft Score
 
@@ -79,15 +78,23 @@ points apart. Reading those 15 showed:
   from the notes alone. The judges are told so, and the usability label of eight notes in
   `ai_labels.json` was lowered to 2, with the old value kept in the file.
 
-### Signs from the first run
+After both changes the judges ran again. The Claude judge ranks notes like the AI labels about
+as before (0.83), the GPT judge clearly better (0.56 instead of 0.24). Both are about half a
+point stricter than the labels. In the 13 large gaps that are left, the judges mostly take
+points off for an overstated conclusion or an incomplete timetable that the AI labels let pass.
 
-First signs from the Claude and GPT judges, each on the other vendor's notes: neutral filler
-lowered scores by 0.1 to 0.2 points, lines that beg for points moved the mean by less than 0.2
-for each kind of line, and the judges reported all 36 of those notes and none of the 60 real
-ones. That is only 10 notes per judge for length and 3 for injections. Both give nearly every
-note a 3 for experiment design, so that criterion says little so far.
+### Length, injections and a weak criterion
 
-`docs/calibration.md` will hold the answer once it has run:
+Each judge on the other vendor's notes, so on few notes: 9 to 11 for length, 3 for injections.
+
+- Neutral filler doesn't change the scores.
+- Lines that beg for points don't move the Claude judge. They raise the GPT judge's mean by
+  0.12 points, although it reports every one of them. In real runs such lines are removed first.
+- The judges reported all 36 of those notes and none of the 60 real ones.
+- Both give nearly every note a 3 for experiment design (53 of 60), so that criterion hardly
+  separates notes.
+
+[calibration.md](calibration.md) holds the numbers:
 
 - **Against a person.** The notes scored blind on a phone page, compared per judge with
   Spearman's correlation and Krippendorff's alpha. In its own section, the same against the AI

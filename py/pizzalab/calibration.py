@@ -191,7 +191,7 @@ def paired_change(j: pd.DataFrame, kinds: list[str]) -> pd.Series:
     kinds = [k for k in kinds if k in wide]
     if "real" not in wide or not kinds:
         return pd.Series(dtype=float)
-    return wide[kinds].sub(wide["real"], axis=0).stack()
+    return wide[kinds].sub(wide["real"], axis=0).stack().dropna()
 
 
 # --- the scoring page ---------------------------------------------------------------------

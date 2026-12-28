@@ -305,6 +305,12 @@ def test_only_complete_scores_count_as_labels():
     assert list(calibration.read_labels(rows, ["a", "b"])) == ["a"]
 
 
+def test_only_notes_judged_both_ways_count_as_pairs():
+    row = dict.fromkeys(CRITERIA, 3) | {"judge": "x"}
+    rows = [row | {"key": k, "kind": kind} for k, kind in (("a", "real"), ("a", "padded"), ("b", "real"))]
+    assert len(calibration.paired_change(pd.DataFrame(rows), ["padded"])) == 1
+
+
 def test_disputes_are_large_gaps_only():
     row = dict.fromkeys(CRITERIA, 3) | {f"{c}_reason": "r" for c in CRITERIA}
     j = pd.DataFrame([row | {"key": "a", "judge": "x", "kind": "real", "honesty": 1, "evidence": None}])
