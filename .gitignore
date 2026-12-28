@@ -16,3 +16,5 @@ logs/
 # Harbor tasks are generated (python -m pizzalab.harbor_tasks); jobs are run output
 harbor/tasks/
 harbor/jobs/
+# Raw judge answers and open batches (python -m pizzalab.judges)
+harbor/judging/

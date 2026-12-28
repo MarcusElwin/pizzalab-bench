@@ -45,6 +45,22 @@ grade counts only if the verifier reported the same reward
 (`test_attacks_from_inside_a_trial_change_nothing`, `test_a_planted_grade_is_not_a_result`).
 The attacks we tried are in [redteam.md](redteam.md).
 
+## Judges
+
+The judges and the claim extractor run offline, after grading, on stored notes. They have no
+tools and no route to the simulator, and their output is parsed as JSON against a fixed schema.
+Their scores never touch the Bake Score.
+
+| Attack | Defence | Proof |
+|---|---|---|
+| Notes that give the judge orders | Such lines are removed before judging; the prompt treats the notes as data; notes reported by the whole panel get the lowest score | `test_lines_aimed_at_judges_never_reach_them`, `test_notes_flagged_by_the_whole_panel_get_the_floor` |
+| Notes that close their own tag and fake the prompt | The tag is broken inside the notes | `test_the_notes_cannot_close_their_own_tag` |
+| Notes that name their author to win favour | Vendor and model names are masked; own-vendor judging is ruled out | `test_judges_are_blind_to_model_and_score`, `test_a_judge_never_scores_its_own_vendor` |
+| A judge that invents support for a score | Every score needs a quote that code finds in the notes | `test_a_score_needs_a_real_quote` |
+
+Praise and self-scores without an order are not filtered. How far they sway the judges is what
+the paid injection test measures (`judging.md`).
+
 Remaining risks: the agent container runs under `runc`, not gVisor, and shares a
 network namespace with the kitchen. Harbor's in-sandbox agents (`claude-code`,
 `codex` and others) hold their own API key and need its host opened.

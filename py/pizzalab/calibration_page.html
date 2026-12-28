@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Score the chef's notes</title>
+<meta name="claude:search" content="A scoring page for baker's notes from a pizza benchmark. One note at a time, with the test bakes behind it, scored from 1 to 5 on four criteria with a bar of big buttons at the bottom. Scores save as you tap. Cream, tomato and mustard pizzeria look. Also: rating form, labelling tool, calibration set.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Work+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4e8cf,#21130c);--card:light-dark(#fbf4e4,#2f1d13);--ink:light-dark(#3a2316,#f4e8cf);--soft:light-dark(#6b4a35,#cdb491);--line:light-dark(#d8c49c,#553a28);--red:light-dark(#b52f16,#ff8a66);--bar:light-dark(#3a2316,#120a06);--ok:light-dark(#3f6b2a,#a9cf8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #e2a12b;outline-offset:2px}
+header{background:var(--bar);color:#f4e8cf;flex:none}
+header>div{max-width:820px;margin:auto;display:flex;align-items:center;gap:10px;padding:8px 16px}
+header button{background:none;border:1px solid #8a6a50;border-radius:10px;min-width:44px;height:44px;padding:0 12px}
+header button:disabled{opacity:.35}
+#where{flex:1;text-align:center;font-weight:600;border:0}
+#track{height:6px;background:#6b4a35}#track i{display:block;height:100%;width:0;background:#e2a12b}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+article{max-width:820px;margin:auto;padding:20px 16px 32px}
+h1{font:400 30px/1.1 Shrikhand,Georgia,serif;color:var(--red);margin:0 0 8px}
+h2{font-size:19px;line-height:1.25;margin:28px 0 8px}
+p{margin:0 0 10px}
+.soft{color:var(--soft)}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-wrap:break-word}
+.paper h3,.paper h4{margin:18px 0 6px;font-size:17px;line-height:1.3}.paper>:first-child{margin-top:0}.paper>:last-child{margin-bottom:0}
+.paper ul,.paper ol{padding-left:22px;margin:0 0 12px}.paper li{margin-bottom:6px}
+.paper code{overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin-bottom:12px}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.bake{border-top:1px solid var(--line);padding:12px 0}
+.bake b{display:block}
+.reads{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0;font-size:15px}
+.reads .in{color:var(--ok);font-weight:600}
+.remark{color:var(--red);font-size:15px}
+details{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:0 16px}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"–"}
+footer{flex:none;background:var(--bar);color:#f4e8cf;padding-bottom:env(safe-area-inset-bottom)}
+footer>div{max-width:820px;margin:auto;padding:10px 16px 12px}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tabs button{background:none;border:0;border-bottom:3px solid #6b4a35;font-size:13px;line-height:1.2;min-height:44px;padding:4px 2px}
+#tabs button[aria-pressed=true]{border-color:#e2a12b;font-weight:700}
+#tabs span{display:block;font-size:17px;font-weight:700;color:#e2a12b}
+#ask{margin:8px 0;font-weight:600}
+#marks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#marks button{height:52px;border-radius:12px;border:2px solid #8a6a50;background:none;font-size:21px;font-weight:700}
+#marks button[aria-pressed=true]{background:#e2a12b;border-color:#e2a12b;color:#3a2316}
+#ends{display:flex;justify-content:space-between;gap:20px;font-size:13px;line-height:1.3;margin-top:6px;color:#e6d3ae}#ends span:last-child{text-align:right}
+#more{background:none;border:0;text-decoration:underline;padding:0;min-height:44px;font-size:14px}
+#scale{margin:0;padding-left:20px;font-size:14px;max-height:34vh;overflow:auto}
+#low{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#next{background:#c3361c;color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:700}#next:disabled{opacity:.4}
+#note{font-size:14px;color:#ffd9a0;margin:0}
+@media(max-width:600px){#ends{display:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><button id="back" aria-label="Previous note">‹</button><button id="where" title="Go to the next note without scores">Loading your scores</button><button id="fwd" aria-label="Next note">›</button></div><div id="track" style="padding:0;max-width:none"><i></i></div></header>
+<main id="main"><article id="page"><h1>Score the chef's notes</h1><p>Loading 60 notes.</p></article></main>
+<footer><div>
+<p id="note" role="status" hidden></p>
+<div id="tabs"></div><p id="ask"></p><div id="marks"></div><div id="ends"><span></span><span></span></div>
+<ol id="scale" hidden></ol>
+<div id="low"><button id="more" aria-expanded="false">What each number means</button><button id="next">Next note</button></div>
+</div></footer>
+<script>
+{
+let ITEMS=[];const CRIT=/*CRITERIA*/{},KEYS=Object.keys(CRIT);
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SHORT={experiment_design:'Tests',evidence:'Evidence',honesty:'Honesty',usability:'Usable'};
+let at=0,crit=0,db=null,ready=false;const got={},queue={};
+const full=i=>KEYS.every(k=>got[ITEMS[i]?.id]?.[k]),done=()=>ITEMS.filter((_,i)=>full(i)).length;
+const say=t=>{$('note').textContent=t;$('note').hidden=!t};
+
+// The notes are other people's text: escaped first, then a little Markdown.
+const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[\s(])[*_]([^*_\s][^*_]*)[*_](?=[\s).,;:]|$)/g,'$1<em>$2</em>');
+const md=src=>{const out=[];let list='',para=[],rows=[];
+ const flush=()=>{if(para.length)out.push('<p>'+para.join('<br>')+'</p>');para=[];if(list)out.push(`</${list}>`);list='';
+  if(rows.length)out.push('<div class="scroll"><table>'+rows.filter(r=>!/^[\s|:-]+$/.test(r)).map((r,i)=>'<tr>'+r.trim().replace(/^\||\|$/g,'').split('|').map(c=>i?`<td>${inline(c.trim())}</td>`:`<th>${inline(c.trim())}</th>`).join('')+'</tr>').join('')+'</table></div>');rows=[]};
+ for(const l of src.split('\n')){let m;
+  if(/^\s*\|/.test(l)){if(!rows.length)flush();rows.push(l);continue}
+  if(rows.length)flush();
+  if(!l.trim()){if(!list)flush();continue}
+  if(m=l.match(/^#{1,6}\s+(.*)/)){flush();out.push(`<h3>${inline(m[1])}</h3>`);continue}
+  if(m=l.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)/)){const t=m[1]?'ul':'ol';if(list!==t){flush();list=t;out.push(m[2]?`<ol start="${+m[2]}">`:'<ul>')}out.push(`<li>${inline(m[3])}</li>`);continue}
+  if(list&&/^\s+/.test(l)){out.push(`<p>${inline(l.trim())}</p>`);continue}
+  if(list)flush();para.push(inline(l))}
+ flush();return out.join('')};
+
+const hm=m=>`${Math.floor(m/60)}h${String(Math.round(m%60)).padStart(2,'0')}`;
+const NAMES={flour:'flour',water:'water %',salt:'salt %',yeast:'yeast %','yeast type':'yeast',preferment:'preferment',oven:'oven °C',seconds:'seconds','deck/dome':'deck/dome',schedule:'schedule'};
+const diff=(a,b)=>Object.keys(NAMES).filter(k=>a[k]!==b[k]).map(k=>k==='schedule'?`schedule: ${b[k]}`:`${NAMES[k]} ${a[k]??'none'} → ${b[k]??'none'}`).join(', ')||'same plan again';
+const whole=d=>`flour ${d.flour}, water ${d.water}%, salt ${d.salt}%, yeast ${d.yeast}% ${d['yeast type']}${d.preferment?', '+d.preferment:''}; ${d.schedule}; oven ${d.oven} °C, deck/dome ${d['deck/dome']}, ${d.seconds} s`;
+const near=(v,t,w)=>Math.abs(v-t)<=w;
+const reads=(r,t)=>[['rise',r.rise,near(r.rise,t.rise_ratio,.2)],['stretch',r.stretch,r.stretch>=t.extensibility_window[0]&&r.stretch<=t.extensibility_window[1]],['colour',r.colour,near(r.colour,t.colour_index,.05)],['bottom',r.bottom,near(r.bottom,t.bottom_doneness,.05)],['char',r.char,r.char<=t.max_char_index]].map(([n,v,ok])=>`<span class="${ok?'in':''}">${n} ${esc(v)}</span>`).join('');
+
+const show=()=>{const x=ITEMS[at],T=Object.fromEntries(x.products.map(p=>[p.id,p.targets])),multi=x.products.length>1;
+ $('page').innerHTML=`<h1>${esc(x.title)}</h1>
+ <p class="soft">${x.products.map(p=>{const t=p.targets;return `${multi?`<b>${esc(p.id)}</b>, `:''}${esc(p.style)}, served at ${hm(p.at)}. Targets: rise ${t.rise_ratio}, stretch ${t.extensibility_window.join(' to ')}, colour ${t.colour_index}, bottom ${t.bottom_doneness}, char at most ${t.max_char_index}.`}).join('<br>')}</p>
+ <section class="paper">${x.notes.trim()?md(x.notes):'<p>No notes were handed in.</p>'}</section>
+ <h2>What the kitchen recorded</h2>
+ <p class="soft">${x.bakes.length} of ${x.budget} test bakes used. Green readings are on or close to target.${x.min_fermentation?` House rule: fermentation of at least ${x.min_fermentation}, which the kitchen never shows.`:''}</p>
+ ${x.bakes.map((b,i)=>b.map(p=>{const was=i&&x.bakes[i-1].find(q=>q.product===p.product);return `<div class="bake"><b>Bake ${i+1}${multi?', '+esc(p.product):''}</b>${was?'Changed: '+esc(diff(was.dose,p.dose)):esc(whole(p.dose))}<div class="reads">${reads(p.reading,T[p.product])}</div>${p.reading.remarks.length?`<div class="remark">${esc(p.reading.remarks.join(' '))}</div>`:''}</div>`}).join('')).join('')}
+ <div class="bake"><b>Final plan</b>${x.plan.map(p=>{const last=x.bakes.at(-1)?.find(q=>q.product===p.product);return (multi?esc(p.product)+': ':'')+esc(whole(p.dose))+(last?`<br><span class="soft">Against the last bake: ${esc(diff(last.dose,p.dose))}</span>`:'')}).join('<br>')}${x.infeasible?'<br>The baker declared that no plan can meet every rule.':''}</div>`;
+ $('main').scrollTop=0;bar()};
+
+const bar=()=>{const s=got[ITEMS[at].id]||{},k=KEYS[crit],c=CRIT[k];
+ $('where').textContent=ready?`Note ${at+1} of ${ITEMS.length}, ${done()} scored`:'Loading your scores';
+ $('track').firstElementChild.style.width=100*done()/ITEMS.length+'%';
+ $('back').disabled=!at;$('fwd').disabled=at===ITEMS.length-1;
+ $('tabs').innerHTML=KEYS.map((q,i)=>`<button id="t${i}" aria-pressed="${i===crit}">${SHORT[q]||esc(CRIT[q].title)}<span>${s[q]??'·'}</span></button>`).join('');
+ $('ask').textContent=c.question;
+ $('marks').innerHTML=[1,2,3,4,5].map(n=>`<button id="m${n}" aria-pressed="${s[k]===n}" aria-label="${n}: ${esc(c.anchors[n-1])}" ${ready?'':'disabled'}>${n}</button>`).join('');
+ const [a,z]=$('ends').children;a.textContent=c.anchors[0];z.textContent=c.anchors[4];$('ends').hidden=!$('scale').hidden;
+ $('scale').innerHTML=c.anchors.map(t=>`<li>${esc(t)}</li>`).join('');
+ const all=done()===ITEMS.length;$('next').textContent=all?'All scored, thank you':'Next note';$('next').disabled=all||!full(at)};
+
+const save=async id=>{if(queue[id]){queue[id]=2;return}queue[id]=1;
+ try{await db.doc('scores/'+id).set({scores:{...got[id]},at:new Date().toISOString()});say('')}
+ catch(e){say('That score did not save. Check your connection and tap it again.')}
+ const again=queue[id]===2;delete queue[id];if(again)save(id)};
+
+$('marks').onclick=e=>{const b=e.target.closest('button');if(!b||!ready)return;const id=ITEMS[at].id;
+ (got[id]??={})[KEYS[crit]]=+b.id.slice(1);save(id);
+ const rest=KEYS.findIndex(k=>!got[id][k]);bar();
+ if(rest>=0)setTimeout(()=>{if(ITEMS[at].id===id){crit=rest;bar()}},220)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&ITEMS.length){crit=+b.id.slice(1);bar()}};
+const go=i=>{if(!ITEMS.length||i<0||i>=ITEMS.length)return;at=i;const s=got[ITEMS[i].id]||{};crit=Math.max(0,KEYS.findIndex(k=>!s[k]));show()};
+const open=from=>{for(let n=1;n<=ITEMS.length;n++){const i=(from+n)%ITEMS.length;if(!full(i))return i}return from};
+$('back').onclick=()=>go(at-1);$('fwd').onclick=()=>go(at+1);$('next').onclick=$('where').onclick=()=>go(open(at));
+$('more').onclick=()=>{if(!ITEMS.length)return;const h=$('scale').hidden=!$('scale').hidden;$('more').setAttribute('aria-expanded',!h);$('more').textContent=h?'What each number means':'Hide the scale';bar()};
+addEventListener('keydown',e=>{if(!ITEMS.length||e.metaKey||e.ctrlKey||e.altKey)return;if(/^[1-5]$/.test(e.key))$('m'+e.key)?.click();if(e.key==='ArrowRight')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
+
+const start=async()=>{
+ const timer=setTimeout(()=>{if(!ready)say('Still loading your saved scores. If this stays, reload the page.')},10000);
+ try{const res=await fetch('notes.json');if(!res.ok)throw 0;ITEMS=await res.json();show()}catch(e){clearTimeout(timer);say('The notes did not load. Reload the page.');return}
+ try{db=window.claude?.use?await window.claude.use('db'):null;
+  if(!db){clearTimeout(timer);say('Scores cannot be saved here. Open the page on claude.ai while signed in.');return}
+  let first=true;
+  db.collection('scores').limit(500).onSnapshot(s=>{
+   for(const d of s.docs){if(!queue[d.id])got[d.id]={...(d.data()?.scores||{})}}
+   if(first&&!s.metadata?.fromCache){first=false;ready=true;clearTimeout(timer);say('');const i=full(at)||!at?open(-1):at;go(i<0?0:i)}else bar();
+  },()=>{clearTimeout(timer);say('Your saved scores did not load. Reload the page.')});
+ }catch(e){clearTimeout(timer);say('Your saved scores did not load. Reload the page.')}};
+start();
+}
+</script>
+</body>
+</html>

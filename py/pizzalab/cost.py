@@ -19,6 +19,7 @@ PRICES: dict[str, tuple[float, float]] = {
     "anthropic/claude-fable-5-2": (8.0, 40.0),
     "openai/gpt-6.2-sol": (2.0, 10.0),
     "openai/gpt-6.3-astra": (8.0, 40.0),
+    "google/gemini-4-neon": (3.0, 15.0),
 }
 # Per-episode usage when there is no measured run (PLAN.md §9, no caching discount).
 PRIOR_IN, PRIOR_OUT = 250_000, 40_000
